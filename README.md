@@ -1,29 +1,39 @@
-# Fleed portal
+# Fleed
 
-The project gallery for `fleed.app`. A restrained, Cloudflare-inspired interface with a glass navigation bar, a continuously moving preview rail, and project cards linked to the actual products and repositories.
+The project showcase for fleed.app.
 
-## Projects
+A quiet, product-led gallery for the three current projects:
 
-- **fleedfolio** — portfolio builder, live at `https://folio.fleed.app`; [source](https://github.com/fl33d/fleedfolio)
-- **studeed** — learning and practice platform, live at `https://studeed.fleed.workers.dev`; [source](https://github.com/fl33d/studeed)
-- **fleedai** — local-first AI workspace, currently local-only; [source](https://github.com/fl33d/fleedai)
-- **fleed** — this project gallery; [source](https://github.com/fl33d/fleed)
+- **Fleedfolio** — portfolio builder, live at [folio.fleed.app](https://folio.fleed.app); [source](https://github.com/fl33d/fleedfolio)
+- **Studeed** — learning platform, live at [studeed.fleed.workers.dev](https://studeed.fleed.workers.dev); [source](https://github.com/fl33d/studeed)
+- **FleedAI** — local-first AI workspace; [source](https://github.com/fl33d/fleedai)
 
-The preview rail includes genuine screenshots from the live Folio and Studeed apps, the local FleedAI interface, and the `fleedfolio-reimagined.html` prototype. Prototype captures are labelled separately from the live product capture. FleedAI's planned `ai.fleed.app` hostname is not connected or presented as live.
+The public gallery uses captures of the actual live products and local FleedAI interface. FleedAI is labelled as local and is not presented as a public service.
+
+## Interaction
+
+- Select a project to change the featured screenshot, description and links.
+- Browse the moving preview rail; it eases to a stop on hover or keyboard focus.
+- Open a screenshot in the large viewer and move between project captures.
+- Search projects with / or Ctrl/Cmd + K.
+- The footer's small **leave a thought** link opens the public idea wall.
+
+## Public idea wall
+
+Ideas are public GitHub issues on this repository with the idea-wall label. Visitors can read without signing in. Posting opens the repository's idea template and requires a GitHub account. The repository owner can moderate, close or remove posts in GitHub.
 
 ## Local development
 
-```bash
-npm install
-npm run dev
-```
+Run npm install, then npm run dev.
 
-## Cloudflare deployment
+The current local preview is available at http://localhost:8787.
 
-The portal is configured as a separate static-assets Worker named `fleed-portal` attached only to the apex hostname `fleed.app`. It does not modify the existing Fleedfolio Worker or its hostnames.
+## Cloudflare
 
-```bash
-./deploy.sh
-```
+The site is configured as a separate static-assets Worker named fleed-portal for the apex hostname fleed.app. It does not replace the existing Fleedfolio Worker.
 
-Authenticate Wrangler with Cloudflare before deploying. A local preview is not a production deployment.
+Authenticate Wrangler before deploying:
+
+    ./deploy.sh
+
+The current redesign has **not** been deployed to fleed.app.

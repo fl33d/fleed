@@ -1,303 +1,234 @@
 (() => {
-  const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const $ = (s,root=document) => root.querySelector(s);
+  const $$ = (s,root=document) => [...root.querySelectorAll(s)];
+  const projects = {
+    folio:{name:'Fleedfolio',image:'/previews/gallery/folio-live-editor.webp',description:'Build, edit and publish a personal portfolio. Shape your sections, bring your work together and make a site that feels like yours.',open:'https://folio.fleed.app',openLabel:'Open Folio',source:'https://github.com/fl33d/fleedfolio',sourceLabel:'Source code'},
+    studeed:{name:'Studeed',image:'/previews/gallery/studeed-subjects-wide.webp',description:'A browser-based learning space for subjects, active recall and practice. Progress stays available when you return.',open:'https://studeed.fleed.workers.dev',openLabel:'Open Studeed',source:'https://github.com/fl33d/studeed',sourceLabel:'Source code'},
+    fleedai:{name:'FleedAI',image:'/previews/gallery/fleedai-overview-wide.webp',description:'A local-first AI workspace with chat, model routing, folders and knowledge tools. It currently runs on the development machine.',open:'https://github.com/fl33d/fleedai',openLabel:'View source',source:'https://github.com/fl33d/fleedai',sourceLabel:'GitHub'}
+  };
+  const order=['folio','studeed','fleedai'];
+  const previews=order.map(id=>projects[id]);
+  let selected='folio',viewerIndex=0,railX=0,railSpeed=32,targetSpeed=32,lastFrame=0,cycle=0,pointer=false,viewerTimer=0;
+  const tabs=$$('.project-tab'), feature=$('.feature-visual'), image=$('#feature-image');
+  function renderProject(id,immediate=false){
+    const p=projects[id]; if(!p)return; selected=id;
+    tabs.forEach(tab=>{const active=tab.dataset.project===id;tab.classList.toggle('is-selected',active);tab.setAttribute('aria-pressed',String(active));});
+    $$('.rail-card').forEach(card=>card.classList.toggle('is-selected',card.dataset.project===id));
+    feature.classList.remove('folio','studeed','fleedai');feature.classList.add(id);
+    const apply=()=>{image.src=p.image;image.alt=p.name+' interface';$('#feature-title').textContent=p.name;$('#feature-description').textContent=p.description;$('#feature-open-link').href=p.open;$('#feature-open-link').innerHTML=p.openLabel+' <span>↗</span>';$('#feature-source-link').href=p.source;$('#feature-source-link').textContent=p.sourceLabel;image.classList.remove('is-changing');};
+    if(immediate)apply();else{image.classList.add('is-changing');window.setTimeout(apply,140);}
+  }
+  tabs.forEach(tab=>tab.addEventListener('click',()=>renderProject(tab.dataset.project)));
 
-  const previews = [
-    {id:'folio-home',project:'Fleedfolio',eyebrow:'FLEEDFOLIO · REIMAGINED',title:'Reimagined homepage',description:'The homepage from fleedfolio-reimagined.html. A dark green canvas, layered portfolio artwork and the original visual direction.',image:'/previews/gallery/folio-reimagined-home.webp',link:'https://folio.fleed.app',linkLabel:'Open live Folio'},
-    {id:'folio-story',project:'Fleedfolio',eyebrow:'FLEEDFOLIO · REIMAGINED',title:'Project story',description:'The story view from the original interactive prototype. It presents the example project as a narrative rather than a grid of generic cards.',image:'/previews/gallery/folio-reimagined-story.webp',link:'https://folio.fleed.app',linkLabel:'Open live Folio'},
-    {id:'folio-system',project:'Fleedfolio',eyebrow:'FLEEDFOLIO · REIMAGINED',title:'System view',description:'The prototype’s engineering view, with a simple input, model and output composition.',image:'/previews/gallery/folio-reimagined-system.webp',link:'https://folio.fleed.app',linkLabel:'Open live Folio'},
-    {id:'folio-visual',project:'Fleedfolio',eyebrow:'FLEEDFOLIO · REIMAGINED',title:'Visual presentation',description:'The visual lens from the same prototype, showing how one piece of work can be presented in a graphic format.',image:'/previews/gallery/folio-reimagined-visual.webp',link:'https://folio.fleed.app',linkLabel:'Open live Folio'},
-    {id:'folio-simple',project:'Fleedfolio',eyebrow:'FLEEDFOLIO · WORKTABLE',title:'Simple editor',description:'The Simple editing mode from the reimagined worktable prototype, shown with its original example content.',image:'/previews/gallery/folio-reimagined-simple.webp',link:'https://folio.fleed.app',linkLabel:'Open live Folio'},
-    {id:'folio-studio',project:'Fleedfolio',eyebrow:'FLEEDFOLIO · WORKTABLE',title:'Studio editor',description:'The Studio editing mode from the same prototype. Blocks, ordering and visual-language controls sit alongside the page preview.',image:'/previews/gallery/folio-reimagined-studio.webp',link:'https://folio.fleed.app',linkLabel:'Open live Folio'},
-    {id:'folio-live',project:'Fleedfolio',eyebrow:'FLEEDFOLIO · LIVE PRODUCT',title:'Live editor',description:'A current capture of the deployed Folio editor at folio.fleed.app.',image:'/previews/gallery/folio-live-editor.webp',link:'https://folio.fleed.app',linkLabel:'Open live Folio'},
-    {id:'studeed',project:'Studeed',eyebrow:'STUDEED · LIVE PRODUCT',title:'Subjects and progress',description:'A capture from the live Studeed interface, showing its subject cards and progress panel.',image:'/previews/gallery/studeed-subjects.webp',link:'https://studeed.fleed.workers.dev',linkLabel:'Open Studeed'},
-    {id:'fleedai',project:'FleedAI',eyebrow:'FLEEDAI · LOCAL BUILD',title:'AI workspace',description:'A capture of the running local FleedAI interface. Its public hostname is not connected.',image:'/previews/gallery/fleedai-workspace.webp',link:'https://github.com/fl33d/fleedai',linkLabel:'View source'},
-    {id:'fleed',project:'Fleed',eyebrow:'FLEED · CURRENT SITE',title:'Project gallery',description:'The current Fleed project gallery, including its preview viewer and project cards.',image:'/previews/gallery/fleed-portal.webp',link:'https://github.com/fl33d/fleed',linkLabel:'View source'}
-  ];
-
-  const projects = [
-    {id:'folio',name:'Fleedfolio',status:'live',search:'portfolio builder personal website editor skills work publish',description:'Build, edit and publish a personal portfolio. The reimagined prototype explores different ways to present the same work, with a simple editor and a deeper Studio view.',features:['In-page editing','Live preview','Publishing'],href:'https://folio.fleed.app',source:'https://github.com/fl33d/fleedfolio'},
-    {id:'studeed',name:'Studeed',status:'live',search:'subjects learning practice flashcards progress browser',description:'A browser-based space for practice, flashcards and progress. Pick a subject, work through a session and return to where you left off.',features:['Flashcards','Practice','Progress'],href:'https://studeed.fleed.workers.dev',source:'https://github.com/fl33d/studeed'},
-    {id:'fleedai',name:'FleedAI',status:'building',search:'ai local first model routing chat workspaces folders knowledge',description:'A local-first AI workspace with chat, model routing, folders and knowledge tools. The app currently runs on the development machine.',features:['Chat','Model routing','Workspaces'],href:null,source:'https://github.com/fl33d/fleedai'},
-    {id:'fleed',name:'Fleed',status:'building',search:'project portal gallery ecosystem source current website',description:'The home for the projects and their previews, with direct links to the products and their source code.',features:['Gallery','Preview viewer','Source links'],href:null,source:'https://github.com/fl33d/fleed'}
-  ];
-
-  const icons = {
+  const mask=$('#rail-mask'),track=$('#rail-track'),seq=$('#rail-sequence');
+  for(let i=0;i<2;i++){const clone=seq.cloneNode(true);clone.removeAttribute('id');clone.setAttribute('aria-hidden','true');clone.querySelectorAll('button').forEach(b=>b.tabIndex=-1);track.append(clone);}
+  function measure(){cycle=seq.getBoundingClientRect().width+(parseFloat(getComputedStyle(track).gap)||0);if(cycle)railX%=cycle;}
+  measure();
+  function tick(t){
+    if(!lastFrame)lastFrame=t;
+    const dt=Math.min((t-lastFrame)/1000,.05);lastFrame=t;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const target=reduced||document.hidden?0:targetSpeed;
+    railSpeed+=(target-railSpeed)*(1-Math.exp(-dt/.6));
+    if(cycle>0&&railSpeed>.025){railX+=railSpeed*dt;if(railX>=cycle)railX-=cycle;track.style.transform='translate3d('+(-railX)+'px,0,0)';}
+    requestAnimationFrame(tick);
+  }
+  mask.addEventListener('pointerenter',()=>{pointer=true;targetSpeed=0;});
+  mask.addEventListener('pointerleave',()=>{pointer=false;targetSpeed=32;});
+  mask.addEventListener('focusin',()=>{pointer=true;targetSpeed=0;});
+  mask.addEventListener('focusout',()=>{pointer=false;targetSpeed=32;});
+  track.addEventListener('click',e=>{const card=e.target.closest('[data-project]');if(card&&!card.closest('[aria-hidden="true"]'))renderProject(card.dataset.project);});
+  window.addEventListener('resize',measure,{passive:true});
+  document.addEventListener('visibilitychange',()=>{lastFrame=0;});
+  $('#rail-back').addEventListener('click',()=>nudge(-1));
+  $('#rail-forward').addEventListener('click',()=>nudge(1));
+  function nudge(d){if(!cycle)return;railX=(railX+d*Math.min(340,mask.clientWidth*.65)%cycle+cycle)%cycle;track.style.transform='translate3d('+(-railX)+'px,0,0)';}
+  requestAnimationFrame(tick);
+  // Full-size viewer for the real application captures.
+  const viewer=$('#preview-viewer'),viewerImage=$('#viewer-image'),viewerAmbient=$('#viewer-ambient');
+  let touchX=null;
+  function renderViewer(index){
+    viewerIndex=(index+previews.length)%previews.length;
+    const p=previews[viewerIndex];
+    viewerImage.classList.add('is-changing');
+    viewerImage.onload=()=>viewerImage.classList.remove('is-changing');
+    viewerImage.onerror=()=>viewerImage.classList.remove('is-changing');
+    viewerImage.src=p.image;
+    viewerImage.alt=p.name+' interface';
+    $('#viewer-title').textContent=p.name;
+    $('#viewer-description').textContent=p.description;
+    $('#viewer-link').href=p.open;
+    $('#viewer-link').textContent=p.openLabel+' ↗';
+    $('#viewer-count').textContent=String(viewerIndex+1).padStart(2,'0')+' / '+String(previews.length).padStart(2,'0');
+    viewerAmbient.style.backgroundImage='url("'+p.image+'")';
+    if(viewerImage.complete)viewerImage.classList.remove('is-changing');
+  }
+  function openViewer(index){
+    if(index<0)return;
+    renderViewer(index);
+    if(!viewer.open)viewer.showModal();
+    targetSpeed=0;
+  }
+  function closeViewer(){
+    if(viewer.open)viewer.close();
+    targetSpeed=pointer?0:32;
+  }
+  function stepViewer(direction){renderViewer(viewerIndex+direction);}
+  feature.addEventListener('click',()=>openViewer(order.indexOf(selected)));
+  $('#viewer-back').addEventListener('click',closeViewer);
+  $('#viewer-close').addEventListener('click',closeViewer);
+  $('#viewer-prev').addEventListener('click',()=>stepViewer(-1));
+  $('#viewer-next').addEventListener('click',()=>stepViewer(1));
+  viewer.addEventListener('click',e=>{if(e.target===viewer)closeViewer();});
+  viewer.addEventListener('close',()=>{targetSpeed=pointer?0:32;});
+  $('.viewer-stage').addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;},{passive:true});
+  $('.viewer-stage').addEventListener('touchend',e=>{
+    if(touchX===null)return;
+    const dx=e.changedTouches[0].clientX-touchX;
+    if(Math.abs(dx)>55)stepViewer(dx<0?1:-1);
+    touchX=null;
+  },{passive:true});
+  document.addEventListener('keydown',e=>{
+    if(!viewer.open)return;
+    if(e.key==='ArrowRight'){e.preventDefault();stepViewer(1);}
+    if(e.key==='ArrowLeft'){e.preventDefault();stepViewer(-1);}
+  });
+  // Keyboard-first project search.
+  const searchDialog=$('#search-dialog');
+  const searchInput=$('#search-input');
+  const searchList=$('#search-list');
+  const icons={
     folio:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/></svg>',
     studeed:'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20"/></svg>',
-    fleedai:'<svg viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3h9A2.5 2.5 0 0 1 19 5.5v9a2.5 2.5 0 0 1-2.5 2.5H10l-5 4z"/><path d="M9 9h6m-6 4h4"/></svg>',
-    fleed:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>'
+    fleedai:'<svg viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3h9A2.5 2.5 0 0 1 19 5.5v9a2.5 2.5 0 0 1-2.5 2.5H10l-5 4z"/></svg>'
   };
-
-  // Continuous gallery movement eases to a stop while the pointer is over it.
-  const gallery = $('#gallery-mask');
-  const track = $('#gallery-track');
-  const sequence = $('#gallery-sequence');
-  let railX = 0;
-  let speed = 23;
-  let targetSpeed = 23;
-  let sequenceWidth = 0;
-  let previousFrame = 0;
-  let pointerOverGallery = false;
-  let animationFrame = 0;
-
-  function measureGallery() {
-    sequenceWidth = sequence ? sequence.getBoundingClientRect().width : 0;
-    if (sequenceWidth) railX %= sequenceWidth;
-  }
-
-  function duplicateGallery() {
-    if (!sequence || track.dataset.duplicated) return;
-    const clone = sequence.cloneNode(true);
-    clone.removeAttribute('id');
-    clone.setAttribute('aria-hidden','true');
-    clone.querySelectorAll('button').forEach(button => button.tabIndex = -1);
-    track.append(clone);
-    track.dataset.duplicated = 'true';
-    measureGallery();
-  }
-
-  function animateGallery(time) {
-    if (!gallery || !track || !sequence) return;
-    if (!previousFrame) previousFrame = time;
-    const dt = Math.min((time - previousFrame) / 1000, .045);
-    previousFrame = time;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const target = reducedMotion || document.hidden ? 0 : targetSpeed;
-    speed += (target - speed) * (1 - Math.exp(-dt / .62));
-    if (sequenceWidth > 0 && speed > .05) {
-      railX += speed * dt;
-      if (railX >= sequenceWidth) railX -= sequenceWidth;
-      track.style.transform = 'translate3d(' + (-railX) + 'px,0,0)';
-    }
-    animationFrame = requestAnimationFrame(animateGallery);
-  }
-
-  duplicateGallery();
-  if (gallery) {
-    gallery.addEventListener('pointerenter', () => { pointerOverGallery = true; targetSpeed = 0; });
-    gallery.addEventListener('pointerleave', () => { pointerOverGallery = false; targetSpeed = 23; });
-    gallery.addEventListener('focusin', () => { targetSpeed = 0; });
-    gallery.addEventListener('focusout', () => { if (!pointerOverGallery) targetSpeed = 23; });
-    window.addEventListener('resize', measureGallery, {passive:true});
-    document.addEventListener('visibilitychange', () => { previousFrame = 0; });
-    animationFrame = requestAnimationFrame(animateGallery);
-  }
-
-  function nudgeGallery(direction) {
-    if (!sequenceWidth || !gallery) return;
-    railX += direction * Math.min(360, gallery.clientWidth * .62);
-    if (railX < 0) railX += sequenceWidth;
-    if (railX >= sequenceWidth) railX -= sequenceWidth;
-    track.style.transform = 'translate3d(' + (-railX) + 'px,0,0)';
-  }
-  $('#rail-back')?.addEventListener('click', () => nudgeGallery(-1));
-  $('#rail-forward')?.addEventListener('click', () => nudgeGallery(1));
-
-  // Preview viewer navigation.
-  const viewer = $('#preview-viewer');
-  const viewerImage = $('#viewer-image');
-  const viewerStage = $('#viewer-stage');
-  const viewerProject = $('#viewer-project');
-  const viewerEyebrow = $('#viewer-eyebrow');
-  const viewerTitle = $('#viewer-title');
-  const viewerDescription = $('#viewer-description');
-  const viewerVisit = $('#viewer-visit');
-  const viewerPosition = $('#viewer-position');
-  const viewerProgress = $('#viewer-progress');
-  let activePreview = 0;
-  let imageChangeTimer = 0;
-
-  function renderViewer(index, direction) {
-    const total = previews.length;
-    activePreview = (index + total) % total;
-    const item = previews[activePreview];
-    viewerImage.classList.add('is-changing');
-    clearTimeout(imageChangeTimer);
-    imageChangeTimer = window.setTimeout(() => {
-      viewerImage.onload = () => viewerImage.classList.remove('is-changing');
-      viewerImage.src = item.image;
-      viewerImage.alt = item.project + ' — ' + item.title;
-      viewerProject.textContent = item.project;
-      viewerEyebrow.textContent = item.eyebrow;
-      viewerTitle.textContent = item.title;
-      viewerDescription.textContent = item.description;
-      viewerVisit.href = item.link;
-      viewerVisit.innerHTML = item.linkLabel + ' <span>↗</span>';
-      viewerPosition.textContent = String(activePreview + 1).padStart(2,'0') + ' / ' + String(total).padStart(2,'0');
-      viewerProgress.innerHTML = previews.map((_,i) => '<span class="' + (i === activePreview ? 'active' : '') + '"></span>').join('');
-      if (viewerImage.complete) viewerImage.classList.remove('is-changing');
-    }, 145);
-    viewerStage.dataset.direction = direction < 0 ? 'back' : 'forward';
-  }
-
-  function openViewer(id) {
-    const index = previews.findIndex(item => item.id === id);
-    if (index < 0) return;
-    targetSpeed = 0;
-    renderViewer(index, 1);
-    if (!viewer.open) viewer.showModal();
-  }
-
-  function closeViewer() {
-    if (viewer.open) viewer.close();
-    if (!pointerOverGallery) targetSpeed = 23;
-  }
-
-  function stepViewer(delta) {
-    renderViewer(activePreview + delta, delta);
-  }
-
-  gallery?.addEventListener('click', event => {
-    const card = event.target.closest('[data-preview]');
-    if (card) openViewer(card.dataset.preview);
-  });
-  $$('[data-open-preview]').forEach(button => button.addEventListener('click', () => openViewer(button.dataset.openPreview)));
-  $('#viewer-back')?.addEventListener('click', closeViewer);
-  $('#viewer-close')?.addEventListener('click', closeViewer);
-  $('#viewer-prev')?.addEventListener('click', () => stepViewer(-1));
-  $('#viewer-next')?.addEventListener('click', () => stepViewer(1));
-  $('#viewer-detail-prev')?.addEventListener('click', () => stepViewer(-1));
-  $('#viewer-detail-next')?.addEventListener('click', () => stepViewer(1));
-  viewer?.addEventListener('click', event => { if (event.target === viewer) closeViewer(); });
-  viewer?.addEventListener('close', () => {
-    viewerImage.classList.remove('is-changing');
-    if (!pointerOverGallery) targetSpeed = 23;
-  });
-  document.addEventListener('keydown', event => {
-    if (!viewer?.open) return;
-    if (event.key === 'ArrowRight') { event.preventDefault(); stepViewer(1); }
-    if (event.key === 'ArrowLeft') { event.preventDefault(); stepViewer(-1); }
-  });
-
-  // Live / in-development filter.
-  const projectCards = $$('.project-card');
-  const filterButtons = $$('.filter-button');
-  const noResults = $('#no-results');
-  let activeFilter = 'all';
-  function applyFilter() {
-    let visible = 0;
-    projectCards.forEach(card => {
-      const matches = activeFilter === 'all' || card.dataset.status === activeFilter;
-      card.hidden = !matches;
-      if (matches) visible++;
-    });
-    noResults.hidden = visible > 0;
-  }
-  filterButtons.forEach(button => button.addEventListener('click', () => {
-    activeFilter = button.dataset.filter;
-    filterButtons.forEach(item => {
-      const selected = item === button;
-      item.classList.toggle('is-selected', selected);
-      item.setAttribute('aria-pressed', String(selected));
-    });
-    applyFilter();
-  }));
-
-  // Soft pointer lighting stays inside each card; no tilt or layout jump.
-  projectCards.forEach(card => {
-    card.addEventListener('pointermove', event => {
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty('--px', (event.clientX - rect.left) + 'px');
-      card.style.setProperty('--py', (event.clientY - rect.top) + 'px');
-    });
-    card.addEventListener('pointerleave', () => {
-      card.style.setProperty('--px','50%');
-      card.style.setProperty('--py','50%');
-    });
-  });
-
-  // Reveal cards with a short blur, then leave them still.
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      }
-    }), {threshold:.08, rootMargin:'0px 0px -25px 0px'});
-    projectCards.forEach(card => observer.observe(card));
-  } else {
-    projectCards.forEach(card => card.classList.add('is-visible'));
-  }
-
-  // Search palette.
-  const searchDialog = $('#search-dialog');
-  const searchInput = $('#search-input');
-  const searchResults = $('#search-results');
-  const searchOpen = $('#search-open');
-  const searchEntries = projects.map(project => ({
-    id:project.id,
-    title:project.name,
-    detail:project.status === 'live' ? 'Live product' : project.id === 'fleedai' ? 'Local development' : 'In development',
-    haystack:[project.name,project.search,project.description,project.features.join(' ')].join(' ').toLowerCase()
-  }));
-  let selectedSearch = 0;
-
-  function renderSearch(query) {
-    const term = query.trim().toLowerCase();
-    const matches = searchEntries.filter(item => !term || item.haystack.includes(term));
-    selectedSearch = 0;
-    searchResults.innerHTML = matches.length ? matches.map((item,index) =>
-      '<button type="button" class="search-result ' + (index === 0 ? 'is-active' : '') + '" data-search-id="' + item.id + '">' +
-        '<span class="result-icon">' + icons[item.id] + '</span>' +
-        '<span class="result-copy"><strong>' + item.title + '</strong><small>' + item.detail + '</small></span><span>↗</span></button>'
-    ).join('') : '<div class="search-empty">No matching projects.</div>';
-
-    $$('[data-search-id]',searchResults).forEach(button => button.addEventListener('click', () => {
+  let searchIndex=0;
+  function drawSearch(query){
+    const term=query.trim().toLowerCase();
+    const matches=order.filter(id=>!term||(projects[id].name+' '+projects[id].description).toLowerCase().includes(term));
+    searchIndex=0;
+    searchList.innerHTML=matches.length?matches.map((id,i)=>
+      '<button type="button" class="search-item '+(i===0?'active':'')+'" data-search-project="'+id+'">'+
+      '<span class="search-item-icon">'+icons[id]+'</span>'+
+      '<span class="search-item-copy"><b>'+projects[id].name+'</b><small>'+(id==='fleedai'?'Local only':'Project')+'</small></span><span>↗</span></button>'
+    ).join(''):'<div class="search-empty">No matching projects.</div>';
+    $$('[data-search-project]',searchList).forEach(button=>button.addEventListener('click',()=>{
+      renderProject(button.dataset.searchProject);
       searchDialog.close();
-      $('#project-' + button.dataset.searchId)?.scrollIntoView({behavior:'smooth',block:'center'});
+      $('#projects').scrollIntoView({behavior:'smooth',block:'start'});
     }));
   }
-
-  function openSearch() {
-    searchInput.value = '';
-    renderSearch('');
+  function showSearch(){
+    searchInput.value='';
+    drawSearch('');
     searchDialog.showModal();
-    window.setTimeout(() => searchInput.focus(), 30);
+    setTimeout(()=>searchInput.focus(),20);
+  }
+  $('#search-open').addEventListener('click',showSearch);
+  searchInput.addEventListener('input',()=>drawSearch(searchInput.value));
+  searchInput.addEventListener('keydown',event=>{
+    const items=$$('[data-search-project]',searchList);
+    if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+      event.preventDefault();
+      if(!items.length)return;
+      searchIndex=(searchIndex+(event.key==='ArrowDown'?1:-1)+items.length)%items.length;
+      items.forEach((item,index)=>item.classList.toggle('active',index===searchIndex));
+    }
+    if(event.key==='Enter'){event.preventDefault();items[searchIndex]?.click();}
+  });
+  document.addEventListener('keydown',event=>{
+    const typing=event.target&&event.target.matches('input,textarea,select,[contenteditable=true]');
+    if(((event.key==='/'&&!typing)||((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'))&&!searchDialog.open){
+      event.preventDefault();
+      showSearch();
+    }
+  });
+  // Public idea wall: public issues can be read by anyone; new ideas go through GitHub.
+  const ideaWall=$('#idea-wall');
+  const ideaCompose=$('#idea-compose');
+  const ideaFeed=$('#idea-wall-feed');
+  const issueApi='https://api.github.com/repos/fl33d/fleed/issues?state=open&labels=idea-wall&per_page=30&sort=created&direction=desc';
+  const createIssue='https://github.com/fl33d/fleed/issues/new?template=idea-wall.md';
+
+  function safeMarkdownText(value){
+    return String(value||'')
+      .replace(/!\[[^\]]*\]\([^)]*\)/g,' ')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g,'$1')
+      .replace(/https?:\/\/\S+/g,'')
+      .replace(/^\s{0,3}#{1,6}\s+/gm,'')
+      .replace(/^\s*[-*+]\s+/gm,'')
+      .replace(/[>*_~]/g,'')
+      .replace(/\s+/g,' ')
+      .trim();
   }
 
-  searchOpen?.addEventListener('click', openSearch);
-  searchInput?.addEventListener('input', () => renderSearch(searchInput.value));
-  searchInput?.addEventListener('keydown', event => {
-    const items = $$('[data-search-id]',searchResults);
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      if (!items.length) return;
-      selectedSearch = (selectedSearch + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
-      items.forEach((item,index) => item.classList.toggle('is-active', index === selectedSearch));
+  function ideaCard(issue){
+    const title=escapeHTML(issue.title||'Untitled idea');
+    const raw=safeMarkdownText(issue.body);
+    const body=escapeHTML(raw.slice(0,210));
+    const author=escapeHTML(issue.user&&issue.user.login||'visitor');
+    const date=new Date(issue.created_at);
+    const dateLabel=Number.isNaN(date.getTime())?'':date.toLocaleDateString(undefined,{day:'numeric',month:'short'});
+    const href=/^https:\/\/github\.com\/fl33d\/fleed\/issues\/\d+$/.test(issue.html_url||'')
+      ?issue.html_url:'https://github.com/fl33d/fleed/issues';
+    return '<article class="idea-post"><h3>'+title+'</h3>'+
+      (body?'<p>'+body+(raw.length>210?'…':'')+'</p>':'')+
+      '<div class="idea-post-meta"><span>@'+author+(dateLabel?' · '+dateLabel:'')+'</span>'+
+      '<a href="'+href+'" target="_blank" rel="noreferrer">'+(issue.comments?issue.comments+' replies ↗':'Open ↗')+'</a></div></article>';
+  }
+
+  async function loadIdeaWall(){
+    ideaFeed.innerHTML='<div class="idea-loading"><span></span>Finding the notes…</div>';
+    try{
+      const response=await fetch(issueApi,{
+        headers:{'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}
+      });
+      if(!response.ok)throw new Error('Could not load the public board');
+      const data=await response.json();
+      const issues=Array.isArray(data)?data.filter(issue=>!issue.pull_request):[];
+      ideaFeed.innerHTML=issues.length
+        ?issues.map(ideaCard).join('')
+        :'<div class="idea-empty"><b>Nothing here yet.</b><span>Leave the first thought.</span></div>';
+    }catch{
+      ideaFeed.innerHTML='<div class="idea-error">The wall is taking a little break.<a href="https://github.com/fl33d/fleed/issues?q=is%3Aissue+is%3Aopen+label%3Aidea-wall" target="_blank" rel="noreferrer">See the wall on GitHub ↗</a></div>';
     }
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      items[selectedSearch]?.click();
-    }
+  }
+
+  $('#idea-wall-open').addEventListener('click',()=>{
+    ideaWall.showModal();
+    loadIdeaWall();
   });
-  document.addEventListener('keydown', event => {
-    const target = event.target;
-    const typing = target && target.matches('input,textarea,select,[contenteditable=true]');
-    if ((event.key === '/' && !typing) || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')) {
-      event.preventDefault();
-      if (!searchDialog.open) openSearch();
-    }
+  $('#idea-wall-close').addEventListener('click',()=>ideaWall.close());
+  ideaWall.addEventListener('click',event=>{if(event.target===ideaWall)ideaWall.close();});
+  $('#idea-compose-open').addEventListener('click',()=>ideaCompose.showModal());
+  $('#idea-compose-close').addEventListener('click',()=>ideaCompose.close());
+  ideaCompose.addEventListener('click',event=>{if(event.target===ideaCompose)ideaCompose.close();});
+  $('#idea-compose-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    const title=$('#public-idea-title').value.trim().slice(0,100);
+    const body=$('#public-idea-body').value.trim().slice(0,1200);
+    if(!title)return;
+    const params=new URLSearchParams();
+    params.set('title','[Idea] '+title);
+    if(body)params.set('body',body);
+    params.set('labels','idea-wall');
+    window.open(createIssue+'&'+params.toString(),'_blank','noopener,noreferrer');
+    ideaCompose.close();
+    event.currentTarget.reset();
   });
 
-  // Compact mobile navigation.
-  const topbar = $('.topbar');
-  const mobileButton = $('#mobile-menu-button');
-  mobileButton?.addEventListener('click', () => {
-    const open = topbar.classList.toggle('menu-open');
-    mobileButton.setAttribute('aria-expanded', String(open));
+  // Compact mobile navigation and footer-centred return-to-top control.
+  const topbar=$('.topbar');
+  const mobileMenu=$('#mobile-menu');
+  mobileMenu.addEventListener('click',()=>{
+    const open=topbar.classList.toggle('menu-open');
+    mobileMenu.setAttribute('aria-expanded',String(open));
   });
-  $$('.main-nav a').forEach(link => link.addEventListener('click', () => {
+  $$('.main-nav a').forEach(link=>link.addEventListener('click',()=>{
     topbar.classList.remove('menu-open');
-    mobileButton?.setAttribute('aria-expanded','false');
+    mobileMenu.setAttribute('aria-expanded','false');
   }));
+  $('#back-to-top').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 
-  // Small floating circle replaces a large footer call-to-action.
-  const topButton = $('#back-to-top');
-  const updateTopButton = () => topButton?.classList.toggle('is-visible', window.scrollY > 520);
-  window.addEventListener('scroll', updateTopButton, {passive:true});
-  updateTopButton();
-  topButton?.addEventListener('click', () => window.scrollTo({top:0,behavior:'smooth'}));
-
-  applyFilter();
+  renderProject('folio',true);
 })();
