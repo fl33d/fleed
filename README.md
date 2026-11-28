@@ -8,7 +8,7 @@ A compact project workspace for `fleed.app`. This is deliberately a product inte
 - **studeed** — live at `https://study.fleed.online`; source: `https://github.com/fl33d/studeed`
 - **fleedai** — local development only; source: `https://github.com/fl33d/fleedai`
 
-FleedAI is not exposed publicly. Its public domain can be added once the application is ready and protected by Cloudflare Access.
+fleedai is not exposed publicly. Its public domain can be added once the application is ready and protected by Cloudflare Access.
 
 ## Preview the alternatives
 
@@ -45,3 +45,16 @@ gh repo create fl33d/fleed --public --source=. --remote=origin --push
 - Search, status filters, sidebar collapse, mobile menu and theme switching are client-side.
 - Respects `prefers-reduced-motion`.
 - Verify the actual Cloudflare deployment after running the deploy script; a successful local preview is not a live deployment.
+
+
+## Workspace interactions
+
+The selected light workspace includes a project detail panel with live previews for the deployed projects, project-specific stack and feature notes, and a local-only fleedai preview state. It also includes saved projects, list/grid layouts, status filters, sorting, a keyboard command menu (Command/Ctrl+K), and a GitHub activity feed cached in the browser for 15 minutes.
+
+Keyboard shortcuts:
+- Command/Ctrl + K: open the command menu
+- /: focus project search
+- ?: open the command menu
+- Esc: close dialogs and overlays
+
+Project status is intentionally not presented as real-time uptime monitoring. fleedai is marked local-only; its planned ai.fleed.app address is not shown as active.

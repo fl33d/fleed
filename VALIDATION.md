@@ -1,17 +1,40 @@
 # Validation
 
-The static site was rendered in headless Chromium and checked at 320, 390, 560, 820, 1024, 1280, 1440 and 1920 px widths.
+## Static checks
 
-Results:
-- No horizontal overflow at tested widths.
-- Three project entries render.
-- Live filter returns two projects.
-- Search for `fleedai` returns one project.
-- Empty search results show the empty-state message.
-- Theme toggle changes the root theme to dark.
-- Desktop sidebar collapse works.
-- Mobile navigation drawer opens.
-- No uncaught browser page errors during responsive checks.
-- Wrangler configuration parses as JSON.
+- node --check public/portal-enhancements.js — passed.
+- git diff --check — passed.
+- All local static assets returned HTTP 200 from the preview server:
+  - /
+  - /portal-enhancements.css
+  - /portal-enhancements.js
+  - /previews/fleedfolio.jpg
+  - /previews/studeed.jpg
+  - /previews/fleedai.jpg
+  - /previews/fleed.jpg
 
-Not tested: deployment to Cloudflare. The available connection does not expose Worker creation/deployment or a signed-in Wrangler CLI session, so no live deployment is claimed.
+## Visual checks
+
+- Firefox headless desktop render at 1440 × 1000.
+- Firefox headless mobile render at 390 × 844.
+- Actual project screenshots load in project rows at both sizes.
+- Mobile filters, list/grid controls and project cards fit within the captured viewport after the mobile toolbar adjustment.
+
+## Implemented UI/UX
+
+- Search by project name, description, domain and technology.
+- Status filters: All, Deployed, Building, Local and Pinned.
+- Sort by default order, name or status.
+- List/grid layout switch.
+- Persistent saved projects using browser local storage.
+- Keyboard command menu (Ctrl/Cmd + K) with arrow-key navigation.
+- / focuses project search; ? opens the command menu.
+- Project detail panel with Overview, Preview, Stack & links and Activity tabs.
+- Live preview frames for fleedfolio and studeed.
+- Explicit local-only state for fleedai; it is not presented as a public deployment.
+- GitHub repository activity feed fetched on demand and cached locally for 15 minutes.
+- Light/dark theme, responsive sidebar and reduced-motion support.
+
+## Not yet verified
+
+The UI controls were visually checked, but there is no automated end-to-end browser test suite in this static project yet. The actual production Worker deployment was not performed in this update. Wrangler still requires an authenticated Cloudflare session before fleed.app can be published.

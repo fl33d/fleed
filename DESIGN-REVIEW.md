@@ -42,3 +42,17 @@ The final uses Draft A's information architecture and light default theme. A use
 ## Deployment boundary
 
 The package defines a separate Cloudflare Worker named `fleed-portal` and attaches only the apex custom domain `fleed.app`. It does not edit the existing Worker named `fleed` serving fleedfolio or its `folio.fleed.app` custom domain. A successful deployment still needs an authenticated Wrangler session on the user's machine.
+
+
+## Interaction refinement
+
+The final workspace now includes:
+- Project details in an accessible side-sheet with Overview, Preview, Stack & links, and Activity tabs.
+- Real embedded previews for the current public portfolio Worker and the studeed Worker fallback; fleedai is explicitly local-only and is never represented as a public service.
+- Pinned projects persisted in local storage, with a Saved section and Pinned filter.
+- Search, status filters, list/grid layouts, and sorting.
+- Command palette with keyboard navigation and quick navigation / project actions.
+- GitHub commit activity fetched on demand from the four public repositories, cached locally for 15 minutes, with graceful failure handling.
+- Keyboard shortcuts and reduced-motion-compatible existing design.
+
+No pretend uptime monitor or false public fleedai link was added.
