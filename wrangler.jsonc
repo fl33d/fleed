@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "fleed-portal",
+  "account_id": "1946de26989dfa5858386e8b598acd86",
+  "compatibility_date": "2026-11-28",
+  "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "fleed.app",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}
