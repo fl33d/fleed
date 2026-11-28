@@ -30,8 +30,8 @@
 - Keyboard command menu (Ctrl/Cmd + K) with arrow-key navigation.
 - / focuses project search; ? opens the command menu.
 - Project detail panel with Overview, Preview, Stack & links and Activity tabs.
-- Live preview frames for fleedfolio and studeed.
-- Explicit local-only state for fleedai; it is not presented as a public deployment.
+- Captured interface previews for fleedfolio, studeed, fleedai and fleed; deployed projects have separate live-site links.
+- Explicit local-only state for fleedai; the row has no public-looking Open link, and the detail preview warns that localhost refers to each visitor’s own device.
 - GitHub repository activity feed fetched on demand and cached locally for 15 minutes.
 - Light/dark theme, responsive sidebar and reduced-motion support.
 

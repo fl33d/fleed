@@ -132,3 +132,5 @@
   .toolbar-extra{margin-left:auto;flex:none}
   .sort-select{display:none}
 }
+
+.detail-preview-image{display:block;width:100%;height:auto;max-height:540px;object-fit:contain;object-position:top center;background:var(--panel-soft)}

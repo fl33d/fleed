@@ -49,7 +49,7 @@ gh repo create fl33d/fleed --public --source=. --remote=origin --push
 
 ## Workspace interactions
 
-The selected light workspace includes a project detail panel with live previews for the deployed projects, project-specific stack and feature notes, and a local-only fleedai preview state. It also includes saved projects, list/grid layouts, status filters, sorting, a keyboard command menu (Command/Ctrl+K), and a GitHub activity feed cached in the browser for 15 minutes.
+The selected light workspace includes a project detail panel with captured interface previews for the deployed projects, project-specific stack and feature notes, and a local-only fleedai preview state. It also includes saved projects, list/grid layouts, status filters, sorting, a keyboard command menu (Command/Ctrl+K), and a GitHub activity feed cached in the browser for 15 minutes.
 
 Keyboard shortcuts:
 - Command/Ctrl + K: open the command menu
