@@ -105,7 +105,7 @@
   let searchIndex=0;
   function drawSearch(query){
     const term=query.trim().toLowerCase();
-    const matches=order.filter(id=>!term||(projects[id].name+' '+projects[id].description+' '+({folio:'portfolio builder react typescript cloudflare',studeed:'learning practice html css javascript',fleedai:'local ai workspace python react docker langgraph'}[id])).toLowerCase().includes(term));
+    const matches=order.filter(id=>!term||(projects[id].name+' '+projects[id].description+' '+({folio:'portfolio builder react typescript cloudflare folio.fleed.app',studeed:'learning practice html css javascript studeed.fleed.workers.dev',fleedai:'local only ai workspace python react docker langgraph github.com/fl33d/fleedai'}[id])).toLowerCase().includes(term));
     searchIndex=0;
     searchList.innerHTML=matches.length?matches.map((id,i)=>
       '<button type="button" class="search-item '+(i===0?'active':'')+'" data-search-project="'+id+'">'+
