@@ -451,3 +451,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
   .project-tab.is-selected::after { transition: none; }
 }
+
+
+/* One active project marker, expressed as related geometry for each destination. */
+.project-tab[data-project="folio"].is-selected::after {
+  clip-path: polygon(50% 0%,61% 37%,100% 50%,61% 63%,50% 100%,39% 63%,0% 50%,39% 37%);
+}
+.project-tab[data-project="studeed"].is-selected::after {
+  transform: rotate(22.5deg);
+  clip-path: polygon(50% 0%,82% 15%,100% 50%,82% 85%,50% 100%,18% 85%,0% 50%,18% 15%);
+}
+.project-tab[data-project="fleedai"].is-selected::after {
+  transform: rotate(45deg);
+  clip-path: polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+}
+.project-tab.is-selected:focus-visible { outline: 2px solid #777b96; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .project-tab.is-selected::after { transition: none; }
+}
