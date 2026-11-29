@@ -139,7 +139,7 @@
     if(event.key==='Enter'){event.preventDefault();items[searchIndex]?.click();}
   });
   document.addEventListener('keydown',event=>{
-    const typing=event.target&&event.target.matches('input,textarea,select,[contenteditable=true]');
+    const typing=event.target instanceof Element && event.target.matches('input,textarea,select,[contenteditable=true]');
     if(((event.key==='/'&&!typing)||((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'))&&!searchDialog.open){
       event.preventDefault();
       showSearch();
