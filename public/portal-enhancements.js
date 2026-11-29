@@ -2,9 +2,30 @@
   const $ = (s,root=document) => root.querySelector(s);
   const $$ = (s,root=document) => [...root.querySelectorAll(s)];
   const projects = {
-    folio:{name:'Fleedfolio',image:'/previews/gallery/folio-live-editor.webp',description:'Build, edit and publish a personal portfolio. Shape your sections, bring your work together and make a site that feels like yours.',open:'https://folio.fleed.app',openLabel:'Open Folio',source:'https://github.com/fl33d/fleedfolio',sourceLabel:'Source code'},
-    studeed:{name:'Studeed',image:'/previews/gallery/studeed-subjects-wide.webp',description:'A browser-based learning space for subjects, active recall and practice. Progress stays available when you return.',open:'https://study.fleed.app',openLabel:'Open Studeed',source:'https://github.com/fl33d/studeed',sourceLabel:'Source code'},
-    fleedai:{name:'FleedAI',image:'/previews/gallery/fleedai-overview-wide.webp',description:'A private, local-first AI workspace for task orchestration, model routing and memory review. Access is protected by Cloudflare Access.',open:'https://ai.fleed.app',openLabel:'Open FleedAI',source:'https://github.com/fl33d/fleedai',sourceLabel:'GitHub'}
+    folio:{
+      name:'Fleedfolio',
+      image:'/previews/gallery/folio-live-editor.webp',
+      description:'An open-source portfolio builder with direct on-page editing, live visitor preview and publishing. Includes editable /@username addresses, project and experience sections, five palettes, three typefaces, printable CVs, JSON backups and a guided first-use walkthrough.',
+      stack:['TypeScript','React 19','TanStack Start','Tailwind CSS 4','Vite','Cloudflare Workers','D1 / SQL'],
+      open:'https://folio.fleed.app',openLabel:'Open Folio',
+      source:'https://github.com/fl33d/fleedfolio',sourceLabel:'Source code'
+    },
+    studeed:{
+      name:'Studeed',
+      image:'/previews/gallery/studeed-subjects-wide.webp',
+      description:'A lightweight browser-based learning platform with subject navigation, active-recall flashcards, practice sessions, hints and worked explanations. Progress and revision checklists stay in the current browser; no account or external AI service is required.',
+      stack:['HTML','CSS','JavaScript','Browser localStorage','Cloudflare'],
+      open:'https://study.fleed.app',openLabel:'Open Studeed',
+      source:'https://github.com/fl33d/studeed',sourceLabel:'Source code'
+    },
+    fleedai:{
+      name:'FleedAI',
+      image:'/previews/gallery/fleedai-overview-wide.webp',
+      description:'A private, local-first AI workspace that plans tasks, assigns bounded work to independent model workers, critiques and synthesises results, and lets you review imported memory before use. The API and database run locally; remote access is gated by Cloudflare Access. This is an active starter build, not a finished public service.',
+      stack:['Python','FastAPI','LangGraph','React','TypeScript','PostgreSQL / pgvector','Docker Compose','SearXNG'],
+      open:'https://ai.fleed.app',openLabel:'Private access',
+      source:'https://github.com/fl33d/fleedai',sourceLabel:'GitHub'
+    }
   };
   const order=['folio','studeed','fleedai'];
   const previews=order.map(id=>projects[id]);
@@ -15,7 +36,7 @@
     tabs.forEach(tab=>{const active=tab.dataset.project===id;tab.classList.toggle('is-selected',active);tab.setAttribute('aria-pressed',String(active));});
     $$('.rail-card').forEach(card=>card.classList.toggle('is-selected',card.dataset.project===id));
     feature.classList.remove('folio','studeed','fleedai');feature.classList.add(id);
-    const apply=()=>{image.src=p.image;image.alt=p.name+' interface';$('#feature-title').textContent=p.name;$('#feature-description').textContent=p.description;$('#feature-open-link').href=p.open;$('#feature-open-link').innerHTML=p.openLabel+' <span>↗</span>';$('#feature-source-link').href=p.source;$('#feature-source-link').textContent=p.sourceLabel;image.classList.remove('is-changing');};
+    const apply=()=>{image.src=p.image;image.alt=p.name+' interface';$('#feature-title').textContent=p.name;$('#feature-description').textContent=p.description;const stack=$('#feature-stack');stack.replaceChildren(...p.stack.map(label=>{const chip=document.createElement('span');chip.className='stack-chip';chip.textContent=label;return chip;}));$('#feature-open-link').href=p.open;$('#feature-open-link').innerHTML=p.openLabel+' <span>↗</span>';$('#feature-source-link').href=p.source;$('#feature-source-link').textContent=p.sourceLabel;image.classList.remove('is-changing');};
     if(immediate)apply();else{image.classList.add('is-changing');window.setTimeout(apply,140);}
   }
   tabs.forEach(tab=>tab.addEventListener('click',()=>renderProject(tab.dataset.project)));
