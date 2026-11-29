@@ -4,7 +4,7 @@
   const projects = {
     folio:{name:'Fleedfolio',image:'/previews/gallery/folio-live-editor.webp',description:'Build, edit and publish a personal portfolio. Shape your sections, bring your work together and make a site that feels like yours.',open:'https://folio.fleed.app',openLabel:'Open Folio',source:'https://github.com/fl33d/fleedfolio',sourceLabel:'Source code'},
     studeed:{name:'Studeed',image:'/previews/gallery/studeed-subjects-wide.webp',description:'A browser-based learning space for subjects, active recall and practice. Progress stays available when you return.',open:'https://study.fleed.app',openLabel:'Open Studeed',source:'https://github.com/fl33d/studeed',sourceLabel:'Source code'},
-    fleedai:{name:'FleedAI',image:'/previews/gallery/fleedai-overview-wide.webp',description:'A private, local-first AI workspace with chat, model routing, folders and knowledge tools. Sign-in is protected by Cloudflare Access.',open:'https://ai.fleed.app',openLabel:'Open FleedAI',source:'https://github.com/fl33d/fleedai',sourceLabel:'GitHub'}
+    fleedai:{name:'FleedAI',image:'/previews/gallery/fleedai-overview-wide.webp',description:'A private, local-first AI workspace for task orchestration, model routing and memory review. Access is protected by Cloudflare Access.',open:'https://ai.fleed.app',openLabel:'Open FleedAI',source:'https://github.com/fl33d/fleedai',sourceLabel:'GitHub'}
   };
   const order=['folio','studeed','fleedai'];
   const previews=order.map(id=>projects[id]);
@@ -110,7 +110,7 @@
     searchList.innerHTML=matches.length?matches.map((id,i)=>
       '<button type="button" class="search-item '+(i===0?'active':'')+'" data-search-project="'+id+'">'+
       '<span class="search-item-icon">'+icons[id]+'</span>'+
-      '<span class="search-item-copy"><b>'+projects[id].name+'</b><small>'+(id==='fleedai'?'Local only':'Project')+'</small></span><span>↗</span></button>'
+      '<span class="search-item-copy"><b>'+projects[id].name+'</b><small>'+(id==='fleedai'?'Private access':'Project')+'</small></span><span>↗</span></button>'
     ).join(''):'<div class="search-empty">No matching projects.</div>';
     $$('[data-search-project]',searchList).forEach(button=>button.addEventListener('click',()=>{
       renderProject(button.dataset.searchProject);
