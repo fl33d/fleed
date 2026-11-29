@@ -2,21 +2,45 @@
   const $ = (s,root=document) => root.querySelector(s);
   const $$ = (s,root=document) => [...root.querySelectorAll(s)];
   const projects = {
-    folio:{name:'Fleedfolio',image:'/previews/gallery/folio-live-editor.webp',description:'Build, edit and publish a personal portfolio. Shape your sections, bring your work together and make a site that feels like yours.',open:'https://folio.fleed.app',openLabel:'Open Folio',source:'https://github.com/fl33d/fleedfolio',sourceLabel:'Source code'},
-    studeed:{name:'Studeed',image:'/previews/gallery/studeed-subjects-wide.webp',description:'A browser-based learning space for subjects, active recall and practice. Progress stays available when you return.',open:'https://studeed.fleed.workers.dev',openLabel:'Open Studeed',source:'https://github.com/fl33d/studeed',sourceLabel:'Source code'},
-    fleedai:{name:'FleedAI',image:'/previews/gallery/fleedai-overview-wide.webp',description:'A local-first AI workspace with chat, model routing, folders and knowledge tools. It currently runs on the development machine.',open:'https://github.com/fl33d/fleedai',openLabel:'View source',source:'https://github.com/fl33d/fleedai',sourceLabel:'GitHub'}
+    folio:{name:'Fleedfolio',category:'Portfolio builder',availability:'Live',status:'live',stack:['React','TypeScript','TanStack Start','Cloudflare Workers'],image:'/previews/gallery/folio-live-editor.webp',description:'Build, edit and publish a personal portfolio. Shape your sections, bring your work together and make a site that feels like yours.',open:'https://folio.fleed.app',openLabel:'Open Folio',source:'https://github.com/fl33d/fleedfolio',sourceLabel:'Source code'},
+    studeed:{name:'StudeeD',category:'Learning platform',availability:'Live',status:'live',stack:['HTML','CSS','JavaScript'],image:'/previews/gallery/studeed-subjects-wide.webp',description:'A browser-based learning space for subjects, active recall and practice. Progress stays available when you return.',open:'https://studeed.fleed.workers.dev',openLabel:'Open Studeed',source:'https://github.com/fl33d/studeed',sourceLabel:'Source code'},
+    fleedai:{name:'FleedAI',category:'AI workspace',availability:'Local only',status:'local',stack:['Python','React','Docker','LangGraph'],image:'/previews/gallery/fleedai-overview-wide.webp',description:'A local-first AI workspace with chat, model routing, folders and knowledge tools. It currently runs on the development machine.',open:'https://github.com/fl33d/fleedai',openLabel:'View source',source:'https://github.com/fl33d/fleedai',sourceLabel:'GitHub'}
   };
   const order=['folio','studeed','fleedai'];
   const previews=order.map(id=>projects[id]);
   let selected='folio',viewerIndex=0,railX=0,railSpeed=32,targetSpeed=32,lastFrame=0,cycle=0,pointer=false,viewerTimer=0;
   const tabs=$$('.project-tab'), feature=$('.feature-visual'), image=$('#feature-image');
+  let projectSwapTimer=0;
   function renderProject(id,immediate=false){
     const p=projects[id]; if(!p)return; selected=id;
     tabs.forEach(tab=>{const active=tab.dataset.project===id;tab.classList.toggle('is-selected',active);tab.setAttribute('aria-pressed',String(active));});
-    $$('.rail-card').forEach(card=>card.classList.toggle('is-selected',card.dataset.project===id));
+    $('.rail-card').forEach(card=>card.classList.toggle('is-selected',card.dataset.project===id));
     feature.classList.remove('folio','studeed','fleedai');feature.classList.add(id);
-    const apply=()=>{image.src=p.image;image.alt=p.name+' interface';$('#feature-title').textContent=p.name;$('#feature-description').textContent=p.description;$('#feature-open-link').href=p.open;$('#feature-open-link').innerHTML=p.openLabel+' <span>↗</span>';$('#feature-source-link').href=p.source;$('#feature-source-link').textContent=p.sourceLabel;image.classList.remove('is-changing');};
-    if(immediate)apply();else{image.classList.add('is-changing');window.setTimeout(apply,140);}
+    const copy=$('#feature-copy-main');
+    const apply=()=>{
+      image.src=p.image;
+      image.alt=p.name+' interface';
+      $('#feature-category').textContent=p.category;
+      $('#feature-status').className='feature-status feature-status-'+p.status;
+      $('#feature-status').textContent=p.availability;
+      $('#feature-title').textContent=p.name;
+      $('#feature-description').textContent=p.description;
+      $('#feature-stack').textContent=p.stack.join(' · ');
+      const openLink=$('#feature-open-link');
+      const sourceLink=$('#feature-source-link');
+      openLink.href=p.open;
+      openLink.innerHTML=p.openLabel+' <span>↗</span>';
+      sourceLink.href=p.source;
+      sourceLink.textContent=p.sourceLabel;
+      sourceLink.hidden=p.source===p.open;
+      image.classList.remove('is-changing');
+      copy.classList.remove('is-changing');
+    };
+    window.clearTimeout(projectSwapTimer);
+    if(immediate){apply();return;}
+    image.classList.add('is-changing');
+    copy.classList.add('is-changing');
+    projectSwapTimer=window.setTimeout(apply,140);
   }
   tabs.forEach(tab=>tab.addEventListener('click',()=>renderProject(tab.dataset.project)));
 
@@ -59,7 +83,7 @@
     $('#viewer-description').textContent=p.description;
     $('#viewer-link').href=p.open;
     $('#viewer-link').textContent=p.openLabel+' ↗';
-    $('#viewer-count').textContent=String(viewerIndex+1).padStart(2,'0')+' / '+String(previews.length).padStart(2,'0');
+    $('#viewer-count').textContent=String(viewerIndex+1)+' of '+previews.length;
     viewerAmbient.style.backgroundImage='url("'+p.image+'")';
     if(viewerImage.complete)viewerImage.classList.remove('is-changing');
   }
@@ -105,12 +129,12 @@
   let searchIndex=0;
   function drawSearch(query){
     const term=query.trim().toLowerCase();
-    const matches=order.filter(id=>!term||(projects[id].name+' '+projects[id].description).toLowerCase().includes(term));
+    const matches=order.filter(id=>!term||[projects[id].name,projects[id].category,projects[id].availability,projects[id].description,...projects[id].stack].join(' ').toLowerCase().includes(term));
     searchIndex=0;
     searchList.innerHTML=matches.length?matches.map((id,i)=>
       '<button type="button" class="search-item '+(i===0?'active':'')+'" data-search-project="'+id+'">'+
       '<span class="search-item-icon">'+icons[id]+'</span>'+
-      '<span class="search-item-copy"><b>'+projects[id].name+'</b><small>'+(id==='fleedai'?'Local only':'Project')+'</small></span><span>↗</span></button>'
+      '<span class="search-item-copy"><b>'+projects[id].name+'</b><small>'+projects[id].category+' · '+projects[id].availability+'</small></span><span>↗</span></button>'
     ).join(''):'<div class="search-empty">No matching projects.</div>';
     $$('[data-search-project]',searchList).forEach(button=>button.addEventListener('click',()=>{
       renderProject(button.dataset.searchProject);
