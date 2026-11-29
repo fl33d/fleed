@@ -67,3 +67,12 @@ The first design pass changed the palette but did not prove that the feature ima
 Reject a full Worker dashboard for this site: it is a catalogue and does not own real request/error telemetry. Reject a continuously moving carousel as the primary navigation. Validate real screenshots at 390/768/1440px, modal focus/escape, keyboard selection, reduced motion and image aspect ratios.
 
 Reference synthesis: [Awwwards SOTD index](https://esirop.github.io/awwwards-sotd-index/), [Davide Perozzi portfolio](https://www.awwwards.com/sites/davide-perozzi-portfolio), [Google Material 3 Expressive research](https://design.google/library/expressive-material-design-google-research), [Apple HIG design principles](https://developer.apple.com/design/human-interface-guidelines/design-principles).
+
+
+## Shared aesthetic, product-specific interactive UX
+
+The Fleed ecosystem shares **Hamood's visual identity**, not a single interaction template. The common signature is the ink/paper palette, editorial typography, deliberate grid, restrained Apple-inspired glass on functional layers, ambient detail, precise icon language and the small star-to-shape state motif. That is the part to recognise across the ecosystem.
+
+The user experience must remain native to each product's actual job. Fleedfolio is a canvas/editor with an immersive dock and contextual shelves; Studeed is a guided learning environment with unit paths, retries, worked support and focused sessions; FleedAI is an operational workbench with real run inspection, routing and memory controls; Fleed is an editorial project index. Never add a shared sidebar, dock, dashboard, command palette or workflow simply for visual consistency. Each visible interaction must help the product's real user task, respond clearly to input, and work with keyboard, pointer and touch where appropriate.
+
+**Interactive does not mean noisy.** A useful interaction has an understandable state, a clear response, a way to reverse or recover, and a reduced-motion fallback. The star is a restrained active-state instrument that can morph into a related shape; it is not a universal logo, a sparkle trail or a substitute for a text label. Use richer interactions where they improve the workflow, not decorative animation on every surface.
