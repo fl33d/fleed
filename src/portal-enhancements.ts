@@ -31,7 +31,7 @@ interface GitHubIssue {
   let selected: ProjectId = 'folio';
   let viewerIndex = 0, railX = 0, railSpeed = 32, targetSpeed = 32, lastFrame = 0, cycle = 0;
   let pointer = false, viewerTimer = 0;
-  const tabs=$<HTMLButtonElement>('.project-tab'), feature=$<HTMLElement>('.feature-visual'), image=$<HTMLImageElement>('#feature-image');
+  const tabs=$$<HTMLButtonElement>('.project-tab'), feature=$<HTMLElement>('.feature-visual'), image=$<HTMLImageElement>('#feature-image');
   function renderProject(id: ProjectId, immediate = false): void {
     const p=projects[id]; if(!p)return; selected=id;
     tabs.forEach(tab=>{const active=tab.dataset.project===id;tab.classList.toggle('is-selected',active);tab.setAttribute('aria-pressed',String(active));});
