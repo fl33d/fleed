@@ -1,40 +1,45 @@
 # Validation
 
-## Static checks
+## Static checks completed
 
-- node --check public/portal-enhancements.js — passed.
-- git diff --check — passed.
-- All local static assets returned HTTP 200 from the preview server:
-  - /
-  - /portal-enhancements.css
-  - /portal-enhancements.js
-  - /previews/fleedfolio.jpg
-  - /previews/studeed.jpg
-  - /previews/fleedai.jpg
-  - /previews/fleed.jpg
+- `node --check public/portal-enhancements.js` — passed.
+- `node --check public/project-library.js` — passed.
+- Static HTML ID scan — 47 IDs, no duplicate element IDs.
+- Local preview-server checks — both CSS files, both JavaScript files and all three product screenshots returned HTTP 200.
+- Project links and status labels were reviewed against the existing portal data and repository links.
 
-## Visual checks
+## Visual checks completed
 
-- Firefox headless desktop render at 1440 × 1000.
-- Firefox headless mobile render at 390 × 844.
-- Actual project screenshots load in project rows at both sizes.
-- Mobile filters, list/grid controls and project cards fit within the captured viewport after the mobile toolbar adjustment.
+Firefox headless renders were reviewed at:
 
-## Implemented UI/UX
+- Desktop: 1440 × 1700.
+- Mobile: 390 × 1750.
 
-- Search by project name, description, domain and technology.
-- Status filters: All, Deployed, Building, Local and Pinned.
-- Sort by default order, name or status.
-- List/grid layout switch.
-- Persistent saved projects using browser local storage.
-- Keyboard command menu (Ctrl/Cmd + K) with arrow-key navigation.
-- / focuses project search; ? opens the command menu.
-- Project detail panel with Overview, Preview, Stack & links and Activity tabs.
-- Captured interface previews for fleedfolio, studeed, fleedai and fleed; deployed projects have separate live-site links.
-- Explicit local-only state for fleedai; the row has no public-looking Open link, and the detail preview warns that localhost refers to each visitor’s own device.
-- GitHub repository activity feed fetched on demand and cached locally for 15 minutes.
-- Light/dark theme, responsive sidebar and reduced-motion support.
+The real product captures load at both sizes. The featured layout, moving preview rail, project index, technology/status toolbar and responsive card layout were inspected in the renders.
 
-## Not yet verified
+## Implemented interactions
 
-The UI controls were visually checked, but there is no automated end-to-end browser test suite in this static project yet. The actual production Worker deployment was not performed in this update. Wrangler still requires an authenticated Cloudflare session before fleed.app can be published.
+- Select a project to update the featured screenshot, description and links.
+- Continuous preview rail with hover/focus pause, manual controls and reduced-motion support.
+- Screenshot viewer with previous/next controls and keyboard navigation.
+- Search by project name, description, product domain and technology.
+- Project collection views: visual cards, compact index and a simple relationship view.
+- Status filters: All, Live and Local.
+- Technology filters: React, TypeScript, Python and Cloudflare.
+- Selecting a collection item updates the featured project.
+- FleedAI is explicitly marked local-only; it has no public Open action.
+- Existing public idea-wall and responsive navigation remain present.
+
+## Still to verify
+
+- Full interactive browser testing of every filter/view combination.
+- Keyboard-only walkthrough of the complete page.
+- Real-device checks on a narrow phone and tablet.
+- Cross-browser testing beyond the Firefox headless renders.
+- Manual visual review of the relationship view after interaction.
+
+There is no automated end-to-end test suite in this static project yet.
+
+## Release status
+
+This work is on `feat/project-library-views-2026-11-29`. It has not been merged, deployed, or used to change DNS or production configuration.
