@@ -56,7 +56,7 @@
       <div class="feature-copy">
         <div class="feature-project-switcher" role="group" aria-label="Choose project">
           <button type="button" class="project-tab is-selected" data-project="folio" aria-pressed="true">Fleedfolio</button>
-          <button type="button" class="project-tab" data-project="studeed" aria-pressed="false">Studeed</button>
+          <button type="button" class="project-tab" data-project="studeed" aria-pressed="false">StudeeD</button>
           <button type="button" class="project-tab" data-project="fleedai" aria-pressed="false">FleedAI <span class="local-mark" aria-label="Local only"></span></button>
         </div>
         <div class="feature-copy-main" id="feature-copy-main">
@@ -88,8 +88,8 @@
               <span class="rail-card-footer"><b>Fleedfolio</b><span>↗</span></span>
             </button>
             <button class="rail-card" type="button" data-project="studeed">
-              <span class="rail-image"><img src="/previews/gallery/studeed-subjects-wide.webp" alt="Studeed subjects interface" draggable="false"></span>
-              <span class="rail-card-footer"><b>Studeed</b><span>↗</span></span>
+              <span class="rail-image"><img src="/previews/gallery/studeed-subjects-wide.webp" alt="StudeeD subjects interface" draggable="false"></span>
+              <span class="rail-card-footer"><b>StudeeD</b><span>↗</span></span>
             </button>
             <button class="rail-card" type="button" data-project="fleedai">
               <span class="rail-image"><img src="/previews/gallery/fleedai-overview-wide.webp" alt="FleedAI application" draggable="false"></span>
@@ -113,9 +113,9 @@
 
       <div class="library-toolbar">
         <div class="library-filter-group" role="group" aria-label="Filter by availability">
-          <button class="library-filter is-active" type="button" data-library-status="all" aria-pressed="true">All <span>03</span></button>
-          <button class="library-filter" type="button" data-library-status="live" aria-pressed="false">Live <span>02</span></button>
-          <button class="library-filter" type="button" data-library-status="local" aria-pressed="false">Local <span>01</span></button>
+          <button class="library-filter is-active" type="button" data-library-status="all" aria-pressed="true">All</button>
+          <button class="library-filter" type="button" data-library-status="live" aria-pressed="false">Live</button>
+          <button class="library-filter" type="button" data-library-status="local" aria-pressed="false">Local</button>
         </div>
 
         <div class="library-tech-group" role="group" aria-label="Filter by technology">
@@ -140,7 +140,7 @@
       </div>
 
       <div class="library-results-line">
-        <span id="library-result-count">Showing all three projects</span>
+        <span id="library-result-count" aria-live="polite">All projects</span>
         <button id="library-clear-filters" type="button" hidden>Clear filters ×</button>
       </div>
 
@@ -163,17 +163,17 @@
         </article>
 
         <article class="library-card library-card--studeed" data-library-card data-project-id="studeed" data-status="live" data-tech="html css javascript">
-          <button class="library-card-visual" type="button" data-library-open="studeed" aria-label="Select Studeed">
-            <img src="/previews/gallery/studeed-subjects-wide.webp" alt="Studeed subject selection and progress interface" loading="lazy" draggable="false">
+          <button class="library-card-visual" type="button" data-library-open="studeed" aria-label="Select StudeeD">
+            <img src="/previews/gallery/studeed-subjects-wide.webp" alt="StudeeD subject selection and progress interface" loading="lazy" draggable="false">
             <span class="library-card-overline"><span class="library-status library-status--live"><i></i>Live</span></span>
             <span class="library-card-cue">Explore project <b>↗</b></span>
           </button>
           <div class="library-card-copy">
-            <div class="library-card-title-row"><h3>Studeed</h3></div>
+            <div class="library-card-title-row"><h3>StudeeD</h3></div>
             <p>A browser-based learning space for subjects, practice and returning to where you left off.</p>
             <div class="library-card-tags" aria-label="Technologies"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
             <div class="library-card-actions">
-              <a class="library-primary-link" href="https://studeed.fleed.workers.dev" target="_blank" rel="noreferrer">Open Studeed <b>↗</b></a>
+              <a class="library-primary-link" href="https://studeed.fleed.workers.dev" target="_blank" rel="noreferrer">Open StudeeD <b>↗</b></a>
               <a href="https://github.com/fl33d/studeed" target="_blank" rel="noreferrer">Source code</a>
             </div>
           </div>
@@ -210,7 +210,7 @@
             </button>
             <button class="constellation-node" type="button" data-library-open="studeed" data-project-id="studeed" data-status="live" data-tech="html css javascript">
               <span class="constellation-node-icon constellation-node-icon--studeed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20"/></svg></span>
-              <b>Studeed</b><small>Learning platform</small>
+              <b>StudeeD</b><small>Learning platform</small>
               <span class="constellation-node-state">Live <i></i></span>
             </button>
             <button class="constellation-node" type="button" data-library-open="fleedai" data-project-id="fleedai" data-status="local" data-tech="python react docker langgraph">
@@ -227,7 +227,7 @@
   <footer class="footer">
     <a class="footer-brand" href="#top">fleed</a>
     <div class="footer-links">
-      <button class="idea-easter-egg" id="idea-wall-open" type="button">leave a thought <span>✳</span></button>
+      <button class="idea-easter-egg" id="idea-wall-open" type="button">leave a thought</button>
       <a href="https://github.com/fl33d" target="_blank" rel="noreferrer">GitHub ↗</a>
     </div>
     <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="M12 17V7m-5 5 5-5 5 5"/></svg></button>
@@ -245,7 +245,7 @@
         <img id="viewer-image" src="" alt="">
         <button class="viewer-arrow viewer-prev" id="viewer-prev" type="button" aria-label="Previous screenshot"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
         <button class="viewer-arrow viewer-next" id="viewer-next" type="button" aria-label="Next screenshot"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-        <span id="viewer-count">01 / 03</span>
+        <span id="viewer-count">1 of 3</span>
       </div>
       <div class="viewer-bottom">
         <p id="viewer-description"></p>
