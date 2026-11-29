@@ -11,10 +11,10 @@
 .library-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:20px}
 .library-heading>div{display:grid;gap:7px}
 .library-heading h2{margin:0;color:var(--lib-ink);font:400 clamp(37px,4.8vw,53px)/.96 "Instrument Serif",Georgia,serif;letter-spacing:-.035em}
-.library-heading>p{max-width:245px;margin:0 0 4px;color:#818b7e;font-size:9px;line-height:1.8}
+.library-heading>p{max-width:245px;margin:0 0 4px;color:#818b7e;font-size:10px;line-height:1.8}
 .library-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-block:1px solid var(--lib-line)}
 .library-filter-group,.library-tech-group,.library-view-switch{display:flex;align-items:center;gap:4px}
-.library-filter,.library-tech-group button{min-height:29px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border:1px solid transparent;border-radius:6px;background:transparent;color:#7e897b;font-size:8px;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.library-filter,.library-tech-group button{min-height:29px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border:1px solid transparent;border-radius:6px;background:transparent;color:#7e897b;font-size:9px;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
 .library-filter:hover,.library-tech-group button:hover{color:#43553d;background:#edf0e8}
 .library-filter.is-active,.library-tech-group button.is-active{border-color:#cbd6c1;background:var(--lib-wash);color:#465b3e}
 .library-filter span{color:#9aa491;font-size:7px}
@@ -56,11 +56,11 @@
 .library-card-copy{padding:14px 16px 15px}
 .library-card-title-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .library-card-title-row h3{margin:0;color:#273228;font-size:18px;font-weight:600;letter-spacing:-.055em}
-.library-card-copy>p{max-width:590px;min-height:34px;margin:5px 0 11px;color:#788475;font-size:9px;line-height:1.75}
+.library-card-copy>p{max-width:590px;min-height:34px;margin:5px 0 11px;color:#788475;font-size:10px;line-height:1.7}
 .library-card-tags{display:flex;flex-wrap:wrap;gap:5px}
-.library-card-tags span{padding:4px 6px;border:1px solid rgba(48,64,46,.08);border-radius:4px;background:#eff1eb;color:#7b8774;font-size:7px}
+.library-card-tags span{padding:4px 6px;border:1px solid rgba(48,64,46,.08);border-radius:4px;background:#eff1eb;color:#687663;font-size:8px}
 .library-card-actions{display:flex;align-items:center;gap:13px;margin-top:13px;padding-top:11px;border-top:1px solid rgba(41,57,40,.1)}
-.library-card-actions>a{color:#718166;font-size:8px;transition:color .2s,transform .2s}
+.library-card-actions>a{color:#718166;font-size:9px;transition:color .2s,transform .2s}
 .library-card-actions>a:hover{color:#344a30;transform:translateY(-1px)}
 .library-card-actions .library-primary-link{display:inline-flex;align-items:center;gap:11px;padding:7px 9px;border:1px solid #40543a;border-radius:5px;background:#40543a;color:#f7f7ef}
 .library-card-actions .library-primary-link:hover{border-color:#536d49;background:#536d49;color:#fff}
@@ -82,7 +82,7 @@
 .constellation-hub{position:relative;z-index:1;width:min(280px,100%);min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0 auto 44px;border:1px solid rgba(255,255,255,.96);border-radius:9px;background:rgba(255,255,255,.68);box-shadow:0 8px 25px rgba(33,47,33,.055),inset 0 1px #fff}
 .constellation-hub:after{content:"";position:absolute;top:100%;left:50%;width:1px;height:28px;background:linear-gradient(#aab89c,#d7dfd0)}
 .constellation-hub-mark{color:#273228;font-size:19px;font-weight:700;letter-spacing:-1.1px}
-.constellation-hub>span:last-child{color:#8b9686;font-size:8px}
+
 .constellation-nodes{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
 .constellation-nodes:before{content:"";position:absolute;top:-16px;left:16.66%;right:16.66%;height:1px;background:linear-gradient(90deg,transparent,#b6c3ab 12%,#b6c3ab 88%,transparent)}
 .constellation-node{position:relative;min-width:0;min-height:176px;display:flex;flex-direction:column;align-items:flex-start;padding:18px;border:1px solid rgba(255,255,255,.95);border-radius:9px;background:rgba(255,255,255,.63);box-shadow:0 7px 24px rgba(33,47,33,.05);text-align:left;transition:transform .3s cubic-bezier(.2,1,.3,1),background .25s,box-shadow .25s,border-color .25s}
