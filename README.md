@@ -8,7 +8,7 @@ A quiet, product-led gallery for the three current projects:
 - **Studeed** — learning platform, live at [study.fleed.app](https://study.fleed.app); [source](https://github.com/fl33d/studeed)
 - **FleedAI** — private, local-first AI workspace at [ai.fleed.app](https://ai.fleed.app) (Cloudflare Access protected); [source](https://github.com/fl33d/fleedai)
 
-The public gallery uses captures of the actual live products and a FleedAI interface preview. FleedAI is marked as private and is not presented as a public service.
+The public gallery uses captures of the actual live products and a FleedAI interface preview. Each featured project now lists its current, repository-backed technology stack. FleedAI is marked as private and is not presented as a public service.
 
 ## Interaction
 
