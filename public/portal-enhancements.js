@@ -2,9 +2,9 @@
   const $ = (s,root=document) => root.querySelector(s);
   const $$ = (s,root=document) => [...root.querySelectorAll(s)];
   const projects = {
-    folio:{name:'Fleedfolio',category:'Portfolio builder',availability:'Live',status:'live',stack:['React','TypeScript','TanStack Start','Cloudflare Workers'],image:'/previews/gallery/folio-live-editor.webp',description:'Build, edit and publish a personal portfolio. Shape your sections, bring your work together and make a site that feels like yours.',open:'https://folio.fleed.app',openLabel:'Open Folio',source:'https://github.com/fl33d/fleedfolio',sourceLabel:'Source code'},
-    studeed:{name:'StudeeD',category:'Learning platform',availability:'Live',status:'live',stack:['HTML','CSS','JavaScript'],image:'/previews/gallery/studeed-subjects-wide.webp',description:'A browser-based learning space for subjects, active recall and practice. Progress stays available when you return.',open:'https://studeed.fleed.workers.dev',openLabel:'Open Studeed',source:'https://github.com/fl33d/studeed',sourceLabel:'Source code'},
-    fleedai:{name:'FleedAI',category:'AI workspace',availability:'Local only',status:'local',stack:['Python','React','Docker','LangGraph'],image:'/previews/gallery/fleedai-overview-wide.webp',description:'A local-first AI workspace with chat, model routing, folders and knowledge tools. It currently runs on the development machine.',open:'https://github.com/fl33d/fleedai',openLabel:'View source',source:'https://github.com/fl33d/fleedai',sourceLabel:'GitHub'}
+    folio:{name:'Fleedfolio',category:'Portfolio builder',availability:'Live',status:'live',stack:['React','TypeScript','TanStack Start','Cloudflare Workers'],image:'/previews/gallery/folio-live-editor.webp',description:'Build, edit and publish a personal portfolio. Shape your sections, bring your work together and make a site that feels like yours.',open:'https://folio.fleed.app',openLabel:'Open Folio',source:'https://github.com/fl33d/fleedfolio',sourceLabel:'Source code',repo:'fl33d/fleedfolio'},
+    studeed:{name:'StudeeD',category:'Learning platform',availability:'Live',status:'live',stack:['HTML','CSS','JavaScript'],image:'/previews/gallery/studeed-subjects-wide.webp',description:'A browser-based learning space for subjects, active recall and practice. Progress stays available when you return.',open:'https://studeed.fleed.workers.dev',openLabel:'Open Studeed',source:'https://github.com/fl33d/studeed',sourceLabel:'Source code',repo:'fl33d/studeed'},
+    fleedai:{name:'FleedAI',category:'AI workspace',availability:'Local only',status:'local',stack:['Python','React','Docker','LangGraph'],image:'/previews/gallery/fleedai-overview-wide.webp',description:'A local-first AI workspace with chat, model routing, folders and knowledge tools. It currently runs on the development machine.',open:'https://github.com/fl33d/fleedai',openLabel:'View source',source:'https://github.com/fl33d/fleedai',sourceLabel:'GitHub',repo:'fl33d/fleedai'}
   };
   const order=['folio','studeed','fleedai'];
   const previews=order.map(id=>projects[id]);
@@ -167,6 +167,87 @@
       showSearch();
     }
   });
+  // Dedicated project details: compact, tabbed project pages inspired by clear product workspaces.
+  const detailsDialog=$('#project-details');
+  const detailsContent=$('#details-content');
+  let detailsProject='folio';
+  const activityCache=new Map();
+  function setDetailsTab(tab){
+    $$('[data-details-tab]',detailsDialog).forEach(button=>button.setAttribute('aria-selected',String(button.dataset.detailsTab===tab)));
+    const p=projects[detailsProject];
+    detailsContent.replaceChildren();
+    if(tab==='overview'){
+      const wrap=document.createElement('div');wrap.className='details-overview';
+      const copy=document.createElement('div');copy.className='details-overview-copy';
+      const label=document.createElement('span');label.className='details-label';label.textContent='ABOUT THIS PROJECT';
+      const text=document.createElement('p');text.textContent=p.description;
+      const status=document.createElement('div');status.className='details-meta';status.textContent='Availability · '+p.availability;
+      copy.append(label,text,status);
+      const visual=document.createElement('button');visual.className='details-preview-card';visual.type='button';visual.setAttribute('aria-label','Open full-size project preview');
+      const img=document.createElement('img');img.src=p.image;img.alt=p.name+' interface preview';
+      const caption=document.createElement('span');caption.textContent='View interface preview ↗';visual.append(img,caption);visual.addEventListener('click',()=>openViewer(order.indexOf(detailsProject)));
+      wrap.append(copy,visual);detailsContent.append(wrap);
+    }else if(tab==='preview'){
+      const wrap=document.createElement('div');wrap.className='details-preview';
+      const button=document.createElement('button');button.type='button';button.className='details-preview-card';button.setAttribute('aria-label','Open full-size project preview');
+      const img=document.createElement('img');img.src=p.image;img.alt=p.name+' interface preview';
+      const caption=document.createElement('span');caption.textContent='Open full-size preview ↗';button.append(img,caption);button.addEventListener('click',()=>openViewer(order.indexOf(detailsProject)));wrap.append(button);detailsContent.append(wrap);
+    }else if(tab==='stack'){
+      const wrap=document.createElement('div');wrap.className='details-stack';
+      const label=document.createElement('span');label.className='details-label';label.textContent='BUILT WITH';wrap.append(label);
+      const tags=document.createElement('div');tags.className='details-tags';p.stack.forEach(item=>{const tag=document.createElement('span');tag.textContent=item;tags.append(tag);});wrap.append(tags);
+      const links=document.createElement('div');links.className='details-links';
+      const source=document.createElement('a');source.href=p.source;source.target='_blank';source.rel='noreferrer';source.textContent='Source repository ↗';links.append(source);
+      if(p.status==='live'&&p.open){const live=document.createElement('a');live.href=p.open;live.target='_blank';live.rel='noreferrer';live.textContent='Open live project ↗';links.append(live);}
+      if(p.status==='local'){const local=document.createElement('p');local.className='details-local-note';local.textContent='This project runs locally and is not presented as a public service.';links.append(local);}
+      wrap.append(links);detailsContent.append(wrap);
+    }else if(tab==='activity'){
+      const loading=document.createElement('div');loading.className='details-loading';loading.textContent='Loading repository activity…';detailsContent.append(loading);
+      const projectId=detailsProject;
+      const cached=activityCache.get(p.repo);
+      if(cached&&Date.now()-cached.time<900000){renderActivity(cached.items);return;}
+      fetch('https://api.github.com/repos/'+p.repo+'/commits?per_page=6',{headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}})
+        .then(response=>{if(!response.ok)throw new Error('Activity unavailable');return response.json();})
+        .then(items=>{activityCache.set(p.repo,{time:Date.now(),items});if(detailsProject===projectId&&detailsDialog.open&&$$('[data-details-tab]',detailsDialog).find(b=>b.getAttribute('aria-selected')==='true')?.dataset.detailsTab==='activity')renderActivity(items);})
+        .catch(()=>{if(detailsProject===projectId&&detailsDialog.open&&$$('[data-details-tab]',detailsDialog).find(b=>b.getAttribute('aria-selected')==='true')?.dataset.detailsTab==='activity'){const note=document.createElement('p');note.className='details-empty';note.textContent='Repository activity is unavailable right now. The source repository is still available in Stack & links.';detailsContent.replaceChildren(note);}});
+      function renderActivity(items){
+        const list=document.createElement('div');list.className='details-activity';
+        (Array.isArray(items)?items:[]).forEach(item=>{
+          const row=document.createElement('a');row.className='activity-item';
+          const url=item&&item.html_url; if(typeof url!=='string'||!/^https:\/\/github\.com\/fl33d\/[a-z0-9._-]+\/commit\/[a-f0-9]+$/i.test(url))return;
+          row.href=url;row.target='_blank';row.rel='noreferrer';
+          const message=document.createElement('b');message.textContent=String(item.commit?.message||'Repository update').split('\n')[0].slice(0,140);
+          const meta=document.createElement('span');const date=new Date(item.commit?.author?.date||'');meta.textContent=(item.author?.login?'@'+item.author.login:'Commit')+' · '+(Number.isNaN(date.getTime())?'Recent':date.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}));
+          const arrow=document.createElement('i');arrow.textContent='↗';row.append(message,meta,arrow);list.append(row);
+        });
+        if(!list.children.length){const empty=document.createElement('p');empty.className='details-empty';empty.textContent='No recent public commits found.';detailsContent.replaceChildren(empty);}else detailsContent.replaceChildren(list);
+      }
+    }
+  }
+  function openDetails(id,syncHash=true){
+    if(!projects[id])return;detailsProject=id;const p=projects[id];
+    renderProject(id,true);
+    if(syncHash&&location.hash!=='#project/'+id)history.replaceState(null,'','#project/'+id);
+    $('#details-kicker').textContent='PROJECT / '+p.name.toUpperCase();
+    $('#details-title').textContent=p.name;
+    $('#details-description').textContent=p.description;
+    $('#details-state').textContent=p.availability;
+    $('#details-state').className='details-state'+(p.status==='local'?' is-local':'');
+    setDetailsTab('overview');
+    if(!detailsDialog.open)detailsDialog.showModal();
+  }
+  $('#feature-details').addEventListener('click',()=>openDetails(selected));
+  $$('[data-details-tab]',detailsDialog).forEach(button=>button.addEventListener('click',()=>setDetailsTab(button.dataset.detailsTab)));
+  $('#details-close').addEventListener('click',()=>detailsDialog.close());
+  $('#details-back').addEventListener('click',()=>detailsDialog.close());
+  detailsDialog.addEventListener('click',event=>{if(event.target===detailsDialog)detailsDialog.close();});
+  detailsDialog.addEventListener('close',()=>{if(location.hash.startsWith('#project/'))history.replaceState(null,'','#projects');});
+  window.addEventListener('hashchange',()=>{
+    const match=location.hash.match(/^#project\/(folio|studeed|fleedai)$/);
+    if(match)openDetails(match[1],false);
+    else if(detailsDialog.open)detailsDialog.close();
+  });
+
   // Public idea wall: public issues can be read by anyone; new ideas go through GitHub.
   const ideaWall=$('#idea-wall');
   const ideaCompose=$('#idea-compose');
@@ -218,6 +299,7 @@
     }
   }
 
+  $('#ideas-open').addEventListener('click',()=>{ideaWall.showModal();loadIdeaWall();topbar.classList.remove('menu-open');mobileMenu.setAttribute('aria-expanded','false');});
   $('#idea-wall-open').addEventListener('click',()=>{
     ideaWall.showModal();
     loadIdeaWall();
@@ -248,11 +330,13 @@
     const open=topbar.classList.toggle('menu-open');
     mobileMenu.setAttribute('aria-expanded',String(open));
   });
-  $$('.main-nav a').forEach(link=>link.addEventListener('click',()=>{
+  $$('.main-nav a, .main-nav button').forEach(link=>link.addEventListener('click',()=>{
     topbar.classList.remove('menu-open');
     mobileMenu.setAttribute('aria-expanded','false');
   }));
   $('#back-to-top').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 
-  renderProject('folio',true);
+  const initialProjectRoute=location.hash.match(/^#project\/(folio|studeed|fleedai)$/);
+  if(initialProjectRoute)openDetails(initialProjectRoute[1],false);
+  else renderProject('folio',true);
 })();
