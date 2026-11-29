@@ -2,9 +2,9 @@
   const $ = (s,root=document) => root.querySelector(s);
   const $$ = (s,root=document) => [...root.querySelectorAll(s)];
   const projects = {
-    folio:{name:'Fleedfolio',image:'/previews/gallery/folio-live-editor.webp',description:'Build, edit and publish a personal portfolio. Shape your sections, bring your work together and make a site that feels like yours.',open:'https://folio.fleed.app',openLabel:'Open Folio',source:'https://github.com/fl33d/fleedfolio',sourceLabel:'Source code'},
-    studeed:{name:'Studeed',image:'/previews/gallery/studeed-subjects-wide.webp',description:'A browser-based learning space for subjects, active recall and practice. Progress stays available when you return.',open:'https://study.fleed.app',openLabel:'Open Studeed',source:'https://github.com/fl33d/studeed',sourceLabel:'Source code'},
-    fleedai:{name:'FleedAI',image:'/previews/gallery/fleedai-overview-wide.webp',description:'A private, local-first AI workspace for task orchestration, model routing and memory review. Access is protected by Cloudflare Access.',open:'https://ai.fleed.app',openLabel:'Open FleedAI',source:'https://github.com/fl33d/fleedai',sourceLabel:'GitHub'}
+    folio:{name:'Fleedfolio',image:'/previews/gallery/folio-live-editor.webp',description:'Build, edit and publish a personal portfolio. Shape your sections, bring your work together and make a site that feels like yours.',open:'https://folio.fleed.app',openLabel:'Open Folio',source:'https://github.com/fl33d/fleedfolio',sourceLabel:'Source code',stack:['React 19','TypeScript','TanStack Start','Tailwind CSS 4','Vite','Cloudflare Workers','Cloudflare D1']},
+    studeed:{name:'Studeed',image:'/previews/gallery/studeed-subjects-wide.webp',description:'A browser-based learning space for subjects, active recall and practice. Progress stays available when you return.',open:'https://study.fleed.app',openLabel:'Open Studeed',source:'https://github.com/fl33d/studeed',sourceLabel:'Source code',stack:['TypeScript','HTML5','CSS3','DOM & Form APIs','Web Storage API','Cloudflare static hosting']},
+    fleedai:{name:'FleedAI',image:'/previews/gallery/fleedai-overview-wide.webp',description:'A private, local-first AI workspace for task orchestration, model routing and memory review. Access is protected by Cloudflare Access.',open:'https://ai.fleed.app',openLabel:'Open FleedAI',source:'https://github.com/fl33d/fleedai',sourceLabel:'GitHub',stack:['Python','FastAPI','React','TypeScript','Vite','LangGraph','PostgreSQL','pgvector','Docker Compose','SearXNG · optional']}
   };
   const order=['folio','studeed','fleedai'];
   const previews=order.map(id=>projects[id]);
@@ -15,7 +15,7 @@
     tabs.forEach(tab=>{const active=tab.dataset.project===id;tab.classList.toggle('is-selected',active);tab.setAttribute('aria-pressed',String(active));});
     $$('.rail-card').forEach(card=>card.classList.toggle('is-selected',card.dataset.project===id));
     feature.classList.remove('folio','studeed','fleedai');feature.classList.add(id);
-    const apply=()=>{image.src=p.image;image.alt=p.name+' interface';$('#feature-title').textContent=p.name;$('#feature-description').textContent=p.description;$('#feature-open-link').href=p.open;$('#feature-open-link').innerHTML=p.openLabel+' <span>↗</span>';$('#feature-source-link').href=p.source;$('#feature-source-link').textContent=p.sourceLabel;image.classList.remove('is-changing');};
+    const apply=()=>{image.src=p.image;image.alt=p.name+' interface';$('#feature-title').textContent=p.name;$('#feature-description').textContent=p.description;const stack=$('#feature-stacks');if(stack){stack.replaceChildren();(p.stack||[]).forEach(name=>{const chip=document.createElement('li');chip.textContent=name;stack.append(chip);});}$('#feature-open-link').href=p.open;$('#feature-open-link').innerHTML=p.openLabel+' <span>↗</span>';$('#feature-source-link').href=p.source;$('#feature-source-link').textContent=p.sourceLabel;image.classList.remove('is-changing');};
     if(immediate)apply();else{image.classList.add('is-changing');window.setTimeout(apply,140);}
   }
   tabs.forEach(tab=>tab.addEventListener('click',()=>renderProject(tab.dataset.project)));

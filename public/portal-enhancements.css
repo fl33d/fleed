@@ -72,6 +72,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .feature-copy-main.is-changing{opacity:.3;transform:translateY(5px);filter:blur(4px)}
 .feature-copy h2{margin:0 0 11px;color:#182119;font-size:34px;line-height:1.08;letter-spacing:-.065em;font-weight:650}
 .feature-copy p{max-width:360px;margin:0;color:#717b70;font-size:11px;line-height:1.85}
+.feature-stacks{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none;max-width:390px}
+.feature-stacks li{display:inline-flex;align-items:center;min-height:23px;padding:3px 8px;border:1px solid rgba(34,48,37,.12);border-radius:5px;background:rgba(255,255,255,.5);color:#546451;font-size:8px;line-height:1.3;letter-spacing:.015em}
+.feature-stacks li:first-child{border-color:rgba(79,105,63,.28);background:rgba(222,244,123,.28);color:#354a32}
 .feature-links{display:flex;align-items:center;gap:17px;margin-top:21px}
 .feature-primary{height:35px;display:inline-flex;align-items:center;gap:14px;padding:0 12px;border:1px solid #29362b;border-radius:7px;background:#29362b;color:#f6f6ed;font-size:9px;font-weight:550;transition:transform .22s,background .22s,box-shadow .22s}
 .feature-primary:hover{transform:translateY(-2px);background:#40543d;box-shadow:0 6px 18px rgba(28,45,29,.16)}
