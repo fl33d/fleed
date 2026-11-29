@@ -262,3 +262,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Project technology metadata */
+.feature-stack{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;max-width:430px}
+.stack-chip{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border:1px solid rgba(83,101,78,.13);border-radius:5px;background:rgba(255,255,255,.58);color:#687566;font-size:8px;font-weight:550;letter-spacing:.01em}
+@media(max-width:760px){.feature-stack{margin-top:11px;gap:5px}.stack-chip{min-height:21px;font-size:8px}}
