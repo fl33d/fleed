@@ -37,3 +37,7 @@ Authenticate Wrangler before deploying:
     ./deploy.sh
 
 The redesigned source on `main` is newer than the live `fleed.app` page checked on 29 November 2026. The live page still serves the older “Fleed — Project overview” build; deploy the current source after review.
+
+## Design direction
+
+The shared visual principles, three reviewed layout directions, and product-specific guardrails are recorded in [docs/HAMOOD-SIGNATURE-REVIEW-2026-11-29.md](docs/HAMOOD-SIGNATURE-REVIEW-2026-11-29.md). This review branch is not the production deployment.
