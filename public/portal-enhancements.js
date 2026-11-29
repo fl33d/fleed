@@ -3,7 +3,7 @@
   const $$ = (s,root=document) => [...root.querySelectorAll(s)];
   const projects = {
     folio:{name:'Fleedfolio',image:'/previews/gallery/folio-live-editor.webp',description:'Build, edit and publish a personal portfolio. Shape your sections, bring your work together and make a site that feels like yours.',open:'https://folio.fleed.app',openLabel:'Open Folio',source:'https://github.com/fl33d/fleedfolio',sourceLabel:'Source code'},
-    studeed:{name:'Studeed',image:'/previews/gallery/studeed-subjects-wide.webp',description:'A browser-based learning space for subjects, active recall and practice. Progress stays available when you return.',open:'https://studeed.fleed.workers.dev',openLabel:'Open Studeed',source:'https://github.com/fl33d/studeed',sourceLabel:'Source code'},
+    studeed:{name:'StudeeD',image:'/previews/gallery/studeed-subjects-wide.webp',description:'A browser-based learning space for subjects, active recall and practice. Progress stays available when you return.',open:'https://studeed.fleed.workers.dev',openLabel:'Open StudeeD',source:'https://github.com/fl33d/studeed',sourceLabel:'Source code'},
     fleedai:{name:'FleedAI',image:'/previews/gallery/fleedai-overview-wide.webp',description:'A local-first AI workspace with chat, model routing, folders and knowledge tools. It currently runs on the development machine.',open:'https://github.com/fl33d/fleedai',openLabel:'View source',source:'https://github.com/fl33d/fleedai',sourceLabel:'GitHub'}
   };
   const order=['folio','studeed','fleedai'];
@@ -59,7 +59,7 @@
     $('#viewer-description').textContent=p.description;
     $('#viewer-link').href=p.open;
     $('#viewer-link').textContent=p.openLabel+' ↗';
-    $('#viewer-count').textContent=String(viewerIndex+1).padStart(2,'0')+' / '+String(previews.length).padStart(2,'0');
+    $('#viewer-count').textContent=String(viewerIndex+1)+' of '+String(previews.length);
     viewerAmbient.style.backgroundImage='url("'+p.image+'")';
     if(viewerImage.complete)viewerImage.classList.remove('is-changing');
   }
@@ -105,7 +105,7 @@
   let searchIndex=0;
   function drawSearch(query){
     const term=query.trim().toLowerCase();
-    const matches=order.filter(id=>!term||(projects[id].name+' '+projects[id].description).toLowerCase().includes(term));
+    const matches=order.filter(id=>!term||(projects[id].name+' '+projects[id].description+' '+({folio:'portfolio builder react typescript cloudflare',studeed:'learning practice html css javascript',fleedai:'local ai workspace python react docker langgraph'}[id])).toLowerCase().includes(term));
     searchIndex=0;
     searchList.innerHTML=matches.length?matches.map((id,i)=>
       '<button type="button" class="search-item '+(i===0?'active':'')+'" data-search-project="'+id+'">'+
