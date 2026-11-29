@@ -6,12 +6,14 @@
     studeed:{name:'Studeed',image:'/previews/gallery/studeed-subjects-wide.webp',description:'A browser-based learning space for subjects, active recall and practice. Progress stays available when you return.',open:'https://study.fleed.app',openLabel:'Open Studeed',source:'https://github.com/fl33d/studeed',sourceLabel:'Source code'},
     fleedai:{name:'FleedAI',image:'/previews/gallery/fleedai-overview-wide.webp',description:'A private, local-first AI workspace for task orchestration, model routing and memory review. Access is protected by Cloudflare Access.',open:'https://ai.fleed.app',openLabel:'Open FleedAI',source:'https://github.com/fl33d/fleedai',sourceLabel:'GitHub'}
   };
+  const isProjectId = id => Object.prototype.hasOwnProperty.call(projects, id);
   const order=['folio','studeed','fleedai'];
   const previews=order.map(id=>projects[id]);
   let selected='folio',viewerIndex=0,railX=0,railSpeed=32,targetSpeed=32,lastFrame=0,cycle=0,pointer=false,viewerTimer=0;
   const tabs=$$('.project-tab'), feature=$('.feature-visual'), image=$('#feature-image');
   function renderProject(id,immediate=false){
-    const p=projects[id]; if(!p)return; selected=id;
+    if (!isProjectId(id)) return;
+    const p=projects[id]; selected=id;
     tabs.forEach(tab=>{const active=tab.dataset.project===id;tab.classList.toggle('is-selected',active);tab.setAttribute('aria-pressed',String(active));});
     $$('.rail-card').forEach(card=>card.classList.toggle('is-selected',card.dataset.project===id));
     feature.classList.remove('folio','studeed','fleedai');feature.classList.add(id);
