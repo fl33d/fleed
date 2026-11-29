@@ -2,19 +2,17 @@
 
 The project showcase for fleed.app.
 
-A quiet, product-led gallery for three personal projects:
+A quiet, product-led gallery for the three current projects:
 
-- **Fleedfolio** — an open-source portfolio builder with direct on-page editing, visitor preview, publishing, editable personal URLs, printable CVs, JSON backups and a guided walkthrough. Live at [folio.fleed.app](https://folio.fleed.app); [source](https://github.com/fl33d/fleedfolio).
-  - Stack: TypeScript, React 19, TanStack Start, Tailwind CSS 4, Vite, Cloudflare Workers, D1 and SQL.
-- **Studeed** — a browser-based learning platform with subject navigation, active recall, flashcards, practice sessions, hints, worked explanations and local progress. Live at [study.fleed.app](https://study.fleed.app); [source](https://github.com/fl33d/studeed).
-  - Current stack: HTML, CSS and JavaScript, served as a static site on Cloudflare. Progress is stored in browser localStorage; no account or external AI service is required.
-- **FleedAI** — a private, local-first AI workspace for task planning, independent model workers, bounded critique, synthesis and reviewed memory. Its local foundation uses FastAPI, LangGraph, React, TypeScript, PostgreSQL/pgvector and Docker Compose, with optional SearXNG search and an OpenAI-compatible gateway. The remote entry point at [ai.fleed.app](https://ai.fleed.app) is protected by Cloudflare Access; this is an active starter build, not a finished public service. [Source](https://github.com/fl33d/fleedai).
+- **Fleedfolio** — portfolio builder, live at [folio.fleed.app](https://folio.fleed.app); [source](https://github.com/fl33d/fleedfolio)
+- **Studeed** — learning platform, live at [study.fleed.app](https://study.fleed.app); [source](https://github.com/fl33d/studeed)
+- **FleedAI** — private, local-first AI workspace at [ai.fleed.app](https://ai.fleed.app) (Cloudflare Access protected); [source](https://github.com/fl33d/fleedai)
 
-The public gallery uses captures of the actual products and a FleedAI interface preview. Stack labels describe the current repositories rather than planned migrations or unfinished features.
+The public gallery uses captures of the actual live products and local FleedAI interface. FleedAI is labelled as local and is not presented as a public service.
 
 ## Interaction
 
-- Select a project to change the featured screenshot, detailed description, technology stack and links.
+- Select a project to change the featured screenshot, description and links.
 - Browse the moving preview rail; it eases to a stop on hover or keyboard focus.
 - Open a screenshot in the large viewer and move between project captures.
 - Search projects with / or Ctrl/Cmd + K.
