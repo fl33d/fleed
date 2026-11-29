@@ -20,7 +20,7 @@ interface GitHubIssue {
 
 (() => {
   const $ = (s: string, root: ParentNode = document): any => root.querySelector(s);
-  const $ = (s: string, root: ParentNode = document): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(s)];
+  const $$ = (s: string, root: ParentNode = document): HTMLElement[] => [...root.querySelectorAll<HTMLElement>(s)];
   const projects: Record<ProjectId, Project> = {
     folio:{name:'Fleedfolio',image:'/previews/gallery/folio-live-editor.webp',description:'Build, edit and publish a personal portfolio. Shape your sections, bring your work together and make a site that feels like yours.',open:'https://folio.fleed.app',openLabel:'Open Folio',source:'https://github.com/fl33d/fleedfolio',sourceLabel:'Source code'},
     studeed:{name:'Studeed',image:'/previews/gallery/studeed-subjects-wide.webp',description:'A browser-based learning space for subjects, active recall and practice. Progress stays available when you return.',open:'https://study.fleed.app',openLabel:'Open Studeed',source:'https://github.com/fl33d/studeed',sourceLabel:'Source code'},
