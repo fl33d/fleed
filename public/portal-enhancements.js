@@ -37,7 +37,7 @@
     tabs.forEach(tab=>{const active=tab.dataset.project===id;tab.classList.toggle('is-selected',active);tab.setAttribute('aria-pressed',String(active));});
     $$('.rail-card').forEach(card=>card.classList.toggle('is-selected',card.dataset.project===id));
     feature.classList.remove('folio','studeed','fleedai');feature.classList.add(id);
-    const apply=()=>{image.src=p.image;image.alt=p.name+' interface';$('#feature-title').textContent=p.name;$('#feature-description').textContent=p.description;$('#feature-open-link').href=p.open;$('#feature-open-link').innerHTML=p.openLabel+' <span>↗</span>';$('#feature-source-link').href=p.source;$('#feature-source-link').textContent=p.sourceLabel;image.classList.remove('is-changing');};
+    const apply=()=>{image.src=p.image;image.alt=p.name+' interface';$('#feature-title').textContent=p.name;$('#feature-description').textContent=p.description;$('#feature-open-link').href=p.open;$('#feature-open-link').innerHTML=p.openLabel+' <span>↗</span>';const sourceLink=$('#feature-source-link');sourceLink.href=p.source;sourceLink.textContent=p.sourceLabel;sourceLink.hidden=p.source===p.open;image.classList.remove('is-changing');};
     if(immediate)apply();else{image.classList.add('is-changing');window.setTimeout(apply,140);}
   }
   tabs.forEach(tab=>tab.addEventListener('click',()=>renderProject(tab.dataset.project)));
