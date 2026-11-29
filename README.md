@@ -24,9 +24,15 @@ Ideas are public GitHub issues on this repository with the idea-wall label. Visi
 
 ## Local development
 
-Run npm install, then npm run dev.
+Requires Node.js and npm.
 
-The current local preview is available at http://localhost:8787.
+```bash
+npm install
+npm run build
+npm run dev
+```
+
+The current local preview is available at http://localhost:8787. The interactive project gallery is authored in `src/portal-enhancements.ts` and compiled to `public/portal-enhancements.js` by the TypeScript build. Run `npm run typecheck` before committing changes.
 
 ## Cloudflare
 
