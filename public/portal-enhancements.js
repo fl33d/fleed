@@ -3,8 +3,8 @@
   const $$ = (s,root=document) => [...root.querySelectorAll(s)];
   const projects = {
     folio:{name:'Fleedfolio',image:'/previews/gallery/folio-live-editor.webp',description:'Build, edit and publish a personal portfolio. Shape your sections, bring your work together and make a site that feels like yours.',open:'https://folio.fleed.app',openLabel:'Open Folio',source:'https://github.com/fl33d/fleedfolio',sourceLabel:'Source code'},
-    studeed:{name:'Studeed',image:'/previews/gallery/studeed-subjects-wide.webp',description:'A browser-based learning space for subjects, active recall and practice. Progress stays available when you return.',open:'https://studeed.fleed.workers.dev',openLabel:'Open Studeed',source:'https://github.com/fl33d/studeed',sourceLabel:'Source code'},
-    fleedai:{name:'FleedAI',image:'/previews/gallery/fleedai-overview-wide.webp',description:'A local-first AI workspace with chat, model routing, folders and knowledge tools. It currently runs on the development machine.',open:'https://github.com/fl33d/fleedai',openLabel:'View source',source:'https://github.com/fl33d/fleedai',sourceLabel:'GitHub'}
+    studeed:{name:'Studeed',image:'/previews/gallery/studeed-subjects-wide.webp',description:'A browser-based learning space for subjects, active recall and practice. Progress stays available when you return.',open:'https://study.fleed.app',openLabel:'Open Studeed',source:'https://github.com/fl33d/studeed',sourceLabel:'Source code'},
+    fleedai:{name:'FleedAI',image:'/previews/gallery/fleedai-overview-wide.webp',description:'A private, local-first AI workspace with chat, model routing, folders and knowledge tools. Sign-in is protected by Cloudflare Access.',open:'https://ai.fleed.app',openLabel:'Open FleedAI',source:'https://github.com/fl33d/fleedai',sourceLabel:'GitHub'}
   };
   const order=['folio','studeed','fleedai'];
   const previews=order.map(id=>projects[id]);
@@ -160,6 +160,10 @@
       .replace(/[>*_~]/g,'')
       .replace(/\s+/g,' ')
       .trim();
+  }
+
+  function escapeHTML(value){
+    return String(value??'').replace(/[&<>\"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[char]));
   }
 
   function ideaCard(issue){
