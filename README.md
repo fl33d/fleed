@@ -22,11 +22,25 @@ The public gallery uses captures of the actual live products and a FleedAI inter
 
 Ideas are public GitHub issues on this repository with the idea-wall label. Visitors can read without signing in. Posting opens the repository's idea template and requires a GitHub account. The repository owner can moderate, close or remove posts in GitHub.
 
+## Languages and technologies
+
+- **TypeScript** — typed project data, gallery interactions, search, preview controls and GitHub idea-wall integration.
+- **JavaScript** — compiled browser output served from the static assets directory.
+- **HTML and CSS** — page structure, responsive layout and visual presentation.
+- **Cloudflare Workers and Wrangler** — static asset hosting and local preview.
+
 ## Local development
 
-Run npm install, then npm run dev.
+Requires Node.js 22 or newer.
 
-The current local preview is available at http://localhost:8787.
+```bash
+npm install
+npm run typecheck
+npm run build
+npm run dev
+```
+
+The TypeScript source lives in `src/portal-enhancements.ts`. The build compiles it to `public/portal-enhancements.js`, which remains the existing browser entry point. The current local preview is available at http://localhost:8787.
 
 ## Cloudflare
 
