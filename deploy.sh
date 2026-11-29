@@ -19,9 +19,12 @@ if ! command -v npx >/dev/null 2>&1; then
 fi
 
 # Install the pinned major of Wrangler locally when needed.
-if [ ! -x node_modules/.bin/wrangler ]; then
+if [ ! -x node_modules/.bin/wrangler ] || [ ! -x node_modules/.bin/tsc ]; then
   npm install
 fi
+
+# Compile the typed gallery source into the static asset served by the Worker.
+npm run build
 
 # Authentication is handled by Wrangler's own browser-based login.
 if ! npx wrangler whoami >/dev/null 2>&1; then
