@@ -48,3 +48,22 @@ A large image-first gallery with a continuous rail and full-screen viewer. It sh
 ## Review decision
 
 The implementation branch adds the Hamood signature as a visual layer over the existing portal stylesheet. It does not change the portal's data, screenshots, navigation model, domain, Worker configuration or deployment. The source branch is not a live deployment.
+
+## Iteration cycle 2 — research-informed direction
+
+**New draft: Draft D — Editorial index with a changing mark.**
+
+The first design pass changed the palette but did not prove that the feature image, project rail, search, or dialogs were balanced at the actual target widths. Draft D keeps the product index distinct from the personal portfolio: the selected project is the story, not another oversized personal hero.
+
+- Let the real featured screenshot carry visual weight; pair it with a concise editorial title, accurate one-paragraph summary, and compact technology/source/live links.
+- Make the archive rail calm and intentionally selectable. Motion should stop naturally and not run as an attention trap.
+- The active project tab gets one small morphing star-state marker. It changes shape when the selected project changes; no additional floating cursor, sparkle or generic icon badge.
+- Use a soft paper/ink family with cool slate as the only decorative accent. Project screenshots retain their original colour.
+- The search and preview viewer should feel like the same material system as Hamood's glass navigation, while remaining readable on both light and dark overlays.
+- Keep FleedAI labelled private/local. Never make its protected hostname appear like an ordinary public product entry.
+
+### Critique and required review
+
+Reject a full Worker dashboard for this site: it is a catalogue and does not own real request/error telemetry. Reject a continuously moving carousel as the primary navigation. Validate real screenshots at 390/768/1440px, modal focus/escape, keyboard selection, reduced motion and image aspect ratios.
+
+Reference synthesis: [Awwwards SOTD index](https://esirop.github.io/awwwards-sotd-index/), [Davide Perozzi portfolio](https://www.awwwards.com/sites/davide-perozzi-portfolio), [Google Material 3 Expressive research](https://design.google/library/expressive-material-design-google-research), [Apple HIG design principles](https://developer.apple.com/design/human-interface-guidelines/design-principles).
