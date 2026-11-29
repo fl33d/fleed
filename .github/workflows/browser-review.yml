@@ -1,0 +1,56 @@
+name: Fleed project index browser review
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fleed-index-browser-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install browser test
+        run: python -m pip install --quiet playwright==1.58.0
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Serve static site
+        run: |
+          python -m http.server 8765 --directory public > /tmp/fleed-index.log 2>&1 &
+          echo $! > /tmp/fleed-index.pid
+          for i in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8765/ > /dev/null; then
+              echo "Fleed static site is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/fleed-index.log
+          exit 1
+      - name: Test actual project interactions and layouts
+        run: python scripts/browser-review.py
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fleed-index-browser-review
+          path: visual-review/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Show server log if failed
+        if: failure()
+        run: cat /tmp/fleed-index.log
