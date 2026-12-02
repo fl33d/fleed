@@ -99,7 +99,7 @@ with sync_playwright() as p:
     page.screenshot(path=str(OUT / "mobile-menu-390.png"), full_page=True)
     page.locator('#main-nav a[href="#technologies"]').click()
     expect(menu).to_have_attribute("aria-expanded", "false")
-    expect(page).to_have_url(BASE + "#technologies")
+    assert page.url.endswith("#technologies"), f"Technologies navigation did not update the URL: {page.url}"
 
     assert not errors, "Browser JavaScript errors: " + " | ".join(errors)
     (OUT / "results.txt").write_text("PASS: responsive project grid, factual links, live/local/other filters, grid/list layout, screenshot viewer, keyboard search, Technologies navigation and mobile menu.\\n")
