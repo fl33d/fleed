@@ -126,7 +126,7 @@
       searchDialog.close();
       return;
     }
-    const items = $("[data-search-id]", searchResults);
+    const items = $$("[data-search-id]", searchResults);
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       if (!items.length) return;
