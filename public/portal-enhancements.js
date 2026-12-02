@@ -121,7 +121,12 @@
   $("#search-open").addEventListener("click", showSearch);
   searchInput.addEventListener("input", () => drawSearch(searchInput.value));
   searchInput.addEventListener("keydown", event => {
-    const items = $$("[data-search-id]", searchResults);
+    if (event.key === "Escape") {
+      event.preventDefault();
+      searchDialog.close();
+      return;
+    }
+    const items = $("[data-search-id]", searchResults);
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       if (!items.length) return;
