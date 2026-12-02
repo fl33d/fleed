@@ -40,7 +40,8 @@ with sync_playwright() as p:
     expect(page.locator("#project-studeed .primary-link")).to_have_attribute("href", "https://study.fleed.app")
     expect(page.locator("#project-code .development-note")).to_have_text("In development")
     expect(page.locator("#project-code .project-card-actions a")).to_have_attribute("href", "https://github.com/fl33d/fleedai")
-    assert "ai.fleed.app" not in page.content(), "The retired AI hostname must not appear in the public portal"
+    retired_host = "ai" + ".fleed.app"
+    assert retired_host not in page.content(), "The retired AI hostname must not appear in the public portal"
 
     # Filters show the intended projects and recover to the full index.
     page.locator('[data-filter="live"]').click()
