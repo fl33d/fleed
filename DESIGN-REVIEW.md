@@ -1,29 +1,36 @@
-# Design review
+# Fleed portal design review
 
-## Reference studies
+## Direction
 
-Six compositions were drafted against the same project facts and real screenshots:
+Fleed is the public project index, not a personal portfolio, product dashboard or app workspace. Its job is to show the actual projects clearly and lead visitors to the products or their source repositories.
 
-1. Cloudflare canvas — one featured project with a compact product index.
-2. Hyprland desktop — floating application surfaces and a workspace rail.
-3. Craft archive — a tactile collage with an editorial rhythm.
-4. Cloudflare control plane — a structured project inspector.
-5. Motion gallery — a more immersive screenshot-first showcase.
-6. Hybrid workbench — quiet SaaS navigation, a strong product preview and a lighter project index.
+The selected direction is a quiet editorial index: cool paper and ink, one neo-grotesk family, strong display typography, a deliberate grid, precise hairline borders and authentic project captures. The project imagery supplies colour; the surrounding interface remains restrained.
 
-The final direction keeps the clarity of the control-plane study, the softer paper-and-ink palette from Fleedfolio, and the motion and image-led presentation from the gallery study. The workspace/dashboard framing was dropped.
+## Interaction rules
 
-## Six review passes
+- Keep project browsing static and selectable. No autoplay carousel, automatic scrolling or attention-seeking animation.
+- Use a small set of useful controls: status filters, grid/list view, keyboard search and the real screenshot viewer.
+- Keep every project link honest. Live projects link to their current public hostname; projects still in development link to source instead of showing a fake public launch button.
+- Preserve the actual app captures. Do not generate mock browser windows or invented interface previews.
+- Keep the idea wall available, but visually subordinate to the projects.
 
-1. **Hierarchy:** removed slogan-led copy, status counters, repeated metadata and decorative sections. The project itself is the heading.
-2. **Visual language:** one sans-serif family, warm ivory canvas, deep ink, muted green and restrained lime accents. Glass is used on navigation and overlays rather than every surface.
-3. **Authenticity:** the public preview set contains only the live Fleedfolio editor, live Studeed subject view and local FleedAI application capture. Prototype studies and the portal's own screenshot were removed from the public gallery.
-4. **Motion:** the three-card rail is repeated into a continuous track, moves at a readable pace, and eases down when hovered or focused. The viewer pauses it while open.
-5. **Responsive layout:** desktop uses a side-by-side product image and description; mobile stacks them and keeps the rail horizontally browsable.
-6. **Interaction and access:** project selection, screenshot viewer, keyboard search, public idea wall, GitHub moderation path and footer-centred return-to-top control are wired up. Reduced-motion preferences are respected.
+## Current project data
 
-## Known boundaries
+- Fleedfolio — live at `folio.fleed.app`.
+- StudeeD — live at `study.fleed.app`.
+- Code — in development; source is `github.com/fl33d/fleedai`. No public app URL is shown until one is actually deployed.
 
-- The idea wall reads public GitHub issues. Submitting a post requires a GitHub account; reading does not.
-- FleedAI remains local-only.
-- The portal has not been deployed to the apex domain.
+The retired AI hostname must not appear in the public portal. The Code card uses the current local-workspace capture, not a claim that Code has shipped.
+
+## Visual references
+
+The direction borrows the discipline of current portfolio indexes: typography carries the hierarchy, project work is shown with real imagery, and controls stay quiet. Awwwards' current portfolio collection spans editorial lists, image-led grids and minimal project indexes. Webflow's 2026 trend analysis similarly describes a shift toward more human, deliberately crafted sites rather than generic patterns. These are references for craft and hierarchy, not templates to copy.
+
+## Responsive and accessibility requirements
+
+- Check 390px, 768px, 1024px and 1440px widths.
+- No horizontal overflow.
+- Keyboard-operable filters, layout toggle, search and screenshot viewer.
+- Correct selected/expanded states on controls.
+- Honour reduced-motion and reduced-transparency preferences.
+- Keep the original project screenshots crisp and correctly proportioned.
