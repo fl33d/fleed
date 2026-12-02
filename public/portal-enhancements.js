@@ -359,7 +359,7 @@
     mobileMenu.setAttribute("aria-expanded", String(open));
     mobileMenu.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
   });
-  $(".main-nav a").forEach(link => link.addEventListener("click", () => {
+  document.querySelectorAll(".main-nav a").forEach(link => link.addEventListener("click", () => {
     topbar.classList.remove("menu-open");
     mobileMenu.setAttribute("aria-expanded", "false");
     mobileMenu.setAttribute("aria-label", "Open navigation");
