@@ -168,7 +168,7 @@ svg { display: block; }
 .kicker-line { width: 23px; height: 1px; background: var(--accent); }
 .kicker-index { margin-left: 13px; color: rgba(247,247,248,.3); }
 .hero h1 {
-  margin: 32px 0 33px -.075em;
+  margin: 32px 0 60px -.075em;
   color: var(--white);
   font-size: clamp(112px, 19.5vw, 278px);
   font-weight: 650;
