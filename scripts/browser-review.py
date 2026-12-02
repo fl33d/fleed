@@ -78,8 +78,10 @@ with sync_playwright() as p:
 
     page.keyboard.press("/")
     expect(page.locator("#search-dialog")).to_be_visible()
-    page.locator("#search-input").fill("StudeeD")
-    page.locator('[data-search-id="studeed"]').click()
+    page.locator("#search-input").fill("e")
+    expect(page.locator("[data-search-id]")).to_have_count(3)
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("Enter")
     expect(page.locator("#search-dialog")).not_to_be_visible()
     expect(page.locator("#project-studeed .project-visual")).to_be_focused()
 
