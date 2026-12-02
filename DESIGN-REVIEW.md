@@ -20,7 +20,7 @@ The selected direction is a quiet editorial index: cool paper and ink, one neo-g
 - StudeeD — live at `study.fleed.app`.
 - Code — in development; source is `github.com/fl33d/fleedai`. No public app URL is shown until one is actually deployed.
 
-The old `ai.fleed.app` hostname must not appear in the public portal. The Code card uses the current local-workspace capture, not a claim that Code has shipped.
+The retired AI hostname must not appear in the public portal. The Code card uses the current local-workspace capture, not a claim that Code has shipped.
 
 ## Visual references
 
