@@ -2,9 +2,9 @@
   const $ = (s, r=document) => r.querySelector(s);
   const $$ = (s, r=document) => [...r.querySelectorAll(s)];
   const projects = [
-    {id:"folio",name:"Fleedfolio",category:"Portfolio builder",status:"Live",description:"Write directly into your page, shape the layout, preview it as a visitor and publish without a complicated setup.",image:"/previews/gallery/folio-live-editor.webp",alt:"Fleedfolio portfolio editor",url:"https://folio.fleed.app",source:"https://github.com/fl33d/fleedfolio"},
-    {id:"studeed",name:"StudeeD",category:"Learning platform",status:"Live",description:"Focused GCSE practice, worked explanations and progress that stays in the browser.",image:"/previews/gallery/studeed-subjects-wide.webp",alt:"StudeeD subject selection interface",url:"https://study.fleed.app",source:"https://github.com/fl33d/studeed"},
-    {id:"code",name:"Code",category:"AI development environment",status:"In development",description:"A local-first environment for multi-model collaboration, project context and the path from idea to shipped software.",image:"/previews/gallery/code-workspace.webp",alt:"Code development workspace",url:null,source:"https://github.com/fl33d/fleedai"}
+    {id:"folio",name:"Fleedfolio",category:"Portfolio builder",status:"Live",description:"Write directly into your page, shape the layout, preview it as a visitor and publish without a complicated setup.",image:"/previews/gallery/folio-live-editor.webp",alt:"Fleedfolio portfolio editor",stack:"React TypeScript TanStack Start Cloudflare Workers",url:"https://folio.fleed.app",source:"https://github.com/fl33d/fleedfolio"},
+    {id:"studeed",name:"StudeeD",category:"Learning platform",status:"Live",description:"Focused GCSE practice, worked explanations and progress that stays in the browser.",image:"/previews/gallery/studeed-subjects-wide.webp",alt:"StudeeD subject selection interface",stack:"TypeScript HTML CSS Cloudflare Workers",url:"https://study.fleed.app",source:"https://github.com/fl33d/studeed"},
+    {id:"code",name:"Code",category:"AI development environment",status:"In development",description:"A local-first environment for multi-model collaboration, project context and the path from idea to shipped software.",image:"/previews/gallery/code-workspace.webp",alt:"Code development workspace",stack:"Python TypeScript React FastAPI LangGraph Docker",url:null,source:"https://github.com/fl33d/fleedai"}
   ];
   const cards = $$(".project-card");
   const filters = $$(".filter");
@@ -34,7 +34,7 @@
   let active=0,matches=[];
   function renderSearch(){
     const q=input.value.trim().toLowerCase();
-    matches=projects.filter(p=>[p.name,p.category,p.status,p.description].join(" ").toLowerCase().includes(q));
+    matches=projects.filter(p=>[p.name,p.category,p.status,p.description,p.stack].join(" ").toLowerCase().includes(q));
     active=0;
     results.innerHTML=matches.length?matches.map((p,i)=>'<button class="search-result '+(i===0?'is-active':'')+'" data-id="'+p.id+'" type="button"><span class="result-no">'+String(projects.indexOf(p)+1).padStart(2,"0")+'</span><span><strong>'+p.name+'</strong><small>'+p.category+' · '+p.status+'</small></span></button>').join(""):'<div class="search-empty">No matching projects.</div>';
     $$("[data-id]",results).forEach(button=>button.addEventListener("click",()=>{const card=$('[data-project="'+button.dataset.id+'"]');searchDialog.close();card.hidden=false;card.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});}));
