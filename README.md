@@ -1,43 +1,43 @@
 # Fleed
 
-The project showcase for fleed.app.
+The public project index for [fleed.app](https://fleed.app).
 
-A quiet, product-led gallery for the three current projects:
+A concise, editorial catalogue of the software projects being built across Fleed. The page uses real product captures, direct project links and a compact technologies index.
 
-- **Fleedfolio** — portfolio builder, live at [folio.fleed.app](https://folio.fleed.app); [source](https://github.com/fl33d/fleedfolio)
-- **Studeed** — learning platform, live at [study.fleed.app](https://study.fleed.app); [source](https://github.com/fl33d/studeed)
-- **FleedAI** — private, local-first AI workspace at [ai.fleed.app](https://ai.fleed.app) (Cloudflare Access protected); [source](https://github.com/fl33d/fleedai)
+## Projects
 
-The public gallery uses captures of the actual live products and local FleedAI interface. FleedAI is labelled as local and is not presented as a public service.
+- **Fleedfolio** — portfolio editor, live at [folio.fleed.app](https://folio.fleed.app); [source](https://github.com/fl33d/fleedfolio)
+- **StudeeD** — browser-based learning platform, live at [study.fleed.app](https://study.fleed.app); [source](https://github.com/fl33d/studeed)
+- **Code** — AI-assisted development environment, currently in development; [source](https://github.com/fl33d/fleedai)
+
+Code is not presented as a public hosted service while it is still in development. Its current capture is from the local project workspace; there is no public app link yet.
 
 ## Interaction
 
-- Select a project to change the featured screenshot, description and links.
-- Browse the moving preview rail; it eases to a stop on hover or keyboard focus.
-- Open a screenshot in the large viewer and move between project captures.
-- Search projects with / or Ctrl/Cmd + K.
-- The footer's small **leave a thought** link opens the public idea wall.
+- Filter projects by All, Live, Local or Other.
+- Switch between grid and list layouts.
+- Open authentic product captures in the screenshot viewer.
+- Search by project name, description, status or technology with / or Ctrl/Cmd + K.
+- Browse the public idea wall; posting opens the repository's GitHub issue template and requires a GitHub account.
 
-## Public idea wall
+## Design
 
-Ideas are public GitHub issues on this repository with the idea-wall label. Visitors can read without signing in. Posting opens the repository's idea template and requires a GitHub account. The repository owner can moderate, close or remove posts in GitHub.
+The portal is an editorial project index, not a dashboard or the Fleedfolio editor. It uses a cool ink-and-paper palette, strong typography, deliberate alignment, fine borders and real product screenshots. Project navigation is static and selectable; there is no autoplay carousel or decorative motion.
 
 ## Local development
 
-Run npm install, then npm run dev.
+Run `npm install`, then `npm run dev`.
 
-The current local preview is available at http://localhost:8787.
+The local preview is available at http://localhost:8787.
 
 ## Cloudflare
 
-The site is configured as a separate static-assets Worker named fleed-portal for the apex hostname fleed.app. It does not replace the existing Fleedfolio Worker.
+The site is configured as a separate static-assets Worker named `fleed-portal` for the apex hostname `fleed.app`. It does not replace the Fleedfolio or StudeeD Workers.
 
 Authenticate Wrangler before deploying:
 
-    ./deploy.sh
+```sh
+./deploy.sh
+```
 
-The redesigned source on `main` is newer than the live `fleed.app` page checked on 29 November 2026. The live page still serves the older “Fleed — Project overview” build; deploy the current source after review.
-
-## Design direction
-
-The shared visual principles, three reviewed layout directions, and product-specific guardrails are recorded in [docs/HAMOOD-SIGNATURE-REVIEW-2026-11-29.md](docs/HAMOOD-SIGNATURE-REVIEW-2026-11-29.md). This review branch is not the production deployment.
+A branch or merged source change is not a production deployment. The production workflow deploys on pushes to `main` when the `CLOUDFLARE_API_TOKEN` repository secret is configured; otherwise its credential check skips deployment.
