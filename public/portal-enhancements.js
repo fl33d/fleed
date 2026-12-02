@@ -34,8 +34,8 @@
       category: "AI coding environment",
       status: "local",
       statusLabel: "In development",
-      image: "/previews/gallery/fleedai-overview-wide.webp",
-      alt: "Current local development workspace for Code",
+      image: "/previews/gallery/code-workspace.webp",
+      alt: "Code development workspace showing its chat, model routing and project actions",
       description: "An AI-assisted development environment being built around multi-model collaboration, project context and the path from idea to shipped code.",
       stack: ["Python", "TypeScript", "React", "FastAPI", "LangGraph", "PostgreSQL", "Docker"],
       open: null,
@@ -59,6 +59,7 @@
 
   function projectCard(id) {
     const project = projects[id];
+    const projectIndex = String(order.indexOf(id) + 1).padStart(2, "0");
     const statusClass = project.status === "local" ? "is-local" : "is-live";
     const primaryAction = project.open
       ? '<a class="primary-link" href="' + project.open + '" target="_blank" rel="noreferrer">' + project.openLabel + ' ↗</a>'
@@ -66,12 +67,12 @@
 
     return '<article class="project-card" id="project-' + id + '" data-project-card="' + id + '">' +
       '<button class="project-image-button" type="button" data-preview="' + id + '" aria-label="View ' + project.name + ' screenshot">' +
-        '<img src="' + project.image + '" alt="' + project.alt + '" loading="lazy" draggable="false">' +
+        '<img src="' + project.image + '" alt="' + project.alt + '" loading="' + (id === "folio" ? "eager" : "lazy") + '" fetchpriority="' + (id === "folio" ? "high" : "auto") + '" decoding="async" draggable="false">' +
         '<span class="project-image-action">View capture <span aria-hidden="true">↗</span></span>' +
       '</button>' +
       '<div class="project-card-body">' +
         '<div class="project-card-meta">' +
-          '<span class="project-category">' + project.category + '</span>' +
+          '<span class="project-meta-main"><span class="project-index" aria-hidden="true">' + projectIndex + '</span><span class="project-category">' + project.category + '</span></span>' +
           '<span class="project-status ' + statusClass + '">' + project.statusLabel + '</span>' +
         '</div>' +
         '<div class="project-card-title-row"><h2>' + project.name + '</h2></div>' +
@@ -129,6 +130,7 @@
   function renderViewer(index) {
     viewerIndex = (index + previewList.length) % previewList.length;
     const project = previewList[viewerIndex];
+    $(".viewer-stage").dataset.project = order[viewerIndex];
     viewerImage.src = project.image;
     viewerImage.alt = project.alt;
     $("#viewer-title").textContent = project.name;
@@ -187,6 +189,7 @@
         project.name,
         project.category,
         project.statusLabel,
+        project.status,
         project.description,
         ...project.stack
       ].join(" ").toLowerCase();
@@ -356,9 +359,33 @@
     mobileMenu.setAttribute("aria-expanded", String(open));
     mobileMenu.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
   });
-  $$(".main-nav a").forEach(link => link.addEventListener("click", () => {
+  document.querySelectorAll(".main-nav a").forEach(link => link.addEventListener("click", () => {
     topbar.classList.remove("menu-open");
     mobileMenu.setAttribute("aria-expanded", "false");
     mobileMenu.setAttribute("aria-label", "Open navigation");
   }));
+
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !topbar.classList.contains("menu-open")) return;
+    topbar.classList.remove("menu-open");
+    mobileMenu.setAttribute("aria-expanded", "false");
+    mobileMenu.setAttribute("aria-label", "Open navigation");
+    mobileMenu.focus();
+  });
+
+  const projectLink = $('.nav-link[href="#projects"]');
+  const technologyLink = $('.nav-link[href="#technologies"]');
+  const technologySection = $("#technologies");
+  if (projectLink && technologyLink && technologySection && "IntersectionObserver" in window) {
+    const navObserver = new IntersectionObserver(entries => {
+      const technologiesActive = entries.some(entry => entry.isIntersecting);
+      [projectLink, technologyLink].forEach(link => {
+        const active = link === (technologiesActive ? technologyLink : projectLink);
+        link.classList.toggle("is-active", active);
+        if (active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    }, { rootMargin: "-76px 0px -62% 0px", threshold: 0 });
+    navObserver.observe(technologySection);
+  }
 })();
