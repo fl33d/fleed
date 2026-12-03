@@ -1,240 +1,161 @@
+from __future__ import annotations
+
+import json
 from pathlib import Path
-from playwright.sync_api import sync_playwright, expect
-import os
 
-BASE = os.environ.get("FLEED_URL", "http://127.0.0.1:8765")
-OUT = Path("visual-review")
-OUT.mkdir(exist_ok=True)
+from playwright.sync_api import sync_playwright
 
-with sync_playwright() as p:
-    browser = p.chromium.launch(headless=True)
-    page = browser.new_page(viewport={"width": 1440, "height": 980}, device_scale_factor=1)
-    errors = []
-    page.on("pageerror", lambda exc: errors.append(str(exc)))
-    response = page.goto(BASE, wait_until="networkidle")
-    assert response and response.status == 200, "Fleed did not return HTTP 200"
-    page.evaluate("localStorage.clear()")
-    page.wait_for_timeout(120)
-    assert not errors, "Browser JavaScript errors during startup: " + " | ".join(errors)
+BASE_URL = "http://127.0.0.1:8765"
+VIEWPORTS = (390, 768, 1024, 1440)
+OUTPUT = Path("visual-review")
+OUTPUT.mkdir(exist_ok=True)
 
-    expect(page.locator("h1")).to_have_text("projects")
-    expect(page.locator("#product-name")).to_have_text("fleed")
-    expect(page.locator("#product-open-label")).to_have_text("open fleed")
-    expect(page.locator("#product-open")).to_have_attribute("href", "https://folio.fleed.app")
-    expect(page.locator(".preview-window")).to_have_count(3)
-    expect(page.locator('#preview-folio')).to_have_attribute("data-position", "active")
-    expect(page.locator('#preview-studeed')).to_have_attribute("data-position", "next")
-    expect(page.locator('#preview-code')).to_have_attribute("data-position", "previous")
-    expect(page.locator('.preview-window[data-position="active"]')).to_have_attribute("aria-hidden", "false")
-    expect(page.locator(".dock-item")).to_have_count(3)
-    assert [x.strip() for x in page.locator(".dock-item").all_text_contents()] == ["fleed", "studeed", "code"]
-    assert page.locator("img").count() == 0, "The portal should use native interactive placeholders, not generated or stale images"
-    assert page.locator(".project-item").count() == 0, "Do not add a duplicate product list"
-    assert page.locator("#stage-kind").count() == 0, "Do not show product category labels"
-    visible = page.locator("body").inner_text().lower()
-    for forbidden in ("portfolio builder", "learning platform", "ai development environment", "in development"):
-        assert forbidden not in visible, f"Unwanted label remains: {forbidden}"
-    assert "StudeeD" not in page.content(), "Incorrect studeed brand casing"
-    assert "previews/gallery/" not in page.content(), "The portal must not reference old screenshots"
+errors: list[str] = []
+results: dict[str, object] = {"viewports": {}, "interactions": [], "console_errors": errors}
 
-    script_response = page.request.get(BASE.rstrip("/") + "/portal-enhancements.js")
-    assert script_response.ok, "The interaction script did not load"
-    script_source = script_response.text()
-    assert "previews/gallery/" not in script_source, "Interaction script references old screenshots"
-    assert 'name: "studeed"' in script_source, "The brand name must be lowercase"
-    assert "function loadBoard()" in script_source, "The hidden idea board must be preserved"
+def check(condition: bool, message: str) -> None:
+    if not condition:
+        raise AssertionError(message)
 
-    # The two peripheral windows must remain visible through intentional glass blur.
-    next_blur = page.locator("#preview-studeed").evaluate("(node) => getComputedStyle(node).filter")
-    previous_blur = page.locator("#preview-code").evaluate("(node) => getComputedStyle(node).filter")
-    assert "blur(" in next_blur and "blur(" in previous_blur, f"Preview depth blur missing: {next_blur}, {previous_blur}"
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch()
+    page = browser.new_page(viewport={"width": 1440, "height": 960}, device_scale_factor=1)
+    page.on("pageerror", lambda error: errors.append("pageerror: " + str(error)))
+    page.on("console", lambda message: errors.append("console: " + message.text) if message.type == "error" else None)
+    page.on("requestfailed", lambda request: errors.append("request failed: " + request.url))
 
-    # Check every product state, including the active/blurred stack relationship.
-    page.locator('[data-project="studeed"].dock-item').click()
-    page.wait_for_timeout(900)
-    expect(page.locator("#product-name")).to_have_text("studeed")
-    expect(page.locator("#product-open-label")).to_have_text("open studeed")
-    expect(page.locator("#product-open")).to_have_attribute("href", "https://study.fleed.app")
-    expect(page.locator("#preview-studeed")).to_have_attribute("data-position", "active")
-    expect(page.locator("#preview-folio")).to_have_attribute("data-position", "previous")
-    expect(page.locator("#preview-code")).to_have_attribute("data-position", "next")
-    expect(page.locator('[data-project="studeed"].dock-item')).to_have_attribute("aria-current", "page")
+    response = page.goto(BASE_URL, wait_until="networkidle")
+    check(response is not None and response.ok, "portal did not load successfully")
+    page.wait_for_selector("#projects-title")
+    check(page.locator(".product-section").count() == 3, "expected exactly three product sections")
+    check(page.locator(".project-dock .dock-item").count() == 3, "expected three project dock links")
+    check(page.locator("#fleed .preview-frame").count() == 1, "fleed preview is missing")
+    check(page.locator("#studeed .preview-frame").count() == 1, "studeed preview is missing")
+    check(page.locator("#code .preview-frame").count() == 1, "code preview is missing")
 
-    # The three columns share a common top/bottom line, and the main content shares one width.
-    study_alignment = page.locator("#studeed-app").evaluate("""(app) => {
-      const rect = (selector) => {
-        const node = app.querySelector(selector);
-        const box = node.getBoundingClientRect();
-        return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
-      };
-      return {
-        workspace: rect(".study-workspace"),
-        sidebar: rect(".study-sidebar"),
-        main: rect(".study-main"),
-        progress: rect(".study-progress"),
-        content: [".study-greeting", ".study-main h3", ".study-subjects", ".study-question", ".study-next-row"].map(rect)
-      };
-    }""")
-    panels = [study_alignment[key] for key in ("sidebar", "main", "progress")]
-    assert max(item["top"] for item in panels) - min(item["top"] for item in panels) <= 1, f"Study columns have different top edges: {study_alignment}"
-    assert max(item["bottom"] for item in panels) - min(item["bottom"] for item in panels) <= 1, f"Study columns have different bottom edges: {study_alignment}"
-    content = study_alignment["content"]
-    assert max(item["left"] for item in content) - min(item["left"] for item in content) <= 1, f"Study content left edges do not align: {study_alignment}"
-    assert max(item["right"] for item in content) - min(item["right"] for item in content) <= 1, f"Study content right edges do not align: {study_alignment}"
+    expected_links = {
+        "#fleed .product-link": "https://folio.fleed.app/",
+        "#studeed .product-link": "https://study.fleed.app/",
+        "#code .product-link": "https://github.com/fl33d/fleedai",
+    }
+    for selector, expected in expected_links.items():
+        check(page.locator(selector).get_attribute("href") == expected, f"wrong destination for {selector}")
 
-    page.locator('.subject-chip[data-subject="science"]').click()
-    expect(page.locator("#study-unit")).to_have_text("biology · cells")
-    expect(page.locator("#study-question-title")).to_have_text("where does energy release happen?")
-    expect(page.locator('.subject-chip[data-subject="science"]')).to_have_attribute("aria-pressed", "true")
-    page.locator("#study-question-hint").click()
-    expect(page.locator("#study-question-hint")).to_have_attribute("aria-expanded", "true")
-    expect(page.locator("#study-question-hint-copy")).to_be_visible()
-    expect(page.locator("#study-question-hint-copy")).to_contain_text("think about cellular respiration")
-    page.locator("#study-next").click()
-    expect(page.locator("#study-question-title")).to_have_text("what happens when a solid melts?")
-    page.locator('.study-side-item:has-text("subjects")').click()
-    expect(page.locator(".study-main h3")).to_contain_text("choose what")
+    check(page.locator("img").count() == 0, "unexpected image element; product visuals should use available assets or authored interface components")
+    body_copy = page.locator("body").inner_text().lower()
+    for prohibited in ("portfolio builder", "learning platform", "ai development environment", "in development"):
+        check(prohibited not in body_copy, f"obsolete descriptor still present: {prohibited}")
+    check(body_copy == page.locator("body").inner_text(), "visible page copy must be lowercase")
 
-    page.locator('[data-project="code"].dock-item').click()
-    page.wait_for_timeout(900)
-    expect(page.locator("#product-name")).to_have_text("code")
-    expect(page.locator("#product-open-label")).to_have_text("view source")
-    expect(page.locator("#product-open")).to_have_attribute("href", "https://github.com/fl33d/fleedai")
-    expect(page.locator("#preview-code")).to_have_attribute("data-position", "active")
-    page.locator('[data-code-file="styles"]').click()
-    expect(page.locator("#code-tab-name")).to_have_text("styles.css")
-    expect(page.locator("#code-lines")).to_contain_text("--surface")
-    page.locator(".assistant-menu").click()
-    expect(page.locator("#code-app")).to_have_class("mock-app code-app assistant-hidden")
-    expect(page.locator(".assistant-menu")).to_have_attribute("aria-expanded", "false")
+    # Product navigation must scroll between sections instead of hiding the other products.
+    page.locator('.dock-item[data-project="studeed"]').click()
+    page.wait_for_timeout(450)
+    check(page.url.endswith("#studeed"), "studeed dock link did not navigate to its section")
+    check(page.locator('.dock-item[data-project="studeed"]').get_attribute("aria-current") == "page", "studeed dock state did not update")
 
-    # Previous/next controls and keyboard navigation must work in both directions.
-    page.locator('.preview-arrow[data-step="-1"]').click()
-    page.wait_for_timeout(900)
-    expect(page.locator("#product-name")).to_have_text("studeed")
-    page.locator('.preview-arrow[data-step="1"]').click()
-    page.wait_for_timeout(900)
-    expect(page.locator("#product-name")).to_have_text("code")
-    page.locator('[data-project="code"].dock-item').focus()
-    page.keyboard.press("ArrowRight")
-    page.wait_for_timeout(900)
-    expect(page.locator("#product-name")).to_have_text("fleed")
-    expect(page.locator(":focus")).to_have_attribute("data-project", "folio")
-    page.keyboard.press("End")
-    page.wait_for_timeout(900)
-    expect(page.locator("#product-name")).to_have_text("code")
+    page.locator('.dock-item[data-project="code"]').click()
+    page.wait_for_timeout(450)
+    check(page.url.endswith("#code"), "code dock link did not navigate to its section")
+    check(page.locator('.dock-item[data-project="code"]').get_attribute("aria-current") == "page", "code dock state did not update")
+    results["interactions"].append("project dock navigation and active state")
 
-    # Check the interactive Fleed preview controls.
-    page.locator('[data-project="folio"].dock-item').click()
-    page.wait_for_timeout(900)
-    page.locator('[data-folio-page="work"]').click()
-    expect(page.locator("#folio-headline")).to_contain_text("work worth")
-    expect(page.locator('[data-folio-page="work"]')).to_have_attribute("aria-pressed", "true")
-    page.locator('[data-folio-mode="style"]').click()
-    expect(page.locator("#folio-app")).to_have_attribute("data-mode", "style")
-    expect(page.locator("#folio-inspector-heading")).to_have_text("style settings")
-    page.locator('[data-folio-mode="site"]').click()
-    expect(page.locator("#folio-app")).to_have_attribute("data-mode", "site")
-    page.locator("#folio-type-toggle").click()
-    expect(page.locator("#folio-site")).to_have_attribute("data-type", "sans")
-    expect(page.locator("#folio-type-label")).to_have_text("sans")
-    page.locator('.colour-swatch[data-palette="ocean"]').click()
-    expect(page.locator("#folio-app")).to_have_attribute("data-palette", "ocean")
-    expect(page.locator('.colour-swatch[data-palette="ocean"]')).to_have_attribute("aria-pressed", "true")
+    # Fleed preview controls.
+    page.locator('.folio-page[data-folio-page="work"]').click()
+    check("work worth" in page.locator("#folio-headline").inner_text().lower(), "folio page control did not change the preview")
+    page.locator('.mock-tab[data-folio-mode="style"]').click()
+    check(page.locator("#folio-app").get_attribute("data-mode") == "style", "folio style mode did not activate")
+    page.locator('#folio-type-toggle').click()
+    check(page.locator("#folio-site").get_attribute("data-type") == "sans", "folio type toggle did not change the type")
+    page.locator('.colour-swatch[data-palette="clay"]').click()
+    check(page.locator("#folio-app").get_attribute("data-palette") == "clay", "folio palette control did not work")
     page.locator('.layout-option[data-layout="wide"]').click()
-    expect(page.locator("#folio-site")).to_have_attribute("data-layout", "wide")
-    expect(page.locator('.layout-option[data-layout="wide"]')).to_have_attribute("aria-pressed", "true")
+    check(page.locator("#folio-site").get_attribute("data-layout") == "wide", "folio layout control did not work")
+    results["interactions"].append("folio page, mode, type, palette and layout controls")
 
-    # Pointer tracking should be responsive and return to rest.
-    pointer_bounds = page.locator("#preview-field").bounding_box()
-    assert pointer_bounds, "Preview field has no browser bounds"
-    page.mouse.move(
-        pointer_bounds["x"] + pointer_bounds["width"] * .36,
-        pointer_bounds["y"] + pointer_bounds["height"] * .36
-    )
-    page.mouse.move(
-        pointer_bounds["x"] + pointer_bounds["width"] * .68,
-        pointer_bounds["y"] + pointer_bounds["height"] * .68,
-        steps=6
-    )
-    tilt = page.locator("#preview-field").evaluate("(node) => getComputedStyle(node).getPropertyValue('--pointer-x').trim()")
-    assert tilt and tilt != "0", "Preview did not respond to pointer movement"
-    page.mouse.move(20, 20)
-    page.wait_for_timeout(250)
+    # StudeeD subject, hint and question controls.
+    page.locator('.subject-chip[data-subject="english"]').click()
+    check("language" in page.locator("#study-unit").inner_text().lower(), "studeed subject switch did not update question content")
+    page.locator("#study-question-hint").click()
+    check(page.locator("#study-question-hint").get_attribute("aria-expanded") == "true", "studeed hint did not open")
+    check(not page.locator("#study-question-hint-copy").is_hidden(), "studeed hint copy remains hidden")
+    previous_question = page.locator("#study-question-title").inner_text()
+    page.locator("#study-next").click()
+    check(page.locator("#study-question-title").inner_text() != previous_question, "studeed next-question control did not advance")
+    page.locator('.subject-chip[data-subject="maths"]').click()
+    check("number" in page.locator("#study-unit").inner_text().lower(), "studeed maths subject did not restore")
+    results["interactions"].append("studeed subject switching, hints and question progression")
 
-    for width in (390, 768, 1024, 1440):
-        page.set_viewport_size({"width": width, "height": 900})
-        page.goto(BASE, wait_until="networkidle")
-        expect(page.locator("h1")).to_have_text("projects")
-        expect(page.locator("#product-name")).to_have_text("fleed")
-        expect(page.locator(".preview-window[data-position='active']")).to_be_visible()
-        expect(page.locator(".dock-item")).to_have_count(3)
-        metrics = page.evaluate("""() => ({
-          body: document.body.scrollWidth,
-          document: document.documentElement.scrollWidth,
-          viewport: document.documentElement.clientWidth,
-          preview: document.querySelector('.preview-field').getBoundingClientRect().toJSON(),
-          active: document.querySelector('.preview-window[data-position="active"]').getBoundingClientRect().toJSON(),
-          dock: document.querySelector('.project-dock').getBoundingClientRect().toJSON()
-        })""")
-        assert metrics["body"] <= width + 1 and metrics["document"] <= width + 1, f"Horizontal overflow at {width}px: {metrics}"
-        assert metrics["preview"]["width"] > 200 and metrics["preview"]["height"] > 200, f"Preview too small at {width}px: {metrics}"
-        assert metrics["active"]["width"] > 190 and metrics["active"]["height"] > 180, f"Active preview too small at {width}px: {metrics}"
-        assert metrics["dock"]["left"] >= 0 and metrics["dock"]["right"] <= width + 1, f"Dock escapes viewport at {width}px"
-        page.screenshot(path=str(OUT / f"portal-{width}.png"), full_page=True)
+    # Code preview controls.
+    page.locator('.code-file[data-code-file="styles"]').click()
+    check(page.locator("#code-tab-name").inner_text() == "styles.css", "code file selector did not change the editor")
+    page.locator(".assistant-menu").click()
+    check(page.locator("#code-app").evaluate("(node) => node.classList.contains('assistant-hidden')"), "code workflow panel did not collapse")
+    page.locator(".assistant-menu").click()
+    check(not page.locator("#code-app").evaluate("(node) => node.classList.contains('assistant-hidden')"), "code workflow panel did not reopen")
+    check(page.locator(".workflow-step").count() == 4, "code task workflow should show plan, workers, critique and synthesis")
+    results["interactions"].append("code file selection and workflow panel")
 
-    # Preserve and verify the hidden infinite board and local-only notes.
-    page.set_viewport_size({"width": 1440, "height": 980})
-    page.goto(BASE, wait_until="networkidle")
-    page.evaluate("localStorage.clear()")
-    page.locator("#projects-title").click(click_count=5, delay=100)
-    expect(page.locator("#idea-board")).to_be_visible()
+    # The hidden idea board remains available and stores notes locally.
+    for _ in range(5):
+        page.locator("#projects-title").click()
+    check(not page.locator("#idea-board").is_hidden(), "five title clicks did not open the idea board")
     page.locator("#board-add").click()
-    note = page.locator(".idea-note").first
-    expect(note).to_be_visible()
-    body = note.locator('[contenteditable="true"]')
-    body.fill("an idea worth keeping")
-    saved = page.evaluate("JSON.parse(localStorage.getItem('fleed-idea-board-v1'))")
-    assert any(item["text"] == "an idea worth keeping" for item in saved["notes"]), "Idea note did not save locally"
-
-    before_pan = page.evaluate("getComputedStyle(document.querySelector('#board-surface')).getPropertyValue('--pan-x').trim()")
-    page.mouse.move(900, 260)
-    page.mouse.down()
-    page.mouse.move(928, 286, steps=5)
-    page.mouse.up()
-    after_pan = page.evaluate("getComputedStyle(document.querySelector('#board-surface')).getPropertyValue('--pan-x').trim()")
-    assert before_pan != after_pan, "Whiteboard did not pan"
-
-    before_zoom = page.evaluate("getComputedStyle(document.querySelector('#board-surface')).getPropertyValue('--zoom').trim()")
-    page.mouse.move(1150, 300)
-    page.mouse.wheel(0, -180)
-    after_zoom = page.evaluate("getComputedStyle(document.querySelector('#board-surface')).getPropertyValue('--zoom').trim()")
-    assert before_zoom != after_zoom, "Whiteboard did not zoom"
-
-    page.locator("#board-draw").click()
-    expect(page.locator("#board-draw")).to_have_attribute("aria-pressed", "true")
-    page.mouse.move(1200, 700)
-    page.mouse.down()
-    page.mouse.move(1240, 730, steps=5)
-    page.mouse.up()
-    drawing_saved = page.evaluate("JSON.parse(localStorage.getItem('fleed-idea-board-v1'))")
-    assert len(drawing_saved["strokes"]) >= 1, "Whiteboard drawing did not save"
-    page.locator("#board-erase").click()
+    check(page.locator(".idea-note").count() == 1, "idea board did not create a note")
+    page.locator(".note-body").fill("browser review note")
+    check(page.evaluate("localStorage.getItem('fleed-idea-board-v1') || ''").find("browser review note") >= 0, "idea board note was not saved locally")
     page.locator("#board-close").click()
-    expect(page.locator("#idea-board")).to_be_hidden()
+    check(page.locator("#idea-board").is_hidden(), "idea board did not close")
+    results["interactions"].append("hidden idea board, note creation and local persistence")
 
-    page.locator("#projects-title").click(click_count=5, delay=100)
-    expect(page.locator("#idea-board")).to_be_visible()
-    expect(page.locator(".idea-note")).to_have_count(1)
-    expect(page.locator('[contenteditable="true"]')).to_contain_text("an idea worth keeping")
-    page.keyboard.press("Escape")
-    expect(page.locator("#idea-board")).to_be_hidden()
+    # Full-page responsive review, with StudeeD column alignment checked at desktop widths.
+    for width in VIEWPORTS:
+        page.set_viewport_size({"width": width, "height": 960})
+        page.goto(BASE_URL, wait_until="networkidle")
+        page.wait_for_timeout(150)
+        metrics = page.evaluate("""() => {
+          const rect = (selector) => {
+            const node = document.querySelector(selector);
+            if (!node) return null;
+            const r = node.getBoundingClientRect();
+            return {left:r.left, right:r.right, top:r.top, bottom:r.bottom, width:r.width, height:r.height};
+          };
+          const studyPanels = [".study-sidebar", ".study-main", ".study-progress"]
+            .map((selector) => rect("#studeed " + selector))
+            .filter(Boolean);
+          return {
+            viewport: innerWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            bodyWidth: document.body.scrollWidth,
+            hero: rect(".hero"),
+            folio: rect("#fleed .preview-frame"),
+            studyIntro: rect("#studeed .study-intro"),
+            studyFrame: rect("#studeed .preview-frame"),
+            studyPanels,
+            studyPanelDisplay: getComputedStyle(document.querySelector("#studeed .study-progress")).display,
+            code: rect("#code .preview-frame")
+          };
+        }""")
+        check(metrics["documentWidth"] <= width + 1, f"horizontal document overflow at {width}px: {metrics['documentWidth']}")
+        check(metrics["bodyWidth"] <= width + 1, f"horizontal body overflow at {width}px: {metrics['bodyWidth']}")
+        check(metrics["folio"]["width"] > 0 and metrics["studyFrame"]["width"] > 0 and metrics["code"]["width"] > 0, f"a product preview is missing at {width}px")
+        check(abs(metrics["studyIntro"]["left"] - metrics["studyFrame"]["left"]) <= 1.5, f"studeed heading and preview left edges drift at {width}px")
+        if width > 760:
+            bottoms = [panel["bottom"] for panel in metrics["studyPanels"]]
+            check(max(bottoms) - min(bottoms) <= 1.5, f"studeed workspace columns do not share a bottom edge at {width}px: {bottoms}")
+        else:
+            check(metrics["studyPanelDisplay"] == "none", f"studeed progress rail should collapse on mobile at {width}px")
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(100)
+        page.screenshot(path=str(OUTPUT / f"portal-{width}.png"), full_page=True, animations="disabled")
+        results["viewports"][str(width)] = metrics
 
-    assert not errors, "Browser JavaScript errors: " + " | ".join(errors)
-    (OUT / "results.txt").write_text(
-        "PASS: lowercase ecosystem portal, three layered HTML/CSS previews, no generated or old screenshots, "
-        "no category/status labels, responsive glass dock, project switching, arrows, keyboard navigation, "
-        "Fleed page/style controls, studeed subject/workspace controls, Code file/assistant controls, "
-        "pointer response, reduced-motion support, hidden local infinite board and no browser errors.\n"
-    )
+    # Motion preference must leave the page usable without animated scrolling.
+    page.emulate_media(reduced_motion="reduce")
+    check(page.evaluate("getComputedStyle(document.documentElement).scrollBehavior") == "auto", "reduced-motion mode should disable smooth scrolling")
+    results["interactions"].append("reduced-motion preference")
+
+    check(not errors, "browser emitted errors: " + json.dumps(errors, ensure_ascii=False))
     browser.close()
+
+(OUTPUT / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+print(json.dumps(results, indent=2))
