@@ -1,76 +1,103 @@
-# Fleed — ecosystem portal design review
+# fleed ecosystem portal — design review
 
-## Product framing
+## product intent
 
-Fleed.app is the front door to a family of products. It is not a personal portfolio, agency site, or case-study archive. Its job is to make the ecosystem legible and get a visitor into the right product with as little friction as possible.
+fleed.app is the entry point to the fleed ecosystem. it is not a personal portfolio, a product catalogue, or a dashboard. the first screen should make the three destinations feel like parts of one family while giving each product its own character. navigation should be immediate and obvious; the experience around it should feel considered rather than assembled from generic components.
 
-The first screen keeps the requested Projects entry point. One product is active at a time. The text-only dock is the sole project selector; the stage identifies the selected product and provides its direct destination. This removes the duplicate list + dock and the portfolio-like detail modal.
+## design direction
 
-## Reference research
+the visual language takes cues from craft's product-led presentation and rauno freiberg's interaction studies, while keeping the structure specific to fleed.
 
-### natsha.me
+- warm paper-like page surface, quiet tonal shifts and subtle grain instead of a flat generic background.
+- one shared system for radii, borders, shadows, spacing, type scale and easing.
+- a large, restrained product name paired with a tactile launch control.
+- an active product window with two peripheral windows that sit further back in space. the side windows are intentionally softened and blurred; the active one remains crisp and interactive.
+- translucent controls are placed over real visual content, so blur communicates material and depth rather than acting as decoration.
+- the three dock labels are text only and always lowercase: fleed, studeed and code.
+- all visible interface copy is lowercase. category descriptions and status labels are removed.
+- no generated images and no old application screenshots. the product scenes are built with semantic html and css and are explicitly illustrative, not representations of current production screens.
 
-The current site introduces Mohammed Natsha as a full-stack developer, then uses substantial project imagery and contextual project content to show the breadth of real applications. Its current page also has career and skills content. What is useful for Fleed is the confidence of letting actual product work carry visual weight, and showing that distinct products need distinct visual evidence. Career history, testimonials, skills catalogues and portfolio narrative are not appropriate for this portal.
-https://natsha.me/
+## interaction system
 
-### Rauno Freiberg
+### ecosystem navigation
 
-The current homepage is a concise typographic identity with a compact route to Craft, History of Software Design, Projects and Field Notes. Its project index is direct. In 2026 reference captures, the homepage also used an oversized horizontal canvas, a single vivid geometric circle, a fine progress ruler and a visible next-card edge. The transferable ideas are a strong focal point, one memorable visual gesture, spatial continuity and restrained navigation — not copying a personal-portfolio carousel or branding.
-https://rauno.me/
-https://rauno.me/projects
-https://rauno.me/craft
+the dock, previous/next controls and touch swipe all select the same product state. selection updates the product name, destination, active dock marker and spatial positions of all three preview windows together. the movement direction follows the user's navigation direction. inactive windows are inert and hidden from assistive technology.
 
-### Rauno — interaction design and novelty
+### interactive product previews
 
-The interaction-design essay studies familiar gestures, spatial consistency, interruptibility and feedback. The novelty essay makes the practical point that repeated controls should remain familiar, with an unusual moment used sparingly. This portal therefore uses an ordinary text-labelled product switcher with one moving selection surface, and reserves the more distinctive scene change for an explicit product selection.
-https://rauno.me/craft/interaction-design
-https://rauno.me/craft/novelty
+the previews contain small, reversible controls so they feel like living interfaces rather than static images:
 
-### Awwwards project-list patterns
+- fleed: switch between home, work and about pages; switch between site and style modes.
+- studeed: switch between maths, english and science; switch the overview, subjects and progress workspace states.
+- code: switch the visible file and toggle the assistant panel.
 
-Awwwards' project-list references show that a small typographic selector can reveal a large image preview without needing a grid of cards. This is useful as a mechanism, but Fleed's selector is a portal dock rather than a portfolio work list. The artwork is visible in the stage at rest so the first viewport does not feel empty.
-https://www.awwwards.com/inspiration/projects-list-thomas-le-corre
-https://www.awwwards.com/inspiration/project-hover-preview-mike-wilcock
-https://www.awwwards.com/inspiration/list-image-hover
+these controls are illustrative interaction samples. they do not write to, or claim to operate, the real products.
 
-### Apple Human Interface Guidelines
+### pointer and touch
 
-Apple's motion guidance says to use motion purposefully, keep feedback brief and precise, and let people interrupt or avoid motion. Fleed uses motion only when the active project changes or when the pointer directly interacts with a scene or dock. Reduced-motion and reduced-transparency preferences are supported.
-https://developer.apple.com/design/human-interface-guidelines/foundations/motion
+the active preview responds subtly to pointer movement through a restrained tilt and parallax shift. the halo follows the pointer at a lower amplitude. touch users can swipe horizontally across the preview stage, while the arrow controls remain available.
 
-### Craft
+### hidden idea board
 
-Craft's floating tool surfaces and Rauno's SwiftUI Dock / Bezel Dock explorations are reference points for tactility and a clear active state. Fleed uses a typographic dock rather than imitating app icons.
-https://www.craft.do/
-https://rauno.me/craft
+the existing idea board remains an easter egg, revealed by clicking the projects heading five times or using alt + shift + b. notes and drawings remain in local browser storage only.
 
-## Council review
+## motion and material
 
-| Perspective | Review finding | Design decision |
+the system uses three shared duration ranges: 180ms for control feedback, around 420ms for state changes, and up to 760ms for spatial transitions. a shared ease curve handles ordinary transitions; a spring curve handles spatial movement.
+
+blur is layered intentionally:
+- peripheral previews receive a soft blur and reduced contrast to establish depth.
+- the selected preview becomes crisp and moves to the foreground.
+- the dock and preview arrows use translucent surfaces with blur only where they overlay content.
+- reduced-transparency preferences receive solid surfaces.
+- reduced-motion preferences disable nonessential motion.
+
+motion should preserve object permanence, respond to the user's action, and never delay access to the destination.
+
+## reference study
+
+### craft
+
+the current public craft site presents a coherent set of product capabilities — docs, tasks, calendar, whiteboards and daily notes — through one product identity. the transferable idea is the consistency of the product family: different kinds of work are presented as parts of one environment, rather than unrelated campaigns. fleed uses a single navigation and material system, with a distinct live preview for each destination.
+
+reference: https://www.craft.do/
+
+note: a live browser session for hands-on pointer interaction with craft could not be started in this environment. the assessment uses the current public page and its exposed product structure, not a claim of completing a full interactive teardown of the signed-in app.
+
+### rauno freiberg — designing depth
+
+the essay explains how layered composition, foreground/background separation, blurred backdrops and staggered reveals communicate depth. it also stresses that the timing and order of motion should reflect the user's trigger and the hierarchy of the interface.
+
+fleed applies this to the preview stack: the selected product stays sharp and actionable, while the surrounding products recede through blur, scale and reduced contrast. the dock remains on a distinct top layer.
+
+reference: https://rauno.me/craft/depth
+
+### rauno freiberg — invisible details of interaction design
+
+the essay studies object permanence, gesture responsiveness, spatial consistency, kinetic movement and the trade-off between novelty and frequency. frequently used controls should stay efficient; expressive motion belongs to deliberate transitions and moments where it clarifies the relationship between objects.
+
+fleed therefore uses direct dock selection for everyday navigation, with a more expressive spatial transition reserved for changing the selected product.
+
+reference: https://rauno.me/craft/interaction-design
+
+### rauno freiberg — craft experiments
+
+the craft index includes toolbar morph, blur reveal, swiftui dock, minimap, staggered text and related interaction studies. these are references for material response and interaction craft, not elements to copy literally.
+
+reference: https://rauno.me/craft
+
+## design and ux council
+
+| perspective | review question | implementation decision |
 |---|---|---|
-| Product / ecosystem | A portfolio page asks visitors to inspect work; a product portal should help visitors enter products. | Direct launch link in the selected-product stage; Code routes to its source while it is in development. |
-| Information architecture | A vertical project list plus a duplicate dock repeats the same navigation twice. | One selector only: the dock. |
-| Visual direction | The previous version had a blank resting viewport because art appeared only on hover. | Keep a large, distinct abstract scene visible by default. |
-| Interaction design | The dock should feel tangible but not make a common action slow. | One active pill, subtle proximity response, brief stage transition and no command palette. |
-| UX / accessibility | Hover-only discovery and inconsistent active states break touch and keyboard use. | All products selectable by click, focus, arrows, Home and End; visible selected state; stage action always visible. |
-| Responsive design | At 390px, artwork and product action must both remain visible without horizontal scroll. | Stack stage copy and visual, retain text dock, respect safe-area inset. |
-| Implementation | Old screenshots can silently misrepresent current product UI. | No old gallery screenshot references remain; use clearly abstract, original CSS placeholders until current captures exist. |
+| product / ecosystem | does the first screen help someone enter the right product? | three destinations, one consistent selector, one direct action |
+| visual design | does the system feel like one family without making every product identical? | shared type, spacing, border and glass tokens; individual preview palettes |
+| art direction | are visuals real, current and honest? | native html/css placeholders; no generated art and no stale screenshots |
+| interaction design | does every movement explain a state change? | selected-window morph, directional navigation, pointer response and functional preview controls |
+| ux / accessibility | can every interaction be used without a mouse? | semantic buttons, active-state announcements, keyboard arrows, focus-visible states and reduced-motion support |
+| responsive design | does the active product stay legible on small screens? | one active preview on mobile, compact sidebars and a persistent text dock |
+| engineering | are the previews isolated from the actual products? | all controls are local demonstrations; links open the real destinations |
 
-## Placeholder art direction
+## quality bar
 
-The stage art is temporary, original CSS artwork:
-- **Fleedfolio:** warm editorial paper, stacked pages and tactile layers.
-- **studeed:** cool blue learning geometry with warm accents.
-- **Code:** dark system surfaces, grid and fine signal arcs.
-
-These visuals are atmosphere and product differentiation, not fake screenshots. They do not claim to show the current applications.
-
-## Interaction contract
-
-- The first screen is Projects + one selected product + one launch action.
-- The text dock contains exactly Fleed, studeed and Code.
-- Selecting a dock label updates the stage and the selected state; clicking the stage action opens the selected destination.
-- Code remains marked in development and links to source only.
-- No automatic carousel, auto-advancing content, command palette, search, filters, card grid, case-study modal or portfolio-only sections.
-- The infinite idea board remains hidden behind five clicks on Projects and persists locally in the current browser.
-- Respect prefers-reduced-motion and prefers-reduced-transparency.
+a passing browser test confirms mechanics and layout constraints; it cannot certify aesthetic quality. review the generated screenshots at each viewport and judge spacing, hierarchy, overlap, blur strength, text legibility, keyboard focus and reduced-motion behaviour before release.

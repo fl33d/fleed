@@ -1,20 +1,27 @@
-# Validation
+# fleed portal — validation
 
-## Browser review
+## browser review
 
-The Playwright review checks 390px, 768px, 1024px and 1440px widths for:
+the playwright review covers 390px, 768px, 1024px and 1440px viewports and checks:
 
-- Projects-only portal entry point with one selected product stage.
-- Stage art visible at rest.
-- Text-only dock labels exactly Fleed, studeed and Code.
-- No duplicated project list, case-study dialog, old gallery screenshot paths or old image elements.
-- Direct Fleedfolio and studeed destinations; Code remains source-only and marked in development.
-- Dock active state and click, arrow, Home and End keyboard navigation.
-- No horizontal overflow and a usable stage at all tested widths.
-- Hidden board reveal, note editing, local persistence, pan, zoom, drawing, erasing and no uncaught browser JavaScript errors.
+- lowercase portal title, product names, dock labels and launch actions.
+- no category or development-status labels.
+- no generated image elements or references to old gallery screenshots.
+- one active product preview and two peripheral, blurred preview layers.
+- product switching through the dock and previous/next controls.
+- dock arrow-key navigation and active-state updates.
+- fleed preview page and style controls.
+- studeed preview subject and workspace controls.
+- code preview file selection and assistant-panel toggle.
+- pointer parallax response.
+- no horizontal overflow and no off-screen dock at supported viewport sizes.
+- hidden infinite idea board, local note persistence, panning, zooming, drawing and erasing.
+- no uncaught browser javascript errors.
 
-Screenshots and a results summary are written to visual-review/.
+screenshots and a test summary are written to visual-review/.
 
-## Release
+## release
 
-A passing browser run validates mechanics and responsive behavior, not taste. Review the actual screenshots and the design/UX council notes before merging. Production deployment only runs after a push to main when CLOUDFLARE_API_TOKEN is configured.
+the browser review validates interaction mechanics and responsive constraints. it does not replace visual review. inspect the screenshots from the workflow artifacts before merging.
+
+production deployment runs on a push to main when the cloudflare deployment credential is configured.
