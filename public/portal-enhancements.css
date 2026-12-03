@@ -59,7 +59,8 @@ svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColo
 .js .page-title { animation: arrive .7s var(--ease) both; }
 .ecosystem {
   --accent: #b3a18b;
-  position: relative; display: grid; grid-template-columns: minmax(230px,.64fr) minmax(0,1.65fr);
+  position: relative; overflow-x: clip;
+  display: grid; grid-template-columns: minmax(230px,.64fr) minmax(0,1.65fr);
   align-items: center; gap: clamp(30px,5.7vw,92px);
   min-height: min(78svh,790px); margin-top: 4px; isolation: isolate;
 }

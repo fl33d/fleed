@@ -171,9 +171,9 @@ with sync_playwright() as p:
     note = page.locator(".idea-note").first
     expect(note).to_be_visible()
     body = note.locator('[contenteditable="true"]')
-    body.fill("An idea worth keeping")
+    body.fill("an idea worth keeping")
     saved = page.evaluate("JSON.parse(localStorage.getItem('fleed-idea-board-v1'))")
-    assert any(item["text"] == "An idea worth keeping" for item in saved["notes"]), "Idea note did not save locally"
+    assert any(item["text"] == "an idea worth keeping" for item in saved["notes"]), "Idea note did not save locally"
 
     before_pan = page.evaluate("getComputedStyle(document.querySelector('#board-surface')).getPropertyValue('--pan-x').trim()")
     page.mouse.move(900, 260)
@@ -204,7 +204,7 @@ with sync_playwright() as p:
     page.locator("#projects-title").click(click_count=5, delay=100)
     expect(page.locator("#idea-board")).to_be_visible()
     expect(page.locator(".idea-note")).to_have_count(1)
-    expect(page.locator('[contenteditable="true"]')).to_contain_text("An idea worth keeping")
+    expect(page.locator('[contenteditable="true"]')).to_contain_text("an idea worth keeping")
     page.keyboard.press("Escape")
     expect(page.locator("#idea-board")).to_be_hidden()
 
