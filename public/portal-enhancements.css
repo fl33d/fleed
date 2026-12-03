@@ -268,29 +268,76 @@ svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColo
 .folio-site-content p { margin: 0; color: #848178; font-size: 9px; }
 .folio-site-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; color: #56564c; font-size: 8px; }
 .folio-site-link b { font-size: 12px; font-weight: 400; }
-.folio-site-art { position: absolute; z-index: 1; width: 43%; height: 65%; right: 0; top: 17%; opacity: .86; }
-.folio-site-art::before {
-  content: ""; position: absolute; width: 78%; aspect-ratio: 1; right: 9%; top: 7%;
-  border-radius: 50%; background: radial-gradient(circle at 35% 28%,var(--folio-orb-light),var(--folio-orb-mid) 53%,var(--folio-orb-dark));
-  box-shadow: inset -12px -18px 28px rgba(82,67,54,.12),0 20px 34px rgba(77,66,52,.12);
-  animation: orb-float 8.5s ease-in-out infinite alternate;
-  transition: background 600ms var(--ease);
+.folio-site-art {
+  position: absolute; z-index: 1; width: 43%; height: 65%; right: 0; top: 17%;
+  display: grid; place-items: center; isolation: isolate; opacity: .9; pointer-events: none;
 }
-@keyframes orb-float { from { transform: translate3d(0,0,0) rotate(-3deg); } to { transform: translate3d(-8px,-9px,0) rotate(4deg); } }
-.folio-site-art::after {
-  content: ""; position: absolute; width: 68%; height: 41%; right: 18%; bottom: 1%;
-  border: 1px solid rgba(255,255,255,.8); border-radius: 50% 50% 4px 4px;
-  background: linear-gradient(145deg,#e3dfd1,#a5aea1); transform: rotate(-13deg);
-  box-shadow: 0 13px 20px rgba(59,57,47,.1);
-  animation: art-drift 10s ease-in-out -3s infinite alternate;
+.folio-art-halo {
+  position: absolute; z-index: 0; border-radius: 50%; filter: blur(32px);
+  pointer-events: none; transition: transform 1s var(--ease),opacity .7s ease;
 }
-@keyframes art-drift { from { translate: 0 0; } to { translate: 6px -5px; } }
+.folio-art-halo-one {
+  top: 5%; left: 5%; width: 72%; aspect-ratio: 1;
+  background: radial-gradient(ellipse,rgba(255,255,255,.76),rgba(222,219,207,.22) 58%,transparent 76%);
+  animation: folio-art-breathe 9s ease-in-out infinite alternate;
+}
+.folio-art-halo-two {
+  right: 1%; bottom: 0; width: 48%; aspect-ratio: 1;
+  background: radial-gradient(ellipse,rgba(159,175,164,.28),rgba(216,220,211,.08) 60%,transparent 78%);
+  animation: folio-art-breathe 11s ease-in-out -4s infinite alternate-reverse;
+}
+@keyframes folio-art-breathe {
+  from { opacity: .48; transform: translate3d(-3px,4px,0) scale(.94); }
+  to { opacity: .88; transform: translate3d(7px,-6px,0) scale(1.08); }
+}
+.folio-placeholder-object {
+  position: relative; z-index: 2; display: grid; width: 49%; aspect-ratio: 1;
+  place-items: center; border: 1px solid rgba(255,255,255,.76);
+  border-radius: 43% 57% 52% 48% / 54% 45% 55% 46%;
+  background:
+    radial-gradient(circle at 28% 20%,rgba(255,255,255,.96),var(--folio-orb-light) 34%,var(--folio-orb-mid) 75%),
+    linear-gradient(145deg,rgba(255,255,255,.76),rgba(255,255,255,.12));
+  box-shadow: 0 25px 64px rgba(53,53,62,.15),inset 0 1px 1px rgba(255,255,255,.95),inset -13px -20px 40px rgba(65,65,80,.1);
+  backdrop-filter: blur(20px) saturate(112%); -webkit-backdrop-filter: blur(20px) saturate(112%);
+  transform: translateY(0) rotate(0) scale(1);
+  animation: folio-placeholder-float 8.2s ease-in-out infinite;
+  transition: border-radius 1.2s var(--ease),transform .8s var(--spring),box-shadow .8s ease,background .6s var(--ease);
+}
+.folio-placeholder-object::before {
+  content: ""; position: absolute; top: 12%; left: 17%; width: 32%; height: 12%;
+  border-radius: 50%; background: rgba(255,255,255,.6); filter: blur(13px);
+  transform: rotate(-32deg);
+}
+.folio-placeholder-object span {
+  display: block; color: rgba(255,255,255,.96);
+  font-family: ui-sans-serif,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  font-size: clamp(30px,4vw,60px); font-weight: 350; line-height: .9; letter-spacing: -.1em;
+  text-shadow: 0 4px 22px rgba(45,45,54,.2),0 0 34px rgba(255,255,255,.52);
+  transform: translate(-.035em,-.035em);
+  transition: transform .7s var(--spring);
+}
+.folio-art-reflection {
+  position: absolute; z-index: 1; right: -17%; bottom: -22%; left: -17%; height: 34%;
+  border-radius: 50%; background: rgba(255,255,255,.48); filter: blur(38px);
+  opacity: .4; transition: opacity .7s ease,transform 1s var(--ease);
+}
+@keyframes folio-placeholder-float {
+  0%,100% { transform: translateY(0) rotate(-2deg) scale(1); }
+  50% { transform: translateY(-7px) rotate(3deg) scale(1.025); }
+}
 .folio-site[data-layout="wide"] .folio-site-content { max-width: 82%; }
 .folio-site[data-layout="wide"] .folio-site-art { width: 37%; right: -1%; opacity: .72; }
 .folio-site[data-layout="focus"] .folio-site-content { max-width: 78%; }
 .folio-site[data-layout="focus"] .folio-site-art { width: 34%; right: 2%; opacity: .46; transform: translateY(9%) scale(.88); }
-.folio-site-art span { position: absolute; z-index: 2; width: 32%; aspect-ratio: 1; right: 4%; top: 5%; border-radius: 50%; border: 1px solid rgba(255,255,255,.8); }
-.folio-site-art i { position: absolute; z-index: 3; width: 24%; height: 5%; right: 46%; bottom: 2%; border-radius: 20px; background: #9a8f7c; transform: rotate(38deg); }
+.preview-field:hover .folio-placeholder-object {
+  border-radius: 56% 44% 43% 57% / 44% 55% 45% 56%;
+  transform: translateY(-4px) rotate(5deg) scale(1.045);
+  box-shadow: 0 30px 76px rgba(53,53,62,.2),inset 0 1px 1px rgba(255,255,255,.96),inset -13px -20px 40px rgba(65,65,80,.1);
+}
+.preview-field:hover .folio-placeholder-object span { transform: translate(-.035em,-.035em) scale(1.07) rotate(-5deg); }
+.preview-field:hover .folio-art-halo-one { transform: translate3d(9%,5%,0) scale(1.12); }
+.preview-field:hover .folio-art-halo-two { transform: translate3d(-8%,-8%,0) scale(.9); }
+.preview-field:hover .folio-art-reflection { opacity: .64; transform: translateY(-7px); }
 .folio-site-foot { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(50,48,41,.08); color: #aaa69b; font-size: 7px; }
 .folio-inspector { min-width: 0; padding: 25px 15px 16px; background: #faf9f5; border-left: 1px solid rgba(47,45,39,.06); }
 .inspector-heading { padding-bottom: 19px; color: #6f6c62; font-size: 10px; }
