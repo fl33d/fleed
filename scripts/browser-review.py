@@ -71,9 +71,13 @@ with sync_playwright() as p:
     stage_motion = page.locator("#stage-art").evaluate("(node) => [node.style.getPropertyValue('--px'), node.style.getPropertyValue('--py')]")
     assert stage_motion != ["", ""], "Stage should respond to pointer movement"
 
+    page.locator("#project-code").evaluate("(node) => node.blur()")
     for project_id in ("folio", "studeed", "code"):
         page.locator(f"#project-{project_id}").hover()
         expect(page.locator("#ecosystem-stage")).to_have_attribute("data-active", project_id)
+        expect(page.locator("#stage-art i").first).to_be_visible()
+        page.wait_for_timeout(560)
+        assert page.locator("#stage-art i").count() >= 5, f"Missing placeholder shapes for {project_id}"
         page.screenshot(path=str(OUT / f"stage-{project_id}.png"), full_page=True)
 
     for width in (390, 768, 1024, 1440):
