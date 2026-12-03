@@ -220,8 +220,8 @@
   const studyQuestionHint = $("#study-question-hint");
   const studyQuestionHintCopy = $("#study-question-hint-copy");
   const studyUnit = $("#study-unit");
-  const studySubjects = $(".subject-chip");
-  const studyViews = $(".study-side-item");
+  const studySubjects = $$(".subject-chip");
+  const studyViews = $$(".study-side-item");
   const studyNext = $("#study-next");
   const studyQuestionCard = $(".study-question");
   const studyQuestions = {
