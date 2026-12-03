@@ -60,6 +60,7 @@ with sync_playwright() as p:
     page.set_viewport_size({"width": 1440, "height": 980})
     page.goto(BASE, wait_until="networkidle")
     page.locator('[data-project="studeed"].dock-item').click()
+    page.wait_for_timeout(700)
     expect(page.locator("#stage-title")).to_have_text("studeed")
     expect(page.locator("#stage-kind")).to_have_text("Learning platform")
     expect(page.locator("#stage-launch")).to_have_attribute("href", "https://study.fleed.app")
@@ -70,6 +71,7 @@ with sync_playwright() as p:
     expect(page.locator('[data-project="folio"].dock-item')).to_have_attribute("aria-current", "false")
 
     page.locator('[data-project="code"].dock-item').click()
+    page.wait_for_timeout(700)
     expect(page.locator("#stage-title")).to_have_text("Code")
     expect(page.locator("#stage-kind")).to_have_text("AI development environment · in development")
     expect(page.locator("#stage-launch")).to_have_attribute("href", "https://github.com/fl33d/fleedai")
