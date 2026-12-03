@@ -335,14 +335,33 @@ svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColo
 .study-app { background: #f5f7f6; }
 .study-bar { background: #fbfcfa; }
 .study-top-note { margin-left: auto; color: #9aa29d; font-size: 9px; }
-.study-workspace { display: grid; grid-template-columns: 112px minmax(0,1fr) 155px; min-height: 0; }
+.study-workspace {
+  display: grid;
+  grid-template-columns: minmax(104px,112px) minmax(0,1fr) minmax(145px,155px);
+  min-height: 0; align-items: stretch;
+}
+.study-workspace > .study-sidebar,
+.study-workspace > .study-main,
+.study-workspace > .study-progress {
+  min-width: 0; min-height: 0; align-self: stretch;
+}
 .study-sidebar { display: flex; flex-direction: column; gap: 5px; padding: 20px 10px 13px; background: #f1f4f1; border-right: 1px solid rgba(45,65,56,.07); }
 .study-avatar { display: grid; width: 25px; height: 25px; margin: 0 6px 17px; place-items: center; border-radius: 8px; background: #dce7df; color: #5e7a6b; font-family: Georgia,serif; font-size: 16px; }
 .study-side-item { height: 30px; padding: 0 8px; border: 0; border-radius: 7px; background: transparent; text-align: left; color: #89938c; font-size: 9px; transition: background 180ms,color 180ms,transform 180ms var(--spring); }
 .study-side-item:hover { color: #40594d; transform: translateX(2px); }
 .study-side-item.is-current { background: rgba(255,255,255,.8); color: #4a6455; box-shadow: 0 1px 4px rgba(42,64,52,.05); }
 .study-sidebar-foot { margin-top: auto; padding: 8px; color: #a3aaa4; font-size: 8px; }
-.study-main { min-width: 0; padding: 24px clamp(16px,3vw,34px) 17px; }
+.study-main {
+  display: flex; flex-direction: column; align-items: stretch;
+  min-width: 0; padding: 20px clamp(16px,3vw,34px) 17px;
+}
+.study-main > .study-greeting,
+.study-main > h3,
+.study-main > .study-subjects,
+.study-main > .study-question,
+.study-main > .study-next-row {
+  width: 100%; min-width: 0;
+}
 .study-greeting { display: flex; justify-content: space-between; gap: 9px; color: #85948b; font-size: 8px; }
 .study-date { color: #a8b0aa; }
 .study-main h3 { margin: 14px 0 18px; color: #34473c; font-family: ui-serif,Georgia,serif; font-size: clamp(26px,3.5vw,43px); font-weight: 450; line-height: 1.03; letter-spacing: -.065em; }
@@ -371,7 +390,12 @@ svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColo
 .study-next-row:hover { color: #405b49; transform: translateX(3px); }
 .study-next-row span:last-child { transition: transform 260ms var(--spring); }
 .study-next-row:hover span:last-child { transform: translate(3px,-2px); }
-.study-progress { display: flex; flex-direction: column; gap: 10px; padding: 21px 12px; background: #f0f4f0; border-left: 1px solid rgba(45,65,56,.06); }
+.study-progress {
+  display: flex; flex-direction: column; align-items: stretch; gap: 10px;
+  padding: 20px 12px; background: #f0f4f0;
+  border-left: 1px solid rgba(45,65,56,.06);
+}
+.study-progress > * { width: 100%; min-width: 0; }
 .progress-card { padding: 13px 11px 12px; border: 1px solid rgba(68,93,75,.08); border-radius: 11px; background: rgba(255,255,255,.68); }
 .progress-label,.progress-caption { color: #9ca79e; font-size: 8px; }
 .progress-card strong { display: block; margin: 10px 0; color: #4c6454; font-size: 27px; font-weight: 540; letter-spacing: -.075em; }
@@ -526,7 +550,7 @@ svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColo
   .product-name { font-size: clamp(62px,8vw,94px); }
   .preview-field { height: clamp(370px,47vw,530px); }
   .folio-workspace { grid-template-columns: 126px minmax(0,1fr) 145px; }
-  .study-workspace { grid-template-columns: 92px minmax(0,1fr) 128px; }
+  .study-workspace { grid-template-columns: minmax(88px,92px) minmax(0,1fr) minmax(118px,128px); }
   .code-workspace { grid-template-columns: 110px minmax(0,1fr) 150px; }
 }
 @media(max-width:760px) {
@@ -563,7 +587,7 @@ svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColo
   .folio-site-link { margin-top: 12px; }
   .folio-inspector { display: none; }
   .study-workspace { grid-template-columns: 66px minmax(0,1fr); }
-  .study-sidebar { padding: 13px 5px 8px; gap: 3px; }
+  .study-sidebar { padding: 16px 5px 8px; gap: 3px; }
   .study-avatar { width: 22px; height: 22px; margin: 0 4px 11px; }
   .study-side-item { height: 27px; padding: 0 5px; font-size: 7px; }
   .study-sidebar-foot { padding: 6px 4px; font-size: 6px; }
