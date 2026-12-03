@@ -1140,3 +1140,20 @@ h1, h2, h3, h4, p { margin: 0; }
   .js .reveal { opacity: 1; transform: none; }
   .preview-frame:hover { box-shadow: var(--shadow-frame); }
 }
+
+
+/* Keep the workflow disclosure reachable while its detail panel is collapsed. */
+.code-app.assistant-hidden .code-assistant {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.code-app.assistant-hidden .workflow-steps,
+.code-app.assistant-hidden .assistant-message,
+.code-app.assistant-hidden .assistant-prompt,
+.code-app.assistant-hidden .assistant-model {
+  display: none;
+}
+.code-app.assistant-hidden .assistant-header {
+  min-height: 24px;
+}
