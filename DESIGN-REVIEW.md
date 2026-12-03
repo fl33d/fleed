@@ -1,36 +1,25 @@
-# Fleed portal design review
+# Fleed — interaction and visual direction
 
-## Direction
+## Homepage
 
-Fleed is the public project index, not a personal portfolio, product dashboard or app workspace. Its job is to show the actual projects clearly and lead visitors to the products or their source repositories.
+The page opens on one thing: **Projects**. No oversized brand hero, metadata strip, section labels, rules, counts, filters, search, toolkits or footer copy. Three names are the page's content: Fleedfolio, StudeeD and Code.
 
-The selected direction is a quiet editorial index: cool paper and ink, one neo-grotesk family, strong display typography, a deliberate grid, precise hairline borders and authentic project captures. The project imagery supplies colour; the surrounding interface remains restrained.
+The design uses a system-first Apple-style sans stack, restrained weights, large but controlled type, generous negative space and a near-white neutral surface. It does not import a display font or rely on a branded typeface download.
 
-## Interaction rules
+## Project interaction
 
-- Keep project browsing static and selectable. No autoplay carousel, automatic scrolling or attention-seeking animation.
-- Use a small set of useful controls: status filters, grid/list view, keyboard search and the real screenshot viewer.
-- Keep every project link honest. Live projects link to their current public hostname; projects still in development link to source instead of showing a fake public launch button.
-- Preserve the actual app captures. Do not generate mock browser windows or invented interface previews.
-- Keep the idea wall available, but visually subordinate to the projects.
+- A project name is the primary control. Selecting it opens a focused detail surface with a real project capture, factual description, stage, technologies and honest links.
+- Pointer hover reveals a floating preview. A blurred copy of the real image creates depth behind the crisp capture; a very small pointer-driven tilt keeps the preview responsive rather than decorative.
+- Touch users go straight to the detail surface.
+- The bottom dock is only project navigation. Its small magnification, hover labels, restrained glass and active state are inspired by native app docks; it is not a generic site menu.
+- Code remains in development and links to source only.
 
-## Current project data
+## Hidden idea board
 
-- Fleedfolio — live at `folio.fleed.app`.
-- StudeeD — live at `study.fleed.app`.
-- Code — in development; source is `github.com/fl33d/fleedai`. No public app URL is shown until one is actually deployed.
+Five clicks on the Projects title reveal an infinite whiteboard. Alt+Shift+B is a keyboard alternative. It supports panning, wheel/trackpad zoom, movable editable notes, freehand strokes and deleting notes or drawings. Content is stored locally in the current browser only; it is not posted to GitHub or sent to a server.
 
-The retired AI hostname must not appear in the public portal. The Code card uses the current local-workspace capture, not a claim that Code has shipped.
+## Motion and depth
 
-## Visual references
+Motion is tied to an input or state change: project hover, selection, dock interaction, detail reveal, board pan/zoom and note manipulation. The detail surface uses a blurred backdrop and a layered image treatment to establish depth. No autoplay, perpetual movement, scroll hijacking or decorative loading sequence.
 
-The direction borrows the discipline of current portfolio indexes: typography carries the hierarchy, project work is shown with real imagery, and controls stay quiet. Awwwards' current portfolio collection spans editorial lists, image-led grids and minimal project indexes. Webflow's 2026 trend analysis similarly describes a shift toward more human, deliberately crafted sites rather than generic patterns. These are references for craft and hierarchy, not templates to copy.
-
-## Responsive and accessibility requirements
-
-- Check 390px, 768px, 1024px and 1440px widths.
-- No horizontal overflow.
-- Keyboard-operable filters, layout toggle, search and screenshot viewer.
-- Correct selected/expanded states on controls.
-- Honour reduced-motion and reduced-transparency preferences.
-- Keep the original project screenshots crisp and correctly proportioned.
+Respect prefers-reduced-motion and prefers-reduced-transparency. Keep controls keyboard-operable and labelled, dialogs dismissible with Escape, and all project status/link claims factual.
