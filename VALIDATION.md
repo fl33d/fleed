@@ -1,27 +1,26 @@
 # fleed portal — validation
 
-## browser review
+## automated browser review
 
-the playwright review covers 390px, 768px, 1024px and 1440px viewports and checks:
+The Playwright workflow runs against the actual static portal and checks:
 
-- lowercase portal title, product names, dock labels and launch actions.
-- no category or development-status labels.
-- no generated image elements or references to old gallery screenshots.
-- one active product preview and two peripheral, blurred preview layers.
-- product switching through the dock and previous/next controls.
-- dock arrow-key navigation and active-state updates.
-- fleed preview page, style, typography, palette and layout controls.
-- studeed preview subject and workspace controls, hint reveal and question cycling.
-- code preview file selection and assistant-panel toggle.
-- pointer parallax, layered glass blur and ambient motion.
-- no horizontal overflow and no off-screen dock at supported viewport sizes.
-- hidden infinite idea board, local note persistence, panning, zooming, drawing and erasing.
-- no uncaught browser javascript errors.
+- all three product sections and their real destinations;
+- lowercase visible copy and removal of the old category/status descriptors;
+- persistent product navigation and active-section state;
+- fleed preview page, style, typography, palette and layout controls;
+- studeed subject selection, hint reveal and question progression;
+- code file selection and workflow-panel behaviour;
+- the hidden idea board, note creation and browser-local persistence;
+- horizontal overflow at 390px, 768px, 1024px and 1440px;
+- alignment of the StudeeD heading/preview and workspace columns;
+- reduced-motion behaviour and browser console/request errors.
 
-screenshots and a test summary are written to visual-review/.
+Full-page screenshots and a machine-readable summary are written to `visual-review/` and uploaded as the `fleed-index-browser-review` workflow artifact.
+
+## manual review still required
+
+A successful automated run is not a substitute for examining screenshots. Before merge, inspect each viewport, confirm that no preview is clipped or visually cramped, and check that the page remains clear when motion is reduced.
 
 ## release
 
-the browser review validates interaction mechanics and responsive constraints. it does not replace visual review. inspect the screenshots from the workflow artifacts before merging.
-
-production deployment runs on a push to main when the cloudflare deployment credential is configured.
+The browser-review workflow runs on pull requests and pushes to `main`. Production deployment runs on pushes to `main` when the `CLOUDFLARE_API_TOKEN` repository secret is configured. A pull request does not deploy to production.
