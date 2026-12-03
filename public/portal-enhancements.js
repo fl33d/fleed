@@ -243,7 +243,7 @@
       '<span><i>02</i></span>',
       '<span><i>03</i><b>export function</b> <strong>portal</strong>() {</span>',
       '<span><i>04</i>  <b>return</b> (</span>',
-      '<span><i>05</i>    &lt;<strong>main</strong> className=<em>"portal"</em>&gt;</span>',
+      '<span><i>05</i>    &lt;<strong>main</strong> data-page=<em>"portal"</em>&gt;</span>',
       '<span><i>06</i>      &lt;<strong>workspace</strong> /&gt;</span>',
       '<span><i>07</i>    &lt;/<strong>main</strong>&gt;</span>',
       '<span><i>08</i>  );</span>',
