@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8fa">
-  <meta name="description" content="Projects built across the Fleed ecosystem.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f5f7">
+  <meta name="description" content="Explore the Fleed ecosystem.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Projects — Fleed">
-  <meta property="og:description" content="Projects built across the Fleed ecosystem.">
+  <meta property="og:description" content="Explore the Fleed ecosystem.">
   <meta property="og:url" content="https://fleed.app/">
   <title>Projects — Fleed</title>
   <link rel="canonical" href="https://fleed.app/">
@@ -19,70 +19,36 @@
   <main class="home" id="top">
     <h1 class="page-title" id="projects-title">Projects</h1>
 
-    <section class="project-list" aria-label="Projects">
-      <article class="project-item" id="project-folio" data-project="folio">
-        <button class="project-trigger" type="button" data-open-project="folio" aria-haspopup="dialog" aria-controls="project-dialog">
-          <span class="project-name">Fleedfolio</span>
-          <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-        </button>
-        <div class="hover-preview" aria-hidden="true">
-          <img class="preview-haze" src="/previews/gallery/folio-live-editor.webp" alt="">
-          <div class="preview-frame"><img src="/previews/gallery/folio-live-editor.webp" alt=""></div>
-        </div>
-      </article>
+    <section class="product-stage" id="product-stage" data-project="folio" aria-label="Selected Fleed project">
+      <div class="stage-copy">
+        <p class="stage-kind" id="stage-kind">Portfolio builder</p>
+        <h2 class="stage-title" id="stage-title">Fleedfolio</h2>
+        <a class="stage-launch" id="stage-launch" href="https://folio.fleed.app">
+          <span id="stage-launch-label">Open Fleedfolio</span>
+          <span class="launch-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
 
-      <article class="project-item" id="project-studeed" data-project="studeed">
-        <button class="project-trigger" type="button" data-open-project="studeed" aria-haspopup="dialog" aria-controls="project-dialog">
-          <span class="project-name">StudeeD</span>
-          <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-        </button>
-        <div class="hover-preview" aria-hidden="true">
-          <img class="preview-haze" src="/previews/gallery/studeed-subjects-wide.webp" alt="">
-          <div class="preview-frame"><img src="/previews/gallery/studeed-subjects-wide.webp" alt=""></div>
+      <div class="stage-visual" id="stage-visual" data-art="folio" aria-hidden="true">
+        <div class="artwork art-folio">
+          <i class="folio-orbit"></i>
+          <i class="folio-sheet folio-sheet-back"></i>
+          <i class="folio-sheet folio-sheet-mid"></i>
+          <i class="folio-sheet folio-sheet-front"></i>
+          <i class="folio-disc"></i>
+          <i class="folio-cut"></i>
+          <i class="folio-thread"></i>
         </div>
-      </article>
-
-      <article class="project-item" id="project-code" data-project="code">
-        <button class="project-trigger" type="button" data-open-project="code" aria-haspopup="dialog" aria-controls="project-dialog">
-          <span class="project-name">Code</span>
-          <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-        </button>
-        <div class="hover-preview" aria-hidden="true">
-          <img class="preview-haze" src="/previews/gallery/code-workspace.webp" alt="">
-          <div class="preview-frame"><img src="/previews/gallery/code-workspace.webp" alt=""></div>
-        </div>
-      </article>
+      </div>
     </section>
   </main>
 
-  <nav class="project-dock" aria-label="Project navigation">
-    <button class="dock-item" type="button" data-jump="folio" data-label="Fleedfolio" aria-label="Go to Fleedfolio"><span>F</span></button>
-    <button class="dock-item" type="button" data-jump="studeed" data-label="StudeeD" aria-label="Go to StudeeD"><span>S</span></button>
-    <button class="dock-item" type="button" data-jump="code" data-label="Code" aria-label="Go to Code"><span>C</span></button>
+  <nav class="project-dock" aria-label="Fleed projects" data-active="folio">
+    <span class="dock-indicator" aria-hidden="true"></span>
+    <button class="dock-item" type="button" data-project="folio" aria-current="page"><span>Fleed</span></button>
+    <button class="dock-item" type="button" data-project="studeed" aria-current="false"><span>studeed</span></button>
+    <button class="dock-item" type="button" data-project="code" aria-current="false"><span>Code</span></button>
   </nav>
-
-  <dialog class="project-dialog" id="project-dialog" aria-labelledby="detail-title">
-    <div class="dialog-card">
-      <div class="detail-visual">
-        <img class="detail-haze" id="detail-haze" src="" alt="">
-        <img class="detail-image" id="detail-image" src="" alt="">
-        <button class="detail-close" id="detail-close" type="button" aria-label="Close project details">
-          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
-        </button>
-      </div>
-      <div class="detail-content">
-        <p class="detail-category" id="detail-category"></p>
-        <h2 id="detail-title"></h2>
-        <p class="detail-description" id="detail-description"></p>
-        <p class="detail-status" id="detail-status"></p>
-        <div class="detail-stack" id="detail-stack"></div>
-        <div class="detail-actions">
-          <a class="detail-link detail-link-primary" id="detail-live" href="#" target="_blank" rel="noreferrer">Open project <span aria-hidden="true">↗</span></a>
-          <a class="detail-link detail-link-secondary" id="detail-source" href="#" target="_blank" rel="noreferrer">Source <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-    </div>
-  </dialog>
 
   <section class="idea-board" id="idea-board" aria-label="Infinite idea board" hidden>
     <div class="board-surface" id="board-surface">
