@@ -22,6 +22,7 @@ with sync_playwright() as p:
     expect(page.locator("#stage-launch-label")).to_have_text("Open Fleedfolio")
     expect(page.locator(".stage-visual .artwork")).to_have_class("artwork art-folio")
     expect(page.locator(".dock-item")).to_have_count(3)
+    expect(page.locator(".project-dock")).to_have_attribute("data-active", "folio")
     assert [x.strip() for x in page.locator(".dock-item").all_text_contents()] == ["Fleed", "studeed", "Code"]
     expect(page.locator('.dock-item[data-project="folio"]')).to_have_attribute("aria-current", "page")
     assert page.locator(".project-item").count() == 0, "Do not duplicate projects in a second list"
@@ -64,6 +65,7 @@ with sync_playwright() as p:
     expect(page.locator("#stage-launch")).to_have_attribute("href", "https://study.fleed.app")
     expect(page.locator("#stage-launch-label")).to_have_text("Open studeed")
     expect(page.locator(".stage-visual .artwork")).to_have_class("artwork art-studeed")
+    page.screenshot(path=str(OUT / "stage-studeed-1440.png"), full_page=True)
     expect(page.locator('[data-project="studeed"].dock-item')).to_have_attribute("aria-current", "page")
     expect(page.locator('[data-project="folio"].dock-item')).to_have_attribute("aria-current", "false")
 
@@ -73,6 +75,7 @@ with sync_playwright() as p:
     expect(page.locator("#stage-launch")).to_have_attribute("href", "https://github.com/fl33d/fleedai")
     expect(page.locator("#stage-launch-label")).to_have_text("View source")
     expect(page.locator(".stage-visual .artwork")).to_have_class("artwork art-code")
+    page.screenshot(path=str(OUT / "stage-code-1440.png"), full_page=True)
 
     page.locator('[data-project="folio"].dock-item').focus()
     page.keyboard.press("ArrowRight")
