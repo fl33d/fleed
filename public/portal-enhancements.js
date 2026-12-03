@@ -10,6 +10,7 @@
   const dockItems = $$(".dock-item[data-project]");
   const dock = $(".project-dock");
   const progress = $(".reading-progress span");
+  let requestedProject = null;
 
   function setActiveProject(project) {
     if (!project || !dock) return;
@@ -25,6 +26,16 @@
       const visible = entries
         .filter((entry) => entry.isIntersecting)
         .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (requestedProject) {
+        const requestedEntry = entries.find((entry) =>
+          entry.target.dataset.project === requestedProject && entry.isIntersecting
+        );
+        if (requestedEntry) {
+          setActiveProject(requestedProject);
+          requestedProject = null;
+        }
+        return;
+      }
       if (visible) setActiveProject(visible.target.dataset.project);
     }, { rootMargin: "-36% 0px -48% 0px", threshold: [0, .1, .25, .5, .75] });
     sections.forEach((section) => sectionObserver.observe(section));
@@ -42,7 +53,10 @@
   }
 
   dockItems.forEach((item, index) => {
-    item.addEventListener("click", () => setActiveProject(item.dataset.project));
+    item.addEventListener("click", () => {
+      requestedProject = item.dataset.project;
+      setActiveProject(requestedProject);
+    });
     item.addEventListener("keydown", (event) => {
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
       event.preventDefault();
