@@ -14,6 +14,8 @@ with sync_playwright() as p:
     response = page.goto(BASE, wait_until="networkidle")
     assert response and response.status == 200, "Fleed did not return HTTP 200"
     page.evaluate("localStorage.clear()")
+    page.wait_for_timeout(120)
+    assert not errors, "Browser JavaScript errors during startup: " + " | ".join(errors)
 
     expect(page.locator("h1")).to_have_text("projects")
     expect(page.locator("#product-name")).to_have_text("fleed")
