@@ -23,7 +23,7 @@ svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-wi
 .js .page-title{animation:title-in .6s var(--ease) both}
 @keyframes title-in{from{opacity:0;transform:translateY(9px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
 
-.product-stage{position:relative;display:grid;grid-template-columns:minmax(260px,.78fr) minmax(440px,1.22fr);align-items:center;gap:clamp(35px,6.5vw,92px);min-height:min(58vh,580px);--accent:#b98e71}
+.product-stage{position:relative;display:grid;grid-template-columns:minmax(220px,.78fr) minmax(360px,1.22fr);align-items:center;gap:clamp(28px,5.5vw,72px);min-height:min(58vh,580px);--accent:#b98e71}
 .product-stage[data-project="studeed"]{--accent:#7c9cb8}
 .product-stage[data-project="code"]{--accent:#81a99a}
 .stage-copy{position:relative;z-index:2;min-width:0;padding:10px 0 24px}
