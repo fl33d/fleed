@@ -52,13 +52,21 @@ with sync_playwright() as playwright:
 
     # Product navigation must scroll between sections instead of hiding the other products.
     page.locator('.dock-item[data-project="studeed"]').click()
-    page.wait_for_timeout(450)
+    page.wait_for_timeout(100)
     check(page.url.endswith("#studeed"), "studeed dock link did not navigate to its section")
+    page.wait_for_function(
+        """() => document.querySelector('.dock-item[data-project="studeed"]').getAttribute("aria-current") === "page" """,
+        timeout=2000
+    )
     check(page.locator('.dock-item[data-project="studeed"]').get_attribute("aria-current") == "page", "studeed dock state did not update")
 
     page.locator('.dock-item[data-project="code"]').click()
-    page.wait_for_timeout(450)
+    page.wait_for_timeout(100)
     check(page.url.endswith("#code"), "code dock link did not navigate to its section")
+    page.wait_for_function(
+        """() => document.querySelector('.dock-item[data-project="code"]').getAttribute("aria-current") === "page" """,
+        timeout=2000
+    )
     check(page.locator('.dock-item[data-project="code"]').get_attribute("aria-current") == "page", "code dock state did not update")
     results["interactions"].append("project dock navigation and active state")
 
