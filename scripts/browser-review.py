@@ -116,12 +116,12 @@ with sync_playwright() as p:
     page.locator("#folio-type-toggle").click()
     expect(page.locator("#folio-site")).to_have_attribute("data-type", "sans")
     expect(page.locator("#folio-type-label")).to_have_text("sans")
-    page.locator('[data-palette="ocean"]').click()
+    page.locator('.colour-swatch[data-palette="ocean"]').click()
     expect(page.locator("#folio-app")).to_have_attribute("data-palette", "ocean")
-    expect(page.locator('[data-palette="ocean"]')).to_have_attribute("aria-pressed", "true")
-    page.locator('[data-layout="wide"]').click()
+    expect(page.locator('.colour-swatch[data-palette="ocean"]')).to_have_attribute("aria-pressed", "true")
+    page.locator('.layout-option[data-layout="wide"]').click()
     expect(page.locator("#folio-site")).to_have_attribute("data-layout", "wide")
-    expect(page.locator('[data-layout="wide"]')).to_have_attribute("aria-pressed", "true")
+    expect(page.locator('.layout-option[data-layout="wide"]')).to_have_attribute("aria-pressed", "true")
 
     # Pointer tracking should be responsive and return to rest.
     page.mouse.move(850, 420)
