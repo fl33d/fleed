@@ -143,11 +143,16 @@ with sync_playwright() as playwright:
             studyFrame: rect("#studeed .preview-frame"),
             studyPanels,
             studyPanelDisplay: getComputedStyle(document.querySelector("#studeed .study-progress")).display,
+            dockDisplay: getComputedStyle(document.querySelector(".project-dock")).display,
             code: rect("#code .preview-frame")
           };
         }""")
         check(metrics["documentWidth"] <= width + 1, f"horizontal document overflow at {width}px: {metrics['documentWidth']}")
         check(metrics["bodyWidth"] <= width + 1, f"horizontal body overflow at {width}px: {metrics['bodyWidth']}")
+        if width <= 1100:
+            check(metrics["dockDisplay"] == "none", f"floating dock must not cover tablet/mobile previews at {width}px")
+        else:
+            check(metrics["dockDisplay"] != "none", "desktop project dock should remain available")
         check(metrics["folio"]["width"] > 0 and metrics["studyFrame"]["width"] > 0 and metrics["code"]["width"] > 0, f"a product preview is missing at {width}px")
         check(abs(metrics["studyIntro"]["left"] - metrics["studyFrame"]["left"]) <= 1.5, f"studeed heading and preview left edges drift at {width}px")
         if width > 760:
