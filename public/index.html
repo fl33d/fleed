@@ -1,46 +1,60 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f4f3f0">
-  <meta name="description" content="a place to enter the fleed ecosystem.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="projects — fleed">
-  <meta property="og:description" content="a place to enter the fleed ecosystem.">
-  <meta property="og:url" content="https://fleed.app/">
-  <title>projects — fleed</title>
-  <link rel="canonical" href="https://fleed.app/">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/portal-enhancements.css">
-  <script>document.documentElement.classList.add('js');</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f5f4f0">
+<title>fleed — projects</title>
+<meta name="description" content="three independent products: fleed, studeed and code.">
+<link rel="canonical" href="https://fleed.app/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/portal-enhancements.css">
 </head>
 <body>
-  <main class="portal" id="top">
-    <header class="portal-header">
-      <h1 class="page-title" id="projects-title">projects</h1>
-    </header>
+<a class="skip-link" href="#main">skip to content</a>
+<div class="reading-progress" aria-hidden="true"><span></span></div>
 
-    <section class="ecosystem" id="ecosystem" data-active="folio" aria-label="fleed ecosystem">
-      <div class="ambient ambient-one" aria-hidden="true"></div>
-      <div class="ambient ambient-two" aria-hidden="true"></div>
-      <div class="ambient ambient-three" aria-hidden="true"></div>
+<header class="site-header" id="top">
+  <div class="site-shell header-inner">
+    <a class="brand" href="#top" aria-label="fleed home">fleed<span>.</span></a>
+    <nav class="header-nav" aria-label="main navigation">
+      <a href="#projects">projects</a>
+      <a href="https://github.com/fl33d" target="_blank" rel="noreferrer">github <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
 
-      <div class="product-copy" aria-live="polite" aria-atomic="true">
-        <div class="product-name-wrap">
-          <h2 class="product-name" id="product-name">fleed</h2>
-        </div>
-        <a class="product-open" id="product-open" href="https://folio.fleed.app">
-          <span id="product-open-label">open fleed</span>
-          <span class="open-arrow" aria-hidden="true">↗</span>
-        </a>
+<main id="main">
+  <section class="hero site-shell" id="projects">
+    <div class="hero-meta"><span>fleed / 2026</span><span>an independent software ecosystem</span></div>
+    <div class="hero-grid">
+      <div class="hero-copy reveal">
+        <p class="hero-kicker">projects</p>
+        <h1 id="projects-title">three<br><em>products.</em></h1>
+        <p class="hero-description">independent tools for making, learning and building software.</p>
       </div>
+      <nav class="hero-index reveal" aria-label="project index">
+        <a href="#fleed"><span class="index-number">01</span><span class="index-copy"><b>fleed</b><small>a portfolio, shaped on the page</small></span><span class="index-arrow" aria-hidden="true">↗</span></a>
+        <a href="#studeed"><span class="index-number">02</span><span class="index-copy"><b>studeed</b><small>gcse practice and worked explanations</small></span><span class="index-arrow" aria-hidden="true">↗</span></a>
+        <a href="#code"><span class="index-number">03</span><span class="index-copy"><b>code</b><small>a multi-model development workflow</small></span><span class="index-arrow" aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+    <div class="hero-foot"><span>scroll to explore</span><span aria-hidden="true">↓</span></div>
+  </section>
 
-      <div class="preview-field" id="preview-field" aria-label="interactive product previews">
-        <div class="preview-halo" aria-hidden="true"></div>
-
-        <article class="preview-window" id="preview-folio" data-project="folio" data-position="active" aria-label="fleed preview">
-          <div class="window-reflection" aria-hidden="true"></div>
+  <section class="product-section product-section--folio site-shell" id="fleed" data-project="folio">
+    <div class="section-label reveal"><span>01</span><i></i><span>fleed</span></div>
+    <div class="product-layout product-layout--split">
+      <div class="product-copy reveal">
+        <h2>fleed</h2>
+        <p>make a portfolio that feels like you. edit directly on the page, shape the layout, preview it as a visitor and publish without a complicated setup.</p>
+        <a class="product-link" href="https://folio.fleed.app/" target="_blank" rel="noreferrer">open fleed <span aria-hidden="true">↗</span></a>
+        <div class="product-footnote"><span>edit</span><span>customise</span><span>publish</span></div>
+      </div>
+      <div class="product-visual reveal">
+        <div class="preview-frame">
+          <div class="preview-frame-header"><span>folio.fleed.app</span><span>interface preview</span></div>
           <div class="mock-app folio-app" id="folio-app" data-palette="moss">
             <header class="mock-bar folio-bar">
               <div class="window-controls" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -66,15 +80,15 @@
                   <span class="canvas-zoom">100%</span>
                 </div>
                 <div class="folio-site" id="folio-site" data-type="serif" data-layout="balanced">
-                  <div class="folio-site-nav"><span>alex morgan</span><span>work&nbsp;&nbsp;&nbsp; about&nbsp;&nbsp;&nbsp; contact</span></div>
+                  <div class="folio-site-nav"><span>your name</span><span>work&nbsp;&nbsp;&nbsp; about&nbsp;&nbsp;&nbsp; contact</span></div>
                   <div class="folio-site-content">
-                    <span class="folio-overline">independent designer &amp; developer</span>
+                    <span class="folio-overline">your introduction</span>
                     <h3 id="folio-headline">make room<br>for what’s next.</h3>
                     <p id="folio-description">thoughtful digital things, made with care.</p>
                     <span class="folio-site-link">explore selected work <b>↗</b></span>
                   </div>
                   <div class="folio-site-art" aria-hidden="true"><span></span><i></i></div>
-                  <div class="folio-site-foot"><span>based in london</span><span>© 2026</span></div>
+                  <div class="folio-site-foot"><span>your location</span><span>© 2026</span></div>
                 </div>
               </div>
               <aside class="folio-inspector">
@@ -100,11 +114,24 @@
               </aside>
             </div>
           </div>
-        </article>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <article class="preview-window" id="preview-studeed" data-project="studeed" data-position="next" aria-label="studeed preview" aria-hidden="true" inert>
-          <div class="window-reflection" aria-hidden="true"></div>
-          <div class="mock-app study-app" id="studeed-app" data-subject="maths">
+  <section class="product-section product-section--studeed site-shell" id="studeed" data-project="studeed">
+    <div class="section-label reveal"><span>02</span><i></i><span>studeed</span></div>
+    <div class="study-intro reveal">
+      <h2>studeed</h2>
+      <div class="study-intro-copy">
+        <p>higher-tier gcse maths practice, worked explanations and flashcards, with exam preparation across your other subjects.</p>
+        <a class="product-link" href="https://study.fleed.app/" target="_blank" rel="noreferrer">open studeed <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="product-visual product-visual--wide reveal">
+      <div class="preview-frame">
+        <div class="preview-frame-header"><span>study.fleed.app</span><span>interface preview</span></div>
+        <div class="mock-app study-app" id="studeed-app" data-subject="maths">
             <header class="mock-bar study-bar">
               <div class="window-controls" aria-hidden="true"><i></i><i></i><i></i></div>
               <span class="mock-wordmark">studeed</span>
@@ -118,18 +145,18 @@
                 <button class="study-side-item" type="button" aria-pressed="false">progress</button>
                 <div class="study-sidebar-foot">keep going.</div>
               </aside>
-              <main class="study-main">
-                <div class="study-greeting"><span>your space</span><span class="study-date">today · 03 dec</span></div>
+              <div class="study-main">
+                <div class="study-greeting"><span>your space</span><span class="study-date">mixed practice</span></div>
                 <h3>pick up where<br>you left off.</h3>
                 <div class="study-subjects" role="group" aria-label="choose a subject">
                   <button class="subject-chip is-current" type="button" data-subject="maths" aria-pressed="true">maths</button>
                   <button class="subject-chip" type="button" data-subject="english" aria-pressed="false">english</button>
-                  <button class="subject-chip" type="button" data-subject="science" aria-pressed="false">science</button>
+                  <button class="subject-chip" type="button" data-subject="science" aria-pressed="false">combined science</button>
                 </div>
                 <section class="study-question" aria-live="polite">
-                  <div class="question-meta"><span id="study-unit">higher · algebra</span><span class="question-mark">01</span></div>
-                  <h4 id="study-question-title">simplify the expression</h4>
-                  <p id="study-question-text">3x + 5x − 2</p>
+                  <div class="question-meta"><span id="study-unit">higher tier · number &amp; indices</span><span class="question-mark">01</span></div>
+                  <h4 id="study-question-title">simplify the indices</h4>
+                  <p id="study-question-text">x⁴ × x³</p>
                   <div class="question-bottom">
                     <div class="hint-control">
                       <button class="study-hint" id="study-question-hint" type="button" aria-expanded="false">show hint</button>
@@ -139,14 +166,14 @@
                   </div>
                 </section>
                 <button class="study-next-row" id="study-next" type="button" aria-label="next question"><span>next question</span><span aria-hidden="true">↗</span></button>
-              </main>
+              </div>
               <aside class="study-progress">
                 <div class="study-art-frame" aria-hidden="true">
                   <div class="study-art-heading"><span>study / 01</span><span>↗</span></div>
                   <div class="study-art-canvas">
                     <div class="study-art-paper">
-                      <span class="study-art-paper-kicker">mathematics</span>
-                      <strong>3x + 5x</strong>
+                      <span class="study-art-paper-kicker">number &amp; indices</span>
+                      <strong>x⁴ × x³</strong>
                       <i></i>
                       <span class="study-art-paper-note">simplify</span>
                     </div>
@@ -155,35 +182,38 @@
                   </div>
                   <div class="study-art-footer"><span></span><span></span><span></span></div>
                 </div>
-                <div class="progress-card">
-                  <span class="progress-label">this week</span>
-                  <strong>04<span>/07</span></strong>
-                  <div class="week-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                  <span class="progress-caption">sessions completed</span>
+                <div class="study-stats">
+                  <div class="progress-card"><span class="progress-label">practice set</span><strong>35</strong><span class="progress-caption">questions</span></div>
+                  <div class="progress-card"><span class="progress-label">flashcards</span><strong>16</strong><span class="progress-caption">cards</span></div>
                 </div>
-                <div class="study-reminder"><span class="reminder-dot"></span><span>small steps add up.</span></div>
+                <div class="study-reminder"><span class="reminder-dot"></span><span>progress stays in this browser.</span></div>
               </aside>
             </div>
           </div>
-        </article>
+      </div>
+    </div>
+  </section>
 
-        <article class="preview-window" id="preview-code" data-project="code" data-position="previous" aria-label="code preview" aria-hidden="true" inert>
-          <div class="window-reflection" aria-hidden="true"></div>
-          <div class="mock-app code-app" id="code-app" data-view="assistant">
+  <section class="product-section product-section--code site-shell" id="code" data-project="code">
+    <div class="section-label reveal"><span>03</span><i></i><span>code</span></div>
+    <div class="product-visual product-visual--wide reveal">
+      <div class="preview-frame preview-frame--dark">
+        <div class="preview-frame-header"><span>github.com / fl33d / fleedai</span><span>workflow preview</span></div>
+        <div class="mock-app code-app" id="code-app" data-view="assistant">
             <header class="mock-bar code-bar">
               <div class="window-controls" aria-hidden="true"><i></i><i></i><i></i></div>
               <span class="mock-wordmark">code</span>
-              <div class="code-top-actions"><span class="code-branch">⌁ main</span><span class="code-save">all changes saved</span></div>
+              <div class="code-top-actions"><span class="code-branch">task flow</span><span class="code-save">local-first</span></div>
             </header>
             <div class="code-workspace">
               <aside class="code-files">
-                <div class="code-files-label">project</div>
+                <div class="code-files-label">workspace</div>
                 <button class="code-file is-current" type="button" data-code-file="app">⌘&nbsp; app.tsx</button>
                 <button class="code-file" type="button" data-code-file="styles">⌘&nbsp; styles.css</button>
                 <button class="code-file" type="button" data-code-file="route">⌘&nbsp; route.ts</button>
-                <div class="code-files-bottom"><span></span> local project</div>
+                <div class="code-files-bottom"><span></span> local-first</div>
               </aside>
-              <main class="code-editor">
+              <div class="code-editor">
                 <div class="editor-tabs"><span class="editor-tab is-current" id="code-tab-name">app.tsx</span><span class="editor-tab-spacer"></span><span class="editor-dots">···</span></div>
                 <pre class="code-lines" id="code-lines"><span><i>01</i><b>const</b> project = <em>"fleed"</em>;</span>
 <span><i>02</i></span>
@@ -195,40 +225,49 @@
 <span><i>08</i>  );</span>
 <span><i>09</i>}</span></pre>
                 <div class="editor-cursor" aria-hidden="true"></div>
-              </main>
+              </div>
               <aside class="code-assistant">
-                <div class="assistant-header"><span>assistant</span><button class="assistant-menu" type="button" aria-label="switch code panel">···</button></div>
+                <div class="assistant-header"><span>task orchestration</span><button class="assistant-menu" type="button" aria-label="toggle workflow details" aria-expanded="true">···</button></div>
+                <div class="workflow-steps" aria-label="task workflow">
+                  <div class="workflow-step"><span>01</span><div><b>plan</b><small>break the task into steps</small></div></div>
+                  <div class="workflow-step"><span>02</span><div><b>workers</b><small>assign independent tasks</small></div></div>
+                  <div class="workflow-step"><span>03</span><div><b>critique</b><small>review separate outputs</small></div></div>
+                  <div class="workflow-step"><span>04</span><div><b>synthesis</b><small>combine the strongest work</small></div></div>
+                </div>
                 <div class="assistant-message">
                   <span class="assistant-avatar">c</span>
-                  <p id="code-assistant-copy">i’ve mapped the current structure. where should we take it next?</p>
+                  <p id="code-assistant-copy">separate model outputs are reviewed before a final response is assembled.</p>
                 </div>
-                <div class="assistant-prompt"><span>ask about your project</span><span>↗</span></div>
-                <div class="assistant-model"><span class="model-dot"></span> ready when you are</div>
+                <div class="assistant-prompt"><span>task context stays controlled</span><span>↗</span></div>
+                <div class="assistant-model"><span class="model-dot"></span> memory stays local by default</div>
               </aside>
             </div>
           </div>
-        </article>
-
-        <div class="preview-arrows">
-          <button class="preview-arrow preview-previous" type="button" data-step="-1" aria-label="previous project">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>
-          </button>
-          <button class="preview-arrow preview-next" type="button" data-step="1" aria-label="next project">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg>
-          </button>
-        </div>
       </div>
-    </section>
-  </main>
+    </div>
+    <div class="code-intro reveal">
+      <h2>code</h2>
+      <div class="code-intro-copy">
+        <p>a local-first, multi-model workflow exploring task planning, independent workers, critique and synthesis for software development.</p>
+        <a class="product-link" href="https://github.com/fl33d/fleedai" target="_blank" rel="noreferrer">view source <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+</main>
 
-  <nav class="project-dock" aria-label="projects" data-active="folio">
-    <span class="dock-indicator" aria-hidden="true"></span>
-    <button class="dock-item" type="button" data-project="folio" aria-current="page"><span>fleed</span></button>
-    <button class="dock-item" type="button" data-project="studeed" aria-current="false"><span>studeed</span></button>
-    <button class="dock-item" type="button" data-project="code" aria-current="false"><span>code</span></button>
-  </nav>
+<footer class="site-footer site-shell">
+  <a class="footer-brand" href="#top">fleed<span>.</span></a>
+  <span>three products. one ecosystem.</span>
+  <a href="https://github.com/fl33d" target="_blank" rel="noreferrer">github <span aria-hidden="true">↗</span></a>
+</footer>
 
-  <section class="idea-board" id="idea-board" aria-label="infinite idea board" hidden>
+<nav class="project-dock" aria-label="project navigation" data-active="folio">
+  <a class="dock-item" href="#fleed" data-project="folio" aria-current="page">fleed</a>
+  <a class="dock-item" href="#studeed" data-project="studeed" aria-current="false">studeed</a>
+  <a class="dock-item" href="#code" data-project="code" aria-current="false">code</a>
+</nav>
+
+<section class="idea-board" id="idea-board" aria-label="infinite idea board" hidden>
     <div class="board-surface" id="board-surface">
       <canvas class="board-ink" id="board-ink" aria-hidden="true"></canvas>
       <div class="board-world" id="board-world"></div>
@@ -250,7 +289,6 @@
       </button>
     </nav>
   </section>
-
-  <script src="/portal-enhancements.js" defer></script>
+<script src="/portal-enhancements.js" defer></script>
 </body>
 </html>
