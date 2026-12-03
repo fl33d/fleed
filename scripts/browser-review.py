@@ -60,10 +60,10 @@ with sync_playwright() as p:
     expect(page.locator("#preview-code")).to_have_attribute("data-position", "next")
     expect(page.locator('[data-project="studeed"].dock-item')).to_have_attribute("aria-current", "page")
 
-    page.locator('[data-subject="science"]').click()
+    page.locator('.subject-chip[data-subject="science"]').click()
     expect(page.locator("#study-unit")).to_have_text("biology · cells")
     expect(page.locator("#study-question-title")).to_have_text("where does energy release happen?")
-    expect(page.locator('[data-subject="science"]')).to_have_attribute("aria-pressed", "true")
+    expect(page.locator('.subject-chip[data-subject="science"]')).to_have_attribute("aria-pressed", "true")
     page.locator("#study-question-hint").click()
     expect(page.locator("#study-question-hint")).to_have_attribute("aria-expanded", "true")
     expect(page.locator("#study-question-hint-copy")).to_be_visible()
