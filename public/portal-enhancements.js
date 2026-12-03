@@ -42,6 +42,7 @@
   }
 
   dockItems.forEach((item, index) => {
+    item.addEventListener("click", () => setActiveProject(item.dataset.project));
     item.addEventListener("keydown", (event) => {
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
       event.preventDefault();
