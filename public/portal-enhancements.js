@@ -4,81 +4,45 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  document.documentElement.classList.add("js");
 
-  const projects = [
-    { id: "folio", name: "fleed", href: "https://folio.fleed.app", action: "open fleed" },
-    { id: "studeed", name: "studeed", href: "https://study.fleed.app", action: "open studeed" },
-    { id: "code", name: "code", href: "https://github.com/fl33d/fleedai", action: "view source" }
-  ];
-
-  const ecosystem = $("#ecosystem");
-  const productName = $("#product-name");
-  const productOpen = $("#product-open");
-  const productOpenLabel = $("#product-open-label");
-  const dock = $(".project-dock");
+  const sections = $$(".product-section[data-project]");
   const dockItems = $$(".dock-item[data-project]");
-  const previews = $$(".preview-window[data-project]");
-  const previewField = $("#preview-field");
-  const previewArrows = $$(".preview-arrow[data-step]");
-  let activeIndex = 0;
-  let transitionTimer = 0;
+  const dock = $(".project-dock");
+  const progress = $(".reading-progress span");
 
-  function applyProject(index, options = {}) {
-    const nextIndex = (index + projects.length) % projects.length;
-    if (nextIndex === activeIndex && !options.force) return;
-    activeIndex = nextIndex;
-    const project = projects[activeIndex];
-
-    ecosystem.dataset.active = project.id;
-    productName.classList.remove("name-enter");
-    productName.classList.add("is-changing");
-    window.clearTimeout(transitionTimer);
-
-    transitionTimer = window.setTimeout(() => {
-      productName.textContent = project.name;
-      productName.classList.remove("is-changing");
-      if (!reducedMotion.matches) {
-        void productName.offsetWidth;
-        productName.classList.add("name-enter");
-      }
-    }, reducedMotion.matches ? 0 : 115);
-
-    productOpen.href = project.href;
-    productOpenLabel.textContent = project.action;
-    dock.dataset.active = project.id;
-
-    dockItems.forEach((button, buttonIndex) => {
-      const selected = buttonIndex === activeIndex;
-      button.setAttribute("aria-current", selected ? "page" : "false");
+  function setActiveProject(project) {
+    if (!project || !dock) return;
+    dock.dataset.active = project;
+    dockItems.forEach((item) => {
+      const active = item.dataset.project === project;
+      item.setAttribute("aria-current", active ? "page" : "false");
     });
-
-    previews.forEach((preview) => {
-      const id = preview.dataset.project;
-      const position = id === project.id
-        ? "active"
-        : id === projects[(activeIndex + 1) % projects.length].id
-          ? "next"
-          : "previous";
-      preview.dataset.position = position;
-      preview.inert = position !== "active";
-      preview.setAttribute("aria-hidden", position === "active" ? "false" : "true");
-    });
-
-    previewField.dataset.direction = options.direction || (nextIndex > (nextIndex + 1) % projects.length ? "backward" : "forward");
-    previewField.style.setProperty("--pointer-x", "0");
-    previewField.style.setProperty("--pointer-y", "0");
-    previewField.style.setProperty("--tilt-x", "0deg");
-    previewField.style.setProperty("--tilt-y", "0deg");
-    window.setTimeout(() => productName.classList.remove("name-enter"), 650);
   }
 
-  function moveProject(step) {
-    applyProject(activeIndex + step, { direction: step > 0 ? "forward" : "backward" });
+  if ("IntersectionObserver" in window) {
+    const sectionObserver = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) setActiveProject(visible.target.dataset.project);
+    }, { rootMargin: "-36% 0px -48% 0px", threshold: [0, .1, .25, .5, .75] });
+    sections.forEach((section) => sectionObserver.observe(section));
+
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: .08, rootMargin: "0px 0px -5% 0px" });
+    $$(".reveal").forEach((item) => revealObserver.observe(item));
+  } else {
+    $$(".reveal").forEach((item) => item.classList.add("is-visible"));
   }
 
-  dockItems.forEach((button, index) => {
-    button.addEventListener("click", () => applyProject(index, { direction: index > activeIndex ? "forward" : "backward" }));
-    button.addEventListener("keydown", (event) => {
+  dockItems.forEach((item, index) => {
+    item.addEventListener("keydown", (event) => {
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
       event.preventDefault();
       let next = index;
@@ -87,55 +51,19 @@
       if (event.key === "Home") next = 0;
       if (event.key === "End") next = dockItems.length - 1;
       dockItems[next].focus();
-      applyProject(next, { direction: next >= index ? "forward" : "backward" });
+      dockItems[next].click();
     });
   });
 
-  previewArrows.forEach((button) => {
-    button.addEventListener("click", () => moveProject(Number(button.dataset.step)));
-  });
-
-  dock.addEventListener("pointermove", (event) => {
-    if (event.pointerType !== "mouse") return;
-    dockItems.forEach((item) => {
-      const rect = item.getBoundingClientRect();
-      const center = rect.left + rect.width / 2;
-      const proximity = Math.max(0, 1 - Math.abs(event.clientX - center) / 108);
-      item.style.setProperty("--dock-near", proximity.toFixed(3));
-    });
-  });
-  dock.addEventListener("pointerleave", () => dockItems.forEach((item) => item.style.setProperty("--dock-near", "0")));
-
-  let pointerStart = null;
-  previewField.addEventListener("pointerdown", (event) => {
-    if (event.pointerType === "mouse" || event.target.closest("button,a")) return;
-    pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
-  });
-  previewField.addEventListener("pointerup", (event) => {
-    if (!pointerStart || pointerStart.id !== event.pointerId) return;
-    const dx = event.clientX - pointerStart.x;
-    const dy = event.clientY - pointerStart.y;
-    pointerStart = null;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) moveProject(dx < 0 ? 1 : -1);
-  });
-  previewField.addEventListener("pointercancel", () => { pointerStart = null; });
-
-  previewField.addEventListener("pointermove", (event) => {
-    if (event.pointerType !== "mouse" || reducedMotion.matches) return;
-    const rect = previewField.getBoundingClientRect();
-    const x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - .5) * 2));
-    const y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - .5) * 2));
-    previewField.style.setProperty("--pointer-x", x.toFixed(3));
-    previewField.style.setProperty("--pointer-y", y.toFixed(3));
-    previewField.style.setProperty("--tilt-x", (x * 1.15).toFixed(2) + "deg");
-    previewField.style.setProperty("--tilt-y", (y * -0.8).toFixed(2) + "deg");
-  });
-  previewField.addEventListener("pointerleave", () => {
-    previewField.style.setProperty("--pointer-x", "0");
-    previewField.style.setProperty("--pointer-y", "0");
-    previewField.style.setProperty("--tilt-x", "0deg");
-    previewField.style.setProperty("--tilt-y", "0deg");
-  });
+  function updateReadingProgress() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const value = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0;
+    document.documentElement.style.setProperty("--scroll-progress", value.toFixed(4));
+    if (progress) progress.style.transform = "scaleX(" + value.toFixed(4) + ")";
+  }
+  window.addEventListener("scroll", updateReadingProgress, { passive: true });
+  window.addEventListener("resize", updateReadingProgress);
+  updateReadingProgress();
 
   /* fleed preview: page navigation and a reversible style mode. */
   const folioApp = $("#folio-app");
@@ -226,9 +154,9 @@
   const studyQuestionCard = $(".study-question");
   const studyQuestions = {
     maths: [
-      { unit: "higher · algebra", title: "simplify the expression", text: "3x + 5x − 2", hint: "combine the like terms first", progress: 44 },
-      { unit: "higher · number", title: "write 0.375 as a fraction", text: "0.375 = ?", hint: "write it over 1000, then simplify", progress: 58 },
-      { unit: "higher · ratio", title: "share £48 in the ratio 5 : 3", text: "5 : 3 = £48", hint: "find the value of one part first", progress: 72 }
+      { unit: "higher tier · number & indices", title: "simplify the indices", text: "x⁴ × x³", hint: "when multiplying powers with the same base, add the indices.", progress: 44 },
+      { unit: "higher tier · algebra", title: "factorise fully", text: "6x² + 11x + 3", hint: "find two binomials whose product gives the expression.", progress: 58 },
+      { unit: "higher tier · surds", title: "rationalise the denominator", text: "1 / (3 + √2)", hint: "multiply the numerator and denominator by the conjugate.", progress: 72 }
     ],
     english: [
       { unit: "language · reading", title: "which phrase sets the scene?", text: "beyond the distant hills", hint: "look for the descriptive detail", progress: 68 },
@@ -236,7 +164,7 @@
       { unit: "literature · analysis", title: "what does the contrast suggest?", text: "light against shadow", hint: "look at how the two images differ", progress: 85 }
     ],
     science: [
-      { unit: "biology · cells", title: "where does energy release happen?", text: "inside the mitochondria", hint: "think about cellular respiration", progress: 82 },
+      { unit: "combined science · biology", title: "why can heat affect an enzyme?", text: "active site and substrate", hint: "high temperatures can change the shape of the active site.", progress: 82 },
       { unit: "chemistry · particles", title: "what happens when a solid melts?", text: "solid → liquid", hint: "the particles gain energy and move more freely", progress: 88 },
       { unit: "physics · energy", title: "which store increases as an object rises?", text: "gravitational potential", hint: "think about height above the ground", progress: 94 }
     ]
@@ -365,7 +293,8 @@
     event.currentTarget.setAttribute("aria-expanded", String(!hidden));
   });
 
-  applyProject(0, { force: true });
+
+
 
 /* Click projects five times to reveal the hidden infinite idea board. */
   /* The board is intentionally hidden: click the projects title five times. */
@@ -703,4 +632,5 @@
       closeBoard();
     }
   });
+
 })();
