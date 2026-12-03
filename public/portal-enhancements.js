@@ -6,85 +6,79 @@
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const projects = [
-    {
-      id: "folio",
-      name: "Fleedfolio",
-      kind: "Portfolio builder",
-      href: "https://folio.fleed.app",
-      action: "Open Fleedfolio",
-      art: ["folio-orbit","folio-sheet folio-sheet-back","folio-sheet folio-sheet-mid","folio-sheet folio-sheet-front","folio-disc","folio-cut","folio-thread"]
-    },
-    {
-      id: "studeed",
-      name: "studeed",
-      kind: "Learning platform",
-      href: "https://study.fleed.app",
-      action: "Open studeed",
-      art: ["study-tile study-tile-one","study-tile study-tile-two","study-tile study-tile-three","study-arc","study-dot study-dot-one","study-dot study-dot-two","study-ring"]
-    },
-    {
-      id: "code",
-      name: "Code",
-      kind: "AI development environment · in development",
-      href: "https://github.com/fl33d/fleedai",
-      action: "View source",
-      art: ["code-pane code-pane-back","code-pane code-pane-mid","code-pane code-pane-front","code-wave code-wave-one","code-wave code-wave-two","code-node code-node-one","code-node code-node-two"]
-    }
+    { id: "folio", name: "fleed", href: "https://folio.fleed.app", action: "open fleed" },
+    { id: "studeed", name: "studeed", href: "https://study.fleed.app", action: "open studeed" },
+    { id: "code", name: "code", href: "https://github.com/fl33d/fleedai", action: "view source" }
   ];
 
-  const stage = $("#product-stage");
-  const stageVisual = $("#stage-visual");
-  const stageTitle = $("#stage-title");
-  const stageKind = $("#stage-kind");
-  const stageLaunch = $("#stage-launch");
-  const stageLaunchLabel = $("#stage-launch-label");
+  const ecosystem = $("#ecosystem");
+  const productName = $("#product-name");
+  const productOpen = $("#product-open");
+  const productOpenLabel = $("#product-open-label");
   const dock = $(".project-dock");
   const dockItems = $$(".dock-item[data-project]");
-  let activeProject = "folio";
+  const previews = $$(".preview-window[data-project]");
+  const previewField = $("#preview-field");
+  const previewArrows = $$(".preview-arrow[data-step]");
+  let activeIndex = 0;
+  let transitionTimer = 0;
 
-  function makeArtwork(project) {
-    const artwork = document.createElement("div");
-    artwork.className = "artwork art-" + project.id;
-    artwork.setAttribute("aria-hidden", "true");
+  function applyProject(index, options = {}) {
+    const nextIndex = (index + projects.length) % projects.length;
+    if (nextIndex === activeIndex && !options.force) return;
+    activeIndex = nextIndex;
+    const project = projects[activeIndex];
 
-    project.art.forEach((classNames) => {
-      const shape = document.createElement("i");
-      shape.className = classNames;
-      artwork.append(shape);
+    ecosystem.dataset.active = project.id;
+    productName.classList.remove("name-enter");
+    productName.classList.add("is-changing");
+    window.clearTimeout(transitionTimer);
+
+    transitionTimer = window.setTimeout(() => {
+      productName.textContent = project.name;
+      productName.classList.remove("is-changing");
+      if (!reducedMotion.matches) {
+        void productName.offsetWidth;
+        productName.classList.add("name-enter");
+      }
+    }, reducedMotion.matches ? 0 : 115);
+
+    productOpen.href = project.href;
+    productOpenLabel.textContent = project.action;
+    dock.dataset.active = project.id;
+
+    dockItems.forEach((button, buttonIndex) => {
+      const selected = buttonIndex === activeIndex;
+      button.setAttribute("aria-current", selected ? "page" : "false");
     });
-    return artwork;
+
+    previews.forEach((preview) => {
+      const id = preview.dataset.project;
+      const position = id === project.id
+        ? "active"
+        : id === projects[(activeIndex + 1) % projects.length].id
+          ? "next"
+          : "previous";
+      preview.dataset.position = position;
+      preview.inert = position !== "active";
+      preview.setAttribute("aria-hidden", position === "active" ? "false" : "true");
+    });
+
+    previewField.dataset.direction = options.direction || (nextIndex > (nextIndex + 1) % projects.length ? "backward" : "forward");
+    previewField.style.setProperty("--pointer-x", "0");
+    previewField.style.setProperty("--pointer-y", "0");
+    previewField.style.setProperty("--tilt-x", "0deg");
+    previewField.style.setProperty("--tilt-y", "0deg");
+    window.setTimeout(() => productName.classList.remove("name-enter"), 650);
   }
 
-  function updateProject(id, animate = true) {
-    const project = projects.find((item) => item.id === id);
-    if (!project || activeProject === id) return;
-
-    activeProject = id;
-    stage.dataset.project = id;
-    stageVisual.dataset.art = id;
-    stage.setAttribute("aria-label", "Selected project: " + project.name);
-    stageTitle.textContent = project.name;
-    stageKind.textContent = project.kind;
-    stageLaunch.href = project.href;
-    stageLaunchLabel.textContent = project.action;
-    stageVisual.replaceChildren(makeArtwork(project));
-
-    dock.dataset.active = id;
-    dockItems.forEach((item) => {
-      const active = item.dataset.project === id;
-      item.setAttribute("aria-current", active ? "page" : "false");
-    });
-
-    if (animate && !reducedMotion.matches) {
-      stageTitle.classList.remove("title-enter");
-      void stageTitle.offsetWidth;
-      stageTitle.classList.add("title-enter");
-    }
+  function moveProject(step) {
+    applyProject(activeIndex + step, { direction: step > 0 ? "forward" : "backward" });
   }
 
-  dockItems.forEach((item, index) => {
-    item.addEventListener("click", () => updateProject(item.dataset.project));
-    item.addEventListener("keydown", (event) => {
+  dockItems.forEach((button, index) => {
+    button.addEventListener("click", () => applyProject(index, { direction: index > activeIndex ? "forward" : "backward" }));
+    button.addEventListener("keydown", (event) => {
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
       event.preventDefault();
       let next = index;
@@ -93,8 +87,12 @@
       if (event.key === "Home") next = 0;
       if (event.key === "End") next = dockItems.length - 1;
       dockItems[next].focus();
-      updateProject(dockItems[next].dataset.project);
+      applyProject(next, { direction: next >= index ? "forward" : "backward" });
     });
+  });
+
+  previewArrows.forEach((button) => {
+    button.addEventListener("click", () => moveProject(Number(button.dataset.step)));
   });
 
   dock.addEventListener("pointermove", (event) => {
@@ -102,33 +100,275 @@
     dockItems.forEach((item) => {
       const rect = item.getBoundingClientRect();
       const center = rect.left + rect.width / 2;
-      const proximity = Math.max(0, 1 - Math.abs(event.clientX - center) / 112);
+      const proximity = Math.max(0, 1 - Math.abs(event.clientX - center) / 108);
       item.style.setProperty("--dock-near", proximity.toFixed(3));
     });
   });
-  dock.addEventListener("pointerleave", () => {
-    dockItems.forEach((item) => item.style.setProperty("--dock-near", "0"));
-  });
+  dock.addEventListener("pointerleave", () => dockItems.forEach((item) => item.style.setProperty("--dock-near", "0")));
 
-  stageVisual.addEventListener("pointermove", (event) => {
-    if (event.pointerType !== "mouse") return;
-    const rect = stageVisual.getBoundingClientRect();
+  let pointerStart = null;
+  previewField.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" || event.target.closest("button,a")) return;
+    pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+  });
+  previewField.addEventListener("pointerup", (event) => {
+    if (!pointerStart || pointerStart.id !== event.pointerId) return;
+    const dx = event.clientX - pointerStart.x;
+    const dy = event.clientY - pointerStart.y;
+    pointerStart = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) moveProject(dx < 0 ? 1 : -1);
+  });
+  previewField.addEventListener("pointercancel", () => { pointerStart = null; });
+
+  previewField.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || reducedMotion.matches) return;
+    const rect = previewField.getBoundingClientRect();
     const x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - .5) * 2));
     const y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - .5) * 2));
-    const artwork = $(".artwork", stageVisual);
-    if (!artwork) return;
-    artwork.style.setProperty("--px", x.toFixed(2));
-    artwork.style.setProperty("--py", y.toFixed(2));
+    previewField.style.setProperty("--pointer-x", x.toFixed(3));
+    previewField.style.setProperty("--pointer-y", y.toFixed(3));
+    previewField.style.setProperty("--tilt-x", (x * 1.15).toFixed(2) + "deg");
+    previewField.style.setProperty("--tilt-y", (y * -0.8).toFixed(2) + "deg");
   });
-  stageVisual.addEventListener("pointerleave", () => {
-    const artwork = $(".artwork", stageVisual);
-    if (!artwork) return;
-    artwork.style.setProperty("--px", "0");
-    artwork.style.setProperty("--py", "0");
+  previewField.addEventListener("pointerleave", () => {
+    previewField.style.setProperty("--pointer-x", "0");
+    previewField.style.setProperty("--pointer-y", "0");
+    previewField.style.setProperty("--tilt-x", "0deg");
+    previewField.style.setProperty("--tilt-y", "0deg");
   });
 
-  /* Click Projects five times to reveal the hidden infinite idea board. */
-  /* The board is intentionally hidden: click the Projects title five times. */
+  /* fleed preview: page navigation and a reversible style mode. */
+  const folioApp = $("#folio-app");
+  const folioSite = $("#folio-site");
+  const folioTypeToggle = $("#folio-type-toggle");
+  const folioTypeLabel = $("#folio-type-label");
+  const folioPaletteButtons = $$(".colour-swatch");
+  const folioLayoutButtons = $$(".layout-option");
+  const folioHeadline = $("#folio-headline");
+  const folioDescription = $("#folio-description");
+  const folioBreadcrumb = $("#folio-breadcrumb");
+  const folioInspectorHeading = $("#folio-inspector-heading");
+  const folioPages = $$(".folio-page");
+  const folioModes = $$(".mock-tab[data-folio-mode]");
+  const folioContent = {
+    home: { title: "make room\nfor what’s next.", description: "thoughtful digital things, made with care." },
+    work: { title: "work worth\nlooking at.", description: "a selection of ideas brought into the world." },
+    about: { title: "a little\nabout me.", description: "curious by nature. making things along the way." }
+  };
+  folioPages.forEach((button) => {
+    button.addEventListener("click", () => {
+      const page = button.dataset.folioPage;
+      const content = folioContent[page];
+      if (!content) return;
+      folioPages.forEach((item) => {
+        const selected = item === button;
+        item.classList.toggle("is-current", selected);
+        item.setAttribute("aria-pressed", String(selected));
+      });
+      folioHeadline.textContent = content.title;
+      folioDescription.textContent = content.description;
+      folioBreadcrumb.textContent = page + " / desktop";
+      folioHeadline.animate?.([{ opacity: .25, transform: "translateY(5px)" }, { opacity: 1, transform: "translateY(0)" }], {
+        duration: reducedMotion.matches ? 1 : 280, easing: "cubic-bezier(.2,.72,.18,1)"
+      });
+    });
+  });
+  folioModes.forEach((button) => {
+    button.addEventListener("click", () => {
+      const mode = button.dataset.folioMode;
+      folioApp.dataset.mode = mode;
+      folioInspectorHeading.textContent = mode === "style" ? "style settings" : "page settings";
+      folioModes.forEach((item) => {
+        const selected = item === button;
+        item.classList.toggle("is-current", selected);
+        item.setAttribute("aria-pressed", String(selected));
+      });
+    });
+  });
+  folioTypeToggle.addEventListener("click", () => {
+    const sans = folioSite.dataset.type !== "sans";
+    folioSite.dataset.type = sans ? "sans" : "serif";
+    folioTypeToggle.setAttribute("aria-pressed", String(sans));
+    folioTypeLabel.textContent = sans ? "sans" : "serif";
+  });
+  folioPaletteButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      folioApp.dataset.palette = button.dataset.palette;
+      folioPaletteButtons.forEach((item) => {
+        const selected = item === button;
+        item.classList.toggle("is-current", selected);
+        item.setAttribute("aria-pressed", String(selected));
+      });
+    });
+  });
+  folioLayoutButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      folioSite.dataset.layout = button.dataset.layout;
+      folioLayoutButtons.forEach((item) => {
+        const selected = item === button;
+        item.classList.toggle("is-current", selected);
+        item.setAttribute("aria-pressed", String(selected));
+      });
+    });
+  });
+
+  /* studeed preview: switch subjects and workspace views. */
+  const studyApp = $("#studeed-app");
+  const studyMain = $(".study-main");
+  const studyQuestionTitle = $("#study-question-title");
+  const studyQuestionText = $("#study-question-text");
+  const studyQuestionHint = $("#study-question-hint");
+  const studyQuestionHintCopy = $("#study-question-hint-copy");
+  const studyUnit = $("#study-unit");
+  const studySubjects = $$(".subject-chip");
+  const studyViews = $$(".study-side-item");
+  const studyNext = $("#study-next");
+  const studyQuestionCard = $(".study-question");
+  const studyQuestions = {
+    maths: [
+      { unit: "higher · algebra", title: "simplify the expression", text: "3x + 5x − 2", hint: "combine the like terms first", progress: 44 },
+      { unit: "higher · number", title: "write 0.375 as a fraction", text: "0.375 = ?", hint: "write it over 1000, then simplify", progress: 58 },
+      { unit: "higher · ratio", title: "share £48 in the ratio 5 : 3", text: "5 : 3 = £48", hint: "find the value of one part first", progress: 72 }
+    ],
+    english: [
+      { unit: "language · reading", title: "which phrase sets the scene?", text: "beyond the distant hills", hint: "look for the descriptive detail", progress: 68 },
+      { unit: "language · writing", title: "choose a precise verb", text: "the wind ____ through the trees", hint: "think about the sound and movement", progress: 76 },
+      { unit: "literature · analysis", title: "what does the contrast suggest?", text: "light against shadow", hint: "look at how the two images differ", progress: 85 }
+    ],
+    science: [
+      { unit: "biology · cells", title: "where does energy release happen?", text: "inside the mitochondria", hint: "think about cellular respiration", progress: 82 },
+      { unit: "chemistry · particles", title: "what happens when a solid melts?", text: "solid → liquid", hint: "the particles gain energy and move more freely", progress: 88 },
+      { unit: "physics · energy", title: "which store increases as an object rises?", text: "gravitational potential", hint: "think about height above the ground", progress: 94 }
+    ]
+  };
+  let activeStudySubject = "maths";
+  let studyQuestionIndex = 0;
+  function renderStudyQuestion(animate = true) {
+    const question = studyQuestions[activeStudySubject][studyQuestionIndex];
+    studyUnit.textContent = question.unit;
+    studyQuestionTitle.textContent = question.title;
+    studyQuestionText.textContent = question.text;
+    studyQuestionHint.setAttribute("aria-expanded", "false");
+    studyQuestionHint.textContent = "show hint";
+    studyQuestionHintCopy.textContent = question.hint;
+    studyQuestionHintCopy.hidden = true;
+    $(".question-progress i").style.width = question.progress + "%";
+    if (animate && !reducedMotion.matches) {
+      studyQuestionCard.animate?.(
+        [{ opacity: .55, transform: "translateY(5px) scale(.99)", filter: "blur(4px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }],
+        { duration: 360, easing: "cubic-bezier(.18,1,.32,1)" }
+      );
+    }
+  }
+  studySubjects.forEach((button) => {
+    button.addEventListener("click", () => {
+      const subject = button.dataset.subject;
+      if (!studyQuestions[subject]) return;
+      activeStudySubject = subject;
+      studyQuestionIndex = 0;
+      studyApp.dataset.subject = subject;
+      studySubjects.forEach((item) => {
+        const selected = item === button;
+        item.classList.toggle("is-current", selected);
+        item.setAttribute("aria-pressed", String(selected));
+      });
+      renderStudyQuestion();
+    });
+  });
+  studyQuestionHint.addEventListener("click", () => {
+    const revealed = studyQuestionHint.getAttribute("aria-expanded") !== "true";
+    studyQuestionHint.setAttribute("aria-expanded", String(revealed));
+    studyQuestionHint.textContent = revealed ? "hide hint" : "show hint";
+    studyQuestionHintCopy.hidden = !revealed;
+  });
+  studyNext.addEventListener("click", () => {
+    studyQuestionIndex = (studyQuestionIndex + 1) % studyQuestions[activeStudySubject].length;
+    renderStudyQuestion();
+  });
+  renderStudyQuestion(false);
+  studyViews.forEach((button) => {
+    button.addEventListener("click", () => {
+      studyViews.forEach((item) => {
+        const selected = item === button;
+        item.classList.toggle("is-current", selected);
+        item.setAttribute("aria-pressed", String(selected));
+      });
+      studyMain.dataset.view = button.textContent.trim();
+      if (button.textContent.trim() === "overview") {
+        studyMain.querySelector("h3").textContent = "pick up where\nyou left off.";
+      } else if (button.textContent.trim() === "subjects") {
+        studyMain.querySelector("h3").textContent = "choose what\nto explore.";
+      } else {
+        studyMain.querySelector("h3").textContent = "your progress\nis taking shape.";
+      }
+    });
+  });
+
+  /* code preview: change the selected file and toggle the assistant layer. */
+  const codeApp = $("#code-app");
+  const codeLines = $("#code-lines");
+  const codeTabName = $("#code-tab-name");
+  const codeAssistantCopy = $("#code-assistant-copy");
+  const codeFiles = $$(".code-file");
+  const codeSnippets = {
+    app: [
+      '<span><i>01</i><b>const</b> project = <em>"fleed"</em>;</span>',
+      '<span><i>02</i></span>',
+      '<span><i>03</i><b>export function</b> <strong>portal</strong>() {</span>',
+      '<span><i>04</i>  <b>return</b> (</span>',
+      '<span><i>05</i>    &lt;<strong>main</strong> data-page=<em>"portal"</em>&gt;</span>',
+      '<span><i>06</i>      &lt;<strong>workspace</strong> /&gt;</span>',
+      '<span><i>07</i>    &lt;/<strong>main</strong>&gt;</span>',
+      '<span><i>08</i>  );</span>',
+      '<span><i>09</i>}</span>'
+    ].join(""),
+    styles: [
+      '<span><i>01</i><b>:root</b> {</span>',
+      '<span><i>02</i>  --surface: <em>#f4f2ed</em>;</span>',
+      '<span><i>03</i>  --ease: <em>cubic-bezier(.2,.72,.18,1)</em>;</span>',
+      '<span><i>04</i>}</span>',
+      '<span><i>05</i></span>',
+      '<span><i>06</i><strong>.workspace</strong> {</span>',
+      '<span><i>07</i>  display: grid;</span>',
+      '<span><i>08</i>  gap: 1.5rem;</span>',
+      '<span><i>09</i>}</span>'
+    ].join(""),
+    route: [
+      '<span><i>01</i><b>export const</b> route = {</span>',
+      '<span><i>02</i>  name: <em>"projects"</em>,</span>',
+      '<span><i>03</i>  products: [</span>',
+      '<span><i>04</i>    <em>"fleed"</em>,</span>',
+      '<span><i>05</i>    <em>"studeed"</em>,</span>',
+      '<span><i>06</i>    <em>"code"</em></span>',
+      '<span><i>07</i>  ]</span>',
+      '<span><i>08</i>};</span>'
+    ].join("")
+  };
+  const codeFileNames = { app: "app.tsx", styles: "styles.css", route: "route.ts" };
+  const codeAssistantMessages = {
+    app: "i’ve mapped the current structure. where should we take it next?",
+    styles: "the visual system is shared. every surface follows the same rhythm.",
+    route: "three products, one place to enter. the paths stay clear."
+  };
+  codeFiles.forEach((button) => {
+    button.addEventListener("click", () => {
+      const file = button.dataset.codeFile;
+      if (!codeSnippets[file]) return;
+      codeFiles.forEach((item) => item.classList.toggle("is-current", item === button));
+      codeTabName.textContent = codeFileNames[file];
+      codeLines.innerHTML = codeSnippets[file];
+      codeAssistantCopy.textContent = codeAssistantMessages[file];
+    });
+  });
+  $(".assistant-menu").addEventListener("click", (event) => {
+    const hidden = codeApp.classList.toggle("assistant-hidden");
+    event.currentTarget.setAttribute("aria-expanded", String(!hidden));
+  });
+
+  applyProject(0, { force: true });
+
+/* Click projects five times to reveal the hidden infinite idea board. */
+  /* The board is intentionally hidden: click the projects title five times. */
   const board = $("#idea-board");
   const boardSurface = $("#board-surface");
   const boardWorld = $("#board-world");
@@ -211,7 +451,7 @@
       };
       localStorage.setItem(boardStorageKey, JSON.stringify(data));
     } catch (error) {
-      console.warn("Fleed board could not be saved in this browser.", error);
+      console.warn("fleed board could not be saved in this browser.", error);
     }
   }
 
@@ -230,13 +470,13 @@
     note.style.left = x + "px";
     note.style.top = y + "px";
     note.style.setProperty("--note-angle", (((notes.length % 5) - 2) * 0.55) + "deg");
-    note.setAttribute("aria-label", "Idea note");
+    note.setAttribute("aria-label", "idea note");
 
     const top = document.createElement("div");
     top.className = "note-top";
     const grip = document.createElement("div");
     grip.className = "note-grip";
-    grip.setAttribute("aria-label", "Drag note");
+    grip.setAttribute("aria-label", "drag note");
     grip.setAttribute("role", "button");
     grip.tabIndex = 0;
     for (let i = 0; i < 3; i += 1) {
@@ -246,7 +486,7 @@
     const remove = document.createElement("button");
     remove.className = "note-remove";
     remove.type = "button";
-    remove.setAttribute("aria-label", "Delete note");
+    remove.setAttribute("aria-label", "delete note");
     remove.textContent = "×";
     top.append(grip, remove);
 
@@ -255,8 +495,8 @@
     body.contentEditable = "true";
     body.setAttribute("role", "textbox");
     body.setAttribute("aria-multiline", "true");
-    body.setAttribute("aria-label", "Idea");
-    body.dataset.placeholder = "A thought…";
+    body.setAttribute("aria-label", "idea");
+    body.dataset.placeholder = "a thought…";
     body.spellcheck = true;
     body.textContent = text;
 
@@ -309,7 +549,7 @@
           .slice(0, 100);
       }
     } catch (error) {
-      console.warn("Fleed board data could not be read.", error);
+      console.warn("fleed board data could not be read.", error);
     }
     updateBoardHint();
     applyBoardView();
