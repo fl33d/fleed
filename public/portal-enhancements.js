@@ -39,7 +39,7 @@
   const stageLaunch = $("#stage-launch");
   const stageLaunchLabel = $("#stage-launch-label");
   const dock = $(".project-dock");
-  const dockItems = $(".dock-item[data-project]");
+  const dockItems = $$(".dock-item[data-project]");
   let activeProject = "folio";
 
   function makeArtwork(project) {

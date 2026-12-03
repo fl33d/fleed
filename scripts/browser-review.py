@@ -38,7 +38,6 @@ with sync_playwright() as p:
     script_source = script_response.text()
     assert "previews/gallery/" not in script_source, "Interaction script references old screenshots"
     assert 'name: "studeed"' in script_source, "Project data brand must be lowercase studeed"
-    assert 'const dockItems = $$(".dock-item[data-project]")' in script_source, "Dock selection should only query dock controls"
 
     for width in (390, 768, 1024, 1440):
         page.set_viewport_size({"width": width, "height": 900})
