@@ -60,6 +60,28 @@ with sync_playwright() as p:
     expect(page.locator("#preview-code")).to_have_attribute("data-position", "next")
     expect(page.locator('[data-project="studeed"].dock-item')).to_have_attribute("aria-current", "page")
 
+    # The three columns share a common top/bottom line, and the main content shares one width.
+    study_alignment = page.locator("#studeed-app").evaluate("""(app) => {
+      const rect = (selector) => {
+        const node = app.querySelector(selector);
+        const box = node.getBoundingClientRect();
+        return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
+      };
+      return {
+        workspace: rect(".study-workspace"),
+        sidebar: rect(".study-sidebar"),
+        main: rect(".study-main"),
+        progress: rect(".study-progress"),
+        content: [".study-greeting", ".study-main h3", ".study-subjects", ".study-question", ".study-next-row"].map(rect)
+      };
+    }""")
+    panels = [study_alignment[key] for key in ("sidebar", "main", "progress")]
+    assert max(item["top"] for item in panels) - min(item["top"] for item in panels) <= 1, f"Study columns have different top edges: {study_alignment}"
+    assert max(item["bottom"] for item in panels) - min(item["bottom"] for item in panels) <= 1, f"Study columns have different bottom edges: {study_alignment}"
+    content = study_alignment["content"]
+    assert max(item["left"] for item in content) - min(item["left"] for item in content) <= 1, f"Study content left edges do not align: {study_alignment}"
+    assert max(item["right"] for item in content) - min(item["right"] for item in content) <= 1, f"Study content right edges do not align: {study_alignment}"
+
     page.locator('.subject-chip[data-subject="science"]').click()
     expect(page.locator("#study-unit")).to_have_text("biology · cells")
     expect(page.locator("#study-question-title")).to_have_text("where does energy release happen?")
