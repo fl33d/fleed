@@ -147,8 +147,19 @@ with sync_playwright() as playwright:
             check(max(bottoms) - min(bottoms) <= 1.5, f"studeed workspace columns do not share a bottom edge at {width}px: {bottoms}")
         else:
             check(metrics["studyPanelDisplay"] == "none", f"studeed progress rail should collapse on mobile at {width}px")
-        page.evaluate("window.scrollTo(0, 0)")
-        page.wait_for_timeout(100)
+        # Trigger every intentional scroll reveal before capturing a full-page image.
+        for selector in (
+            ".hero-copy", ".hero-index",
+            "#fleed .product-copy", "#fleed .product-visual",
+            "#studeed .study-intro", "#studeed .product-visual",
+            "#code .product-visual", "#code .code-intro"
+        ):
+            target = page.locator(selector)
+            target.scroll_into_view_if_needed()
+            page.wait_for_timeout(700)
+        page.locator('.dock-item[data-project="folio"]').click()
+        page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+        page.wait_for_timeout(700)
         page.screenshot(path=str(OUTPUT / f"portal-{width}.png"), full_page=True, animations="disabled")
         results["viewports"][str(width)] = metrics
 
