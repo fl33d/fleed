@@ -71,6 +71,11 @@ with sync_playwright() as p:
     stage_motion = page.locator("#stage-art").evaluate("(node) => [node.style.getPropertyValue('--px'), node.style.getPropertyValue('--py')]")
     assert stage_motion != ["", ""], "Stage should respond to pointer movement"
 
+    for project_id in ("folio", "studeed", "code"):
+        page.locator(f"#project-{project_id}").hover()
+        expect(page.locator("#ecosystem-stage")).to_have_attribute("data-active", project_id)
+        page.screenshot(path=str(OUT / f"stage-{project_id}.png"), full_page=True)
+
     for width in (390, 768, 1024, 1440):
         page.set_viewport_size({"width": width, "height": 980})
         page.goto(BASE, wait_until="networkidle")
