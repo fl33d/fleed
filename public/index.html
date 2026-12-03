@@ -20,52 +20,79 @@
     <h1 class="page-title" id="projects-title">Projects</h1>
 
     <section class="project-list" aria-label="Projects">
-      <article class="project-item" id="project-folio" data-project="folio">
-        <button class="project-trigger" type="button" data-open-project="folio" aria-haspopup="dialog" aria-controls="project-dialog">
+      <article class="project-item" id="project-folio" data-project="folio" data-art="folio">
+        <button class="project-trigger" type="button" data-open-project="folio" aria-haspopup="dialog" aria-controls="project-dialog" aria-expanded="false">
           <span class="project-name">Fleedfolio</span>
           <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
         </button>
         <div class="hover-preview" aria-hidden="true">
-          <img class="preview-haze" src="/previews/gallery/folio-live-editor.webp" alt="">
-          <div class="preview-frame"><img src="/previews/gallery/folio-live-editor.webp" alt=""></div>
+          <div class="preview-art art-folio">
+            <i class="folio-sheet folio-sheet-back"></i>
+            <i class="folio-sheet folio-sheet-mid"></i>
+            <i class="folio-sheet folio-sheet-front"></i>
+            <i class="folio-disc"></i>
+            <i class="folio-cut"></i>
+            <i class="folio-thread"></i>
+          </div>
         </div>
       </article>
 
-      <article class="project-item" id="project-studeed" data-project="studeed">
-        <button class="project-trigger" type="button" data-open-project="studeed" aria-haspopup="dialog" aria-controls="project-dialog">
-          <span class="project-name">StudeeD</span>
+      <article class="project-item" id="project-studeed" data-project="studeed" data-art="studeed">
+        <button class="project-trigger" type="button" data-open-project="studeed" aria-haspopup="dialog" aria-controls="project-dialog" aria-expanded="false">
+          <span class="project-name">studeed</span>
           <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
         </button>
         <div class="hover-preview" aria-hidden="true">
-          <img class="preview-haze" src="/previews/gallery/studeed-subjects-wide.webp" alt="">
-          <div class="preview-frame"><img src="/previews/gallery/studeed-subjects-wide.webp" alt=""></div>
+          <div class="preview-art art-studeed">
+            <i class="study-tile study-tile-one"></i>
+            <i class="study-tile study-tile-two"></i>
+            <i class="study-tile study-tile-three"></i>
+            <i class="study-arc"></i>
+            <i class="study-dot study-dot-one"></i>
+            <i class="study-dot study-dot-two"></i>
+            <i class="study-ring"></i>
+          </div>
         </div>
       </article>
 
-      <article class="project-item" id="project-code" data-project="code">
-        <button class="project-trigger" type="button" data-open-project="code" aria-haspopup="dialog" aria-controls="project-dialog">
+      <article class="project-item" id="project-code" data-project="code" data-art="code">
+        <button class="project-trigger" type="button" data-open-project="code" aria-haspopup="dialog" aria-controls="project-dialog" aria-expanded="false">
           <span class="project-name">Code</span>
           <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
         </button>
         <div class="hover-preview" aria-hidden="true">
-          <img class="preview-haze" src="/previews/gallery/code-workspace.webp" alt="">
-          <div class="preview-frame"><img src="/previews/gallery/code-workspace.webp" alt=""></div>
+          <div class="preview-art art-code">
+            <i class="code-pane code-pane-back"></i>
+            <i class="code-pane code-pane-mid"></i>
+            <i class="code-pane code-pane-front"></i>
+            <i class="code-wave code-wave-one"></i>
+            <i class="code-wave code-wave-two"></i>
+            <i class="code-node code-node-one"></i>
+            <i class="code-node code-node-two"></i>
+          </div>
         </div>
       </article>
     </section>
   </main>
 
   <nav class="project-dock" aria-label="Project navigation">
-    <button class="dock-item" type="button" data-jump="folio" data-label="Fleedfolio" aria-label="Go to Fleedfolio"><span>F</span></button>
-    <button class="dock-item" type="button" data-jump="studeed" data-label="StudeeD" aria-label="Go to StudeeD"><span>S</span></button>
-    <button class="dock-item" type="button" data-jump="code" data-label="Code" aria-label="Go to Code"><span>C</span></button>
+    <span class="dock-indicator" aria-hidden="true"></span>
+    <button class="dock-item" type="button" data-jump="folio" aria-label="Go to Fleedfolio" aria-current="false"><span>Fleed</span></button>
+    <button class="dock-item" type="button" data-jump="studeed" aria-label="Go to studeed" aria-current="false"><span>studeed</span></button>
+    <button class="dock-item" type="button" data-jump="code" aria-label="Go to Code" aria-current="false"><span>Code</span></button>
   </nav>
 
   <dialog class="project-dialog" id="project-dialog" aria-labelledby="detail-title">
     <div class="dialog-card">
-      <div class="detail-visual">
-        <img class="detail-haze" id="detail-haze" src="" alt="">
-        <img class="detail-image" id="detail-image" src="" alt="">
+      <div class="detail-visual" id="detail-visual">
+        <div class="detail-art art-folio" id="detail-art" aria-hidden="true">
+          <i class="folio-sheet folio-sheet-back"></i>
+          <i class="folio-sheet folio-sheet-mid"></i>
+          <i class="folio-sheet folio-sheet-front"></i>
+          <i class="folio-disc"></i>
+          <i class="folio-cut"></i>
+          <i class="folio-thread"></i>
+        </div>
         <button class="detail-close" id="detail-close" type="button" aria-label="Close project details">
           <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </button>

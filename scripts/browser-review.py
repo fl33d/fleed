@@ -17,41 +17,58 @@ with sync_playwright() as p:
 
     expect(page.locator("h1")).to_have_text("Projects")
     expect(page.locator(".project-item")).to_have_count(3)
+    assert page.locator(".preview-art").count() == 3
+    assert page.locator(".hover-preview img").count() == 0, "Old screenshots must not be used as placeholders"
+    assert [x.strip() for x in page.locator(".dock-item").all_text_contents()] == ["Fleed", "studeed", "Code"]
+    assert "StudeeD" not in page.content(), "Incorrect studeed brand casing"
     assert "INDEPENDENT SOFTWARE" not in page.content()
     assert "EST. 2026" not in page.content()
     assert "THE TOOLKIT" not in page.content()
     assert "search-dialog" not in page.content()
     assert "filter" not in page.content().lower()
+    assert "previews/gallery/" not in page.content(), "Homepage still references previous screenshot assets"
+
+    script_response = page.request.get(BASE.rstrip("/") + "/portal-enhancements.js")
+    assert script_response.ok, "The portal interaction script did not load"
+    script_source = script_response.text
+    assert "previews/gallery/" not in script_source, "Interaction script still references old screenshot assets"
+    assert 'name: "studeed"' in script_source, "Project data brand must be lowercase studeed"
 
     for width in (390, 768, 1024, 1440):
         page.set_viewport_size({"width": width, "height": 980})
         page.goto(BASE, wait_until="networkidle")
         expect(page.locator("h1")).to_have_text("Projects")
         expect(page.locator(".project-item")).to_have_count(3)
+        assert [x.strip() for x in page.locator(".dock-item").all_text_contents()] == ["Fleed", "studeed", "Code"]
         metrics = page.evaluate("""() => ({
           body: document.body.scrollWidth,
           document: document.documentElement.scrollWidth,
           viewport: document.documentElement.clientWidth
         })""")
         assert metrics["body"] <= width + 1 and metrics["document"] <= width + 1, f"Horizontal overflow at {width}px: {metrics}"
-        assert page.locator(".dock-item").count() == 3
         page.screenshot(path=str(OUT / f"projects-{width}.png"), full_page=True)
 
     page.set_viewport_size({"width": 1440, "height": 1000})
     page.goto(BASE, wait_until="networkidle")
-    image_loaded = page.locator(".preview-frame img").first.evaluate("(img) => img.complete && img.naturalWidth > 0")
-    assert image_loaded, "Project preview image did not load"
-
     page.locator('[data-open-project="folio"]').click()
     expect(page.locator("#project-dialog")).to_be_visible()
     expect(page.locator("#detail-title")).to_have_text("Fleedfolio")
+    expect(page.locator("#detail-visual .detail-art")).to_have_class("detail-art art-folio")
+    assert page.locator("#detail-visual img").count() == 0, "Detail view should use original visual placeholder, not an old screenshot"
     expect(page.locator("#detail-live")).to_have_attribute("href", "https://folio.fleed.app")
     expect(page.locator("#detail-source")).to_have_attribute("href", "https://github.com/fl33d/fleedfolio")
     page.keyboard.press("Escape")
     expect(page.locator("#project-dialog")).not_to_be_visible()
 
+    page.locator('[data-open-project="studeed"]').click()
+    expect(page.locator("#detail-title")).to_have_text("studeed")
+    expect(page.locator("#detail-visual .detail-art")).to_have_class("detail-art art-studeed")
+    page.locator("#detail-close").click()
+    expect(page.locator("#project-dialog")).not_to_be_visible()
+
     page.locator('[data-open-project="code"]').click()
     expect(page.locator("#detail-title")).to_have_text("Code")
+    expect(page.locator("#detail-visual .detail-art")).to_have_class("detail-art art-code")
     expect(page.locator("#detail-live")).to_be_hidden()
     expect(page.locator("#detail-source")).to_have_attribute("href", "https://github.com/fl33d/fleedai")
     expect(page.locator("#detail-status")).to_have_text("In development")
@@ -59,7 +76,11 @@ with sync_playwright() as p:
     expect(page.locator("#project-dialog")).not_to_be_visible()
 
     page.locator('[data-jump="studeed"]').click()
-    assert page.locator("#project-studeed").bounding_box()["y"] < 1000, "Dock did not navigate to StudeeD"
+    assert page.locator(".project-dock").get_attribute("data-active") == "studeed"
+    assert page.locator("#project-studeed").bounding_box()["y"] < 1000, "Dock did not navigate to studeed"
+    page.locator('[data-jump="folio"]').focus()
+    page.keyboard.press("ArrowRight")
+    assert page.locator(":focus").get_attribute("data-jump") == "studeed", "Dock arrow navigation failed"
 
     page.locator("#projects-title").click(click_count=5, delay=100)
     expect(page.locator("#idea-board")).to_be_visible()
@@ -106,8 +127,9 @@ with sync_playwright() as p:
 
     assert not errors, "Browser JavaScript errors: " + " | ".join(errors)
     (OUT / "results.txt").write_text(
-        "PASS: Projects-only homepage, responsive layout, floating previews, project details, "
-        "Craft-inspired dock, hidden infinite board, note editing, local persistence, pan, zoom, "
-        "drawing, and reduced-motion-aware navigation.\n"
+        "PASS: Projects-only homepage, text-only Fleed / studeed / Code dock, "
+        "original abstract placeholder artwork, no stale screenshot references, "
+        "responsive layouts, project details, dock navigation, hidden idea board, "
+        "local note persistence, pan, zoom, drawing, and erasing.\n"
     )
     browser.close()

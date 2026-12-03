@@ -4,6 +4,7 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
   const projects = [
     {
       id: "folio",
@@ -11,20 +12,16 @@
       category: "Portfolio builder",
       status: "Live",
       description: "A portfolio editor for shaping your page, bringing your work together and publishing a site that feels like yours.",
-      image: "/previews/gallery/folio-live-editor.webp",
-      alt: "Fleedfolio portfolio editor",
       stack: ["React", "TypeScript", "TanStack Start", "Cloudflare Workers"],
       url: "https://folio.fleed.app",
       source: "https://github.com/fl33d/fleedfolio"
     },
     {
       id: "studeed",
-      name: "StudeeD",
+      name: "studeed",
       category: "Learning platform",
       status: "Live",
       description: "A focused GCSE learning space for practice, worked explanations and progress that stays in the browser.",
-      image: "/previews/gallery/studeed-subjects-wide.webp",
-      alt: "StudeeD subject selection interface",
       stack: ["TypeScript", "HTML", "CSS", "Cloudflare Workers"],
       url: "https://study.fleed.app",
       source: "https://github.com/fl33d/studeed"
@@ -35,8 +32,6 @@
       category: "AI development environment",
       status: "In development",
       description: "A local-first development environment for multi-model collaboration, project context and the path from idea to shipped software.",
-      image: "/previews/gallery/code-workspace.webp",
-      alt: "Code development workspace",
       stack: ["Python", "TypeScript", "React", "FastAPI", "LangGraph", "Docker"],
       url: null,
       source: "https://github.com/fl33d/fleedai"
@@ -45,10 +40,14 @@
 
   const projectDialog = $("#project-dialog");
   const projectTriggers = $$("[data-open-project]");
+  const dock = $(".project-dock");
   const dockItems = $$("[data-jump]");
-  let activeProject = null;
+  let activeProject = "folio";
 
   function setActiveProject(id) {
+    if (!projects.some((project) => project.id === id)) return;
+    activeProject = id;
+    dock.dataset.active = id;
     dockItems.forEach((item) => {
       const active = item.dataset.jump === id;
       item.classList.toggle("is-active", active);
@@ -56,19 +55,36 @@
     });
   }
 
+  function makeArt(id) {
+    const names = {
+      folio: ["folio-sheet folio-sheet-back", "folio-sheet folio-sheet-mid", "folio-sheet folio-sheet-front", "folio-disc", "folio-cut", "folio-thread"],
+      studeed: ["study-tile study-tile-one", "study-tile study-tile-two", "study-tile study-tile-three", "study-arc", "study-dot study-dot-one", "study-dot study-dot-two", "study-ring"],
+      code: ["code-pane code-pane-back", "code-pane code-pane-mid", "code-pane code-pane-front", "code-wave code-wave-one", "code-wave code-wave-two", "code-node code-node-one", "code-node code-node-two"]
+    };
+    const art = document.createElement("div");
+    art.className = "detail-art art-" + id;
+    art.setAttribute("aria-hidden", "true");
+    names[id].forEach((classNames) => {
+      const shape = document.createElement("i");
+      shape.className = classNames;
+      art.append(shape);
+    });
+    return art;
+  }
+
   function openProject(id) {
     const project = projects.find((item) => item.id === id);
     if (!project || projectDialog.open) return;
-    activeProject = id;
 
     $("#detail-title").textContent = project.name;
     $("#detail-category").textContent = project.category;
     $("#detail-description").textContent = project.description;
     $("#detail-status").textContent = project.status;
     $("#detail-status").dataset.status = project.status === "Live" ? "live" : "building";
-    $("#detail-image").src = project.image;
-    $("#detail-image").alt = project.alt;
-    $("#detail-haze").src = project.image;
+
+    const visual = $("#detail-visual");
+    visual.dataset.art = project.id;
+    $(".detail-art", visual).replaceWith(makeArt(project.id));
 
     const stack = $("#detail-stack");
     stack.replaceChildren();
@@ -104,15 +120,23 @@
   });
   projectDialog.addEventListener("close", () => {
     projectTriggers.forEach((trigger) => trigger.setAttribute("aria-expanded", "false"));
-    activeProject = null;
   });
 
-  dockItems.forEach((item) => {
+  setActiveProject("folio");
+  dockItems.forEach((item, index) => {
     item.addEventListener("click", () => {
       const target = $("#project-" + item.dataset.jump);
       if (!target) return;
       setActiveProject(item.dataset.jump);
       target.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "center" });
+    });
+    item.addEventListener("keydown", (event) => {
+      if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      const direction = event.key === "ArrowRight" ? 1 : -1;
+      const next = (index + direction + dockItems.length) % dockItems.length;
+      dockItems[next].focus();
+      dockItems[next].click();
     });
   });
 
@@ -128,19 +152,37 @@
 
   $$(".project-item").forEach((item) => {
     const preview = $(".hover-preview", item);
+    const art = $(".preview-art", item);
     item.addEventListener("pointermove", (event) => {
-      if (event.pointerType !== "mouse" || !preview) return;
+      if (event.pointerType !== "mouse" || !preview || !art) return;
       const rect = item.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      preview.style.setProperty("--tilt-x", (y * -2.1).toFixed(2) + "deg");
+      const x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2));
+      const y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2));
+      preview.style.setProperty("--tilt-x", (y * -2).toFixed(2) + "deg");
       preview.style.setProperty("--tilt-y", (x * 2.8).toFixed(2) + "deg");
+      art.style.setProperty("--px", x.toFixed(2));
+      art.style.setProperty("--py", y.toFixed(2));
     });
     item.addEventListener("pointerleave", () => {
-      if (!preview) return;
+      if (!preview || !art) return;
       preview.style.setProperty("--tilt-x", "0deg");
       preview.style.setProperty("--tilt-y", "0deg");
+      art.style.setProperty("--px", "0");
+      art.style.setProperty("--py", "0");
     });
+  });
+
+  dock.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse") return;
+    dockItems.forEach((item) => {
+      const rect = item.getBoundingClientRect();
+      const center = rect.left + rect.width / 2;
+      const proximity = Math.max(0, 1 - Math.abs(event.clientX - center) / 112);
+      item.style.setProperty("--dock-near", proximity.toFixed(3));
+    });
+  });
+  dock.addEventListener("pointerleave", () => {
+    dockItems.forEach((item) => item.style.setProperty("--dock-near", "0"));
   });
 
   /* The board is intentionally hidden: click the Projects title five times. */
