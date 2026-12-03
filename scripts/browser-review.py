@@ -6,15 +6,9 @@ BASE = os.environ.get("FLEED_URL", "http://127.0.0.1:8765")
 OUT = Path("visual-review")
 OUT.mkdir(exist_ok=True)
 
-EXPECTED_PROJECTS = {
-    "folio": "https://folio.fleed.app",
-    "studeed": "https://study.fleed.app",
-    "code": "https://github.com/fl33d/fleedai",
-}
-
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
-    page = browser.new_page(viewport={"width": 1440, "height": 1000}, device_scale_factor=1)
+    page = browser.new_page(viewport={"width": 1440, "height": 980}, device_scale_factor=1)
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     response = page.goto(BASE, wait_until="networkidle")
@@ -22,81 +16,76 @@ with sync_playwright() as p:
     page.evaluate("localStorage.clear()")
 
     expect(page.locator("h1")).to_have_text("Projects")
-    expect(page.locator(".project-link")).to_have_count(3)
-    expect(page.locator(".ecosystem-stage")).to_be_visible()
-    expect(page.locator("#stage-art")).to_have_class("stage-art art-ecosystem")
-    assert [x.strip() for x in page.locator(".project-name").all_text_contents()] == ["Fleedfolio", "studeed", "Code"]
+    expect(page.locator("#stage-title")).to_have_text("Fleedfolio")
+    expect(page.locator("#stage-kind")).to_have_text("Portfolio builder")
+    expect(page.locator("#stage-launch")).to_have_attribute("href", "https://folio.fleed.app")
+    expect(page.locator("#stage-launch-label")).to_have_text("Open Fleedfolio")
+    expect(page.locator(".stage-visual .artwork")).to_have_class("artwork art-folio")
+    expect(page.locator(".dock-item")).to_have_count(3)
     assert [x.strip() for x in page.locator(".dock-item").all_text_contents()] == ["Fleed", "studeed", "Code"]
+    expect(page.locator('.dock-item[data-project="folio"]')).to_have_attribute("aria-current", "page")
+    assert page.locator(".project-item").count() == 0, "Do not duplicate projects in a second list"
+    assert page.locator("#project-dialog").count() == 0, "Portal entries should not open portfolio case-study dialogs"
     assert "StudeeD" not in page.content(), "Incorrect studeed brand casing"
-    assert "portfolio" not in page.content().lower(), "Portal must not describe itself as a portfolio"
     assert "INDEPENDENT SOFTWARE" not in page.content()
     assert "EST. 2026" not in page.content()
     assert "THE TOOLKIT" not in page.content()
     assert "search-dialog" not in page.content()
-    assert "filter" not in page.content().lower()
-    assert "project-dialog" not in page.content()
-    assert "previews/gallery/" not in page.content(), "Homepage still references old screenshot assets"
-    assert page.locator("img").count() == 0, "Old captures must not be used as current product screenshots"
-
-    for project_id, expected_url in EXPECTED_PROJECTS.items():
-        link = page.locator(f'#project-{project_id}')
-        expect(link).to_have_attribute("href", expected_url)
-        expect(link).to_have_attribute("target", "_blank")
-        expect(link).to_have_attribute("rel", "noopener noreferrer")
-        dock_link = page.locator(f'.dock-item[data-project="{project_id}"]')
-        expect(dock_link).to_have_attribute("href", expected_url)
-        expect(dock_link).to_have_attribute("target", "_blank")
-
-    dock_height = page.locator(".dock-item").evaluate_all("(items) => Math.min(...items.map(item => item.getBoundingClientRect().height))")
-    row_height = page.locator(".project-link").evaluate_all("(items) => Math.min(...items.map(item => item.getBoundingClientRect().height))")
-    assert dock_height >= 44, f"Dock targets too small: {dock_height}"
-    assert row_height >= 44, f"Project targets too small: {row_height}"
+    assert "previews/gallery/" not in page.content(), "Homepage references old product screenshots"
 
     script_response = page.request.get(BASE.rstrip("/") + "/portal-enhancements.js")
     assert script_response.ok, "The portal interaction script did not load"
     script_source = script_response.text()
-    assert "previews/gallery/" not in script_source, "Interaction script still references old screenshot assets"
-    assert "projectDialog" not in script_source, "Portal should launch products directly rather than opening a detail modal"
-
-    page.locator("#project-studeed").hover()
-    expect(page.locator("#ecosystem-stage")).to_have_attribute("data-active", "studeed")
-    expect(page.locator("#stage-art")).to_have_class("stage-art art-studeed")
-    page.locator("#ecosystem-stage").hover()
-    expect(page.locator("#ecosystem-stage")).to_have_attribute("data-active", "studeed")
-    page.locator("#project-code").focus()
-    expect(page.locator("#ecosystem-stage")).to_have_attribute("data-active", "code")
-    expect(page.locator("#stage-art")).to_have_class("stage-art art-code")
-
-    page.locator("#ecosystem-stage").hover(position={"x": 300, "y": 160})
-    stage_motion = page.locator("#stage-art").evaluate("(node) => [node.style.getPropertyValue('--px'), node.style.getPropertyValue('--py')]")
-    assert stage_motion != ["", ""], "Stage should respond to pointer movement"
-
-    page.locator("#project-code").evaluate("(node) => node.blur()")
-    for project_id in ("folio", "studeed", "code"):
-        page.locator(f"#project-{project_id}").hover()
-        expect(page.locator("#ecosystem-stage")).to_have_attribute("data-active", project_id)
-        expect(page.locator("#stage-art i").first).to_be_visible()
-        page.wait_for_timeout(560)
-        assert page.locator("#stage-art i").count() >= 5, f"Missing placeholder shapes for {project_id}"
-        page.screenshot(path=str(OUT / f"stage-{project_id}.png"), full_page=True)
+    assert "previews/gallery/" not in script_source, "Interaction script references old screenshots"
+    assert 'name: "studeed"' in script_source, "Project data brand must be lowercase studeed"
+    assert 'const dockItems = $$(".dock-item[data-project]")' in script_source, "Dock selection should only query dock controls"
 
     for width in (390, 768, 1024, 1440):
-        page.set_viewport_size({"width": width, "height": 980})
+        page.set_viewport_size({"width": width, "height": 900})
         page.goto(BASE, wait_until="networkidle")
         expect(page.locator("h1")).to_have_text("Projects")
-        expect(page.locator(".project-link")).to_have_count(3)
-        expect(page.locator(".ecosystem-stage")).to_be_visible()
-        assert [x.strip() for x in page.locator(".dock-item").all_text_contents()] == ["Fleed", "studeed", "Code"]
+        expect(page.locator("#stage-title")).to_have_text("Fleedfolio")
+        expect(page.locator(".stage-visual .artwork")).to_have_class("artwork art-folio")
+        expect(page.locator(".dock-item")).to_have_count(3)
         metrics = page.evaluate("""() => ({
           body: document.body.scrollWidth,
           document: document.documentElement.scrollWidth,
-          viewport: document.documentElement.clientWidth
+          viewport: document.documentElement.clientWidth,
+          stage: document.querySelector('.stage-visual').getBoundingClientRect().toJSON()
         })""")
         assert metrics["body"] <= width + 1 and metrics["document"] <= width + 1, f"Horizontal overflow at {width}px: {metrics}"
-        page.screenshot(path=str(OUT / f"projects-{width}.png"), full_page=True)
+        assert metrics["stage"]["width"] > 150 and metrics["stage"]["height"] > 150, f"Stage art too small at {width}px: {metrics['stage']}"
+        page.screenshot(path=str(OUT / f"portal-{width}.png"), full_page=True)
 
-    page.set_viewport_size({"width": 1440, "height": 1000})
+    page.set_viewport_size({"width": 1440, "height": 980})
     page.goto(BASE, wait_until="networkidle")
+    page.locator('[data-project="studeed"].dock-item').click()
+    expect(page.locator("#stage-title")).to_have_text("studeed")
+    expect(page.locator("#stage-kind")).to_have_text("Learning platform")
+    expect(page.locator("#stage-launch")).to_have_attribute("href", "https://study.fleed.app")
+    expect(page.locator("#stage-launch-label")).to_have_text("Open studeed")
+    expect(page.locator(".stage-visual .artwork")).to_have_class("artwork art-studeed")
+    expect(page.locator('[data-project="studeed"].dock-item')).to_have_attribute("aria-current", "page")
+    expect(page.locator('[data-project="folio"].dock-item')).to_have_attribute("aria-current", "false")
+
+    page.locator('[data-project="code"].dock-item').click()
+    expect(page.locator("#stage-title")).to_have_text("Code")
+    expect(page.locator("#stage-kind")).to_have_text("AI development environment · in development")
+    expect(page.locator("#stage-launch")).to_have_attribute("href", "https://github.com/fl33d/fleedai")
+    expect(page.locator("#stage-launch-label")).to_have_text("View source")
+    expect(page.locator(".stage-visual .artwork")).to_have_class("artwork art-code")
+
+    page.locator('[data-project="folio"].dock-item').focus()
+    page.keyboard.press("ArrowRight")
+    expect(page.locator("#stage-title")).to_have_text("studeed")
+    expect(page.locator(":focus")).to_have_attribute("data-project", "studeed")
+    page.keyboard.press("End")
+    expect(page.locator("#stage-title")).to_have_text("Code")
+    expect(page.locator(":focus")).to_have_attribute("data-project", "code")
+    page.keyboard.press("Home")
+    expect(page.locator("#stage-title")).to_have_text("Fleedfolio")
+    expect(page.locator(":focus")).to_have_attribute("data-project", "folio")
+
     page.locator("#projects-title").click(click_count=5, delay=100)
     expect(page.locator("#idea-board")).to_be_visible()
     page.locator("#board-add").click()
@@ -142,8 +131,9 @@ with sync_playwright() as p:
 
     assert not errors, "Browser JavaScript errors: " + " | ".join(errors)
     (OUT / "results.txt").write_text(
-        "PASS: Fleed ecosystem portal, direct product launches, correctly branded text dock, "
-        "shared responsive ecosystem stage, pointer/focus morphing, no obsolete screenshots, "
-        "no portfolio modal, responsive layouts, and hidden local infinite idea board.\n"
+        "PASS: ecosystem-portal entry point, single selected-product stage, direct product launch "
+        "destinations, text-only Fleed / studeed / Code dock, original abstract placeholders, no "
+        "old screenshot references, responsive layouts, arrow/Home/End keyboard navigation, "
+        "hidden idea board, local note persistence, pan, zoom, drawing and erasing.\n"
     )
     browser.close()

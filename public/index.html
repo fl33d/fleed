@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8fa">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f5f7">
   <meta name="description" content="Explore the Fleed ecosystem.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Projects — Fleed">
@@ -17,47 +17,37 @@
 </head>
 <body>
   <main class="home" id="top">
-    <div class="portal-layout">
-      <section class="project-rail" aria-label="Fleed ecosystem">
-        <h1 class="page-title" id="projects-title">Projects</h1>
-        <nav class="project-list" aria-label="Projects">
-          <a class="project-link" id="project-folio" data-project="folio" href="https://folio.fleed.app" target="_blank" rel="noopener noreferrer" aria-label="Fleedfolio, opens in a new tab">
-            <span class="project-name">Fleedfolio</span>
-            <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-          </a>
-          <a class="project-link" id="project-studeed" data-project="studeed" href="https://study.fleed.app" target="_blank" rel="noopener noreferrer" aria-label="studeed, opens in a new tab">
-            <span class="project-name">studeed</span>
-            <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-          </a>
-          <a class="project-link" id="project-code" data-project="code" href="https://github.com/fl33d/fleedai" target="_blank" rel="noopener noreferrer" aria-label="Code, in development — open source repository in a new tab">
-            <span class="project-name">Code</span>
-            <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-          </a>
-        </nav>
-      </section>
+    <h1 class="page-title" id="projects-title">Projects</h1>
 
-      <div class="ecosystem-stage" id="ecosystem-stage" data-active="ecosystem" aria-hidden="true">
-        <div class="stage-glow"></div>
-        <div class="stage-art art-ecosystem" id="stage-art">
-          <i class="ecosystem-orbit ecosystem-orbit-one"></i>
-          <i class="ecosystem-orbit ecosystem-orbit-two"></i>
-          <i class="ecosystem-paper ecosystem-paper-back"></i>
-          <i class="ecosystem-paper ecosystem-paper-front"></i>
-          <i class="ecosystem-study"></i>
-          <i class="ecosystem-system"></i>
-          <i class="ecosystem-signal ecosystem-signal-one"></i>
-          <i class="ecosystem-signal ecosystem-signal-two"></i>
-          <i class="ecosystem-node ecosystem-node-one"></i>
-          <i class="ecosystem-node ecosystem-node-two"></i>
+    <section class="product-stage" id="product-stage" data-project="folio" aria-label="Selected Fleed project">
+      <div class="stage-copy">
+        <p class="stage-kind" id="stage-kind">Portfolio builder</p>
+        <h2 class="stage-title" id="stage-title">Fleedfolio</h2>
+        <a class="stage-launch" id="stage-launch" href="https://folio.fleed.app">
+          <span id="stage-launch-label">Open Fleedfolio</span>
+          <span class="launch-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="stage-visual" id="stage-visual" data-art="folio" aria-hidden="true">
+        <div class="artwork art-folio">
+          <i class="folio-orbit"></i>
+          <i class="folio-sheet folio-sheet-back"></i>
+          <i class="folio-sheet folio-sheet-mid"></i>
+          <i class="folio-sheet folio-sheet-front"></i>
+          <i class="folio-disc"></i>
+          <i class="folio-cut"></i>
+          <i class="folio-thread"></i>
         </div>
       </div>
-    </div>
+    </section>
   </main>
 
-  <nav class="project-dock" aria-label="Fleed apps">
-    <a class="dock-item" data-project="folio" href="https://folio.fleed.app" target="_blank" rel="noopener noreferrer" aria-label="Fleed — open Fleedfolio in a new tab"><span>Fleed</span></a>
-    <a class="dock-item" data-project="studeed" href="https://study.fleed.app" target="_blank" rel="noopener noreferrer" aria-label="studeed — open in a new tab"><span>studeed</span></a>
-    <a class="dock-item" data-project="code" href="https://github.com/fl33d/fleedai" target="_blank" rel="noopener noreferrer" aria-label="Code — in development, open source repository in a new tab"><span>Code</span></a>
+  <nav class="project-dock" aria-label="Fleed projects">
+    <span class="dock-indicator" aria-hidden="true"></span>
+    <button class="dock-item" type="button" data-project="folio" aria-current="page"><span>Fleed</span></button>
+    <button class="dock-item" type="button" data-project="studeed" aria-current="false"><span>studeed</span></button>
+    <button class="dock-item" type="button" data-project="code" aria-current="false"><span>Code</span></button>
   </nav>
 
   <section class="idea-board" id="idea-board" aria-label="Infinite idea board" hidden>
