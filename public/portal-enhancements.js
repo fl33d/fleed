@@ -142,8 +142,8 @@
   const folioSite = $("#folio-site");
   const folioTypeToggle = $("#folio-type-toggle");
   const folioTypeLabel = $("#folio-type-label");
-  const folioPaletteButtons = $(".colour-swatch");
-  const folioLayoutButtons = $(".layout-option");
+  const folioPaletteButtons = $$(".colour-swatch");
+  const folioLayoutButtons = $$(".layout-option");
   const folioHeadline = $("#folio-headline");
   const folioDescription = $("#folio-description");
   const folioBreadcrumb = $("#folio-breadcrumb");
