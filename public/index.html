@@ -41,7 +41,7 @@
 
         <article class="preview-window" id="preview-folio" data-project="folio" data-position="active" aria-label="fleed preview">
           <div class="window-reflection" aria-hidden="true"></div>
-          <div class="mock-app folio-app" id="folio-app">
+          <div class="mock-app folio-app" id="folio-app" data-palette="moss">
             <header class="mock-bar folio-bar">
               <div class="window-controls" aria-hidden="true"><i></i><i></i><i></i></div>
               <span class="mock-wordmark">fleed</span>
@@ -65,7 +65,7 @@
                   <span id="folio-breadcrumb">home / desktop</span>
                   <span class="canvas-zoom">100%</span>
                 </div>
-                <div class="folio-site" id="folio-site">
+                <div class="folio-site" id="folio-site" data-type="serif" data-layout="balanced">
                   <div class="folio-site-nav"><span>alex morgan</span><span>work&nbsp;&nbsp;&nbsp; about&nbsp;&nbsp;&nbsp; contact</span></div>
                   <div class="folio-site-content">
                     <span class="folio-overline">independent designer &amp; developer</span>
@@ -80,12 +80,23 @@
               <aside class="folio-inspector">
                 <div class="inspector-heading" id="folio-inspector-heading">page settings</div>
                 <div class="inspector-label">typography</div>
-                <div class="type-choice"><span class="type-serif">aa</span><span>display</span><span>serif</span></div>
+                <div class="type-choice">
+                  <button class="type-toggle" id="folio-type-toggle" type="button" aria-pressed="false" aria-label="toggle display type"><span class="type-serif">aa</span><span>display</span><span id="folio-type-label">serif</span></button>
+                </div>
                 <div class="inspector-label">colour</div>
-                <div class="colour-row"><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="colour-row" role="group" aria-label="choose a colour">
+                  <button class="colour-swatch is-current" type="button" data-palette="moss" aria-label="moss palette" aria-pressed="true"></button>
+                  <button class="colour-swatch" type="button" data-palette="clay" aria-label="clay palette" aria-pressed="false"></button>
+                  <button class="colour-swatch" type="button" data-palette="ocean" aria-label="ocean palette" aria-pressed="false"></button>
+                  <button class="colour-swatch" type="button" data-palette="plum" aria-label="plum palette" aria-pressed="false"></button>
+                </div>
                 <div class="inspector-rule"></div>
                 <div class="inspector-label">layout</div>
-                <div class="layout-choice"><span></span><span></span><span></span></div>
+                <div class="layout-choice" role="group" aria-label="choose a layout">
+                  <button class="layout-option is-current" type="button" data-layout="balanced" aria-label="balanced layout" aria-pressed="true"><span></span></button>
+                  <button class="layout-option" type="button" data-layout="wide" aria-label="wide layout" aria-pressed="false"><span></span></button>
+                  <button class="layout-option" type="button" data-layout="focus" aria-label="focused layout" aria-pressed="false"><span></span></button>
+                </div>
               </aside>
             </div>
           </div>
@@ -119,9 +130,15 @@
                   <div class="question-meta"><span id="study-unit">higher · algebra</span><span class="question-mark">01</span></div>
                   <h4 id="study-question-title">simplify the expression</h4>
                   <p id="study-question-text">3x + 5x − 2</p>
-                  <div class="question-bottom"><span id="study-question-hint">combine like terms</span><span class="question-progress"><i></i></span></div>
+                  <div class="question-bottom">
+                    <div class="hint-control">
+                      <button class="study-hint" id="study-question-hint" type="button" aria-expanded="false">show hint</button>
+                      <span class="hint-copy" id="study-question-hint-copy" hidden></span>
+                    </div>
+                    <span class="question-progress"><i></i></span>
+                  </div>
                 </section>
-                <div class="study-next-row"><span>continue learning</span><span>↗</span></div>
+                <button class="study-next-row" id="study-next" type="button" aria-label="next question"><span>next question</span><span aria-hidden="true">↗</span></button>
               </main>
               <aside class="study-progress">
                 <div class="progress-card">

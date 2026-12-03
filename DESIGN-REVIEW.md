@@ -25,10 +25,10 @@ the dock, previous/next controls and touch swipe all select the same product sta
 
 ### interactive product previews
 
-the previews contain small, reversible controls so they feel like living interfaces rather than static images:
+the previews contain reversible controls and live state changes so they feel like living interfaces rather than static images:
 
-- fleed: switch between home, work and about pages; switch between site and style modes.
-- studeed: switch between maths, english and science; switch the overview, subjects and progress workspace states.
+- fleed: switch between home, work and about pages; switch between site and style modes, adjust typography, palette and layout.
+- studeed: switch between maths, english and science; reveal hints, cycle questions and switch the overview, subjects and progress workspace states.
 - code: switch the visible file and toggle the assistant panel.
 
 these controls are illustrative interaction samples. they do not write to, or claim to operate, the real products.

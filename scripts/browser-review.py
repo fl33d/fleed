@@ -37,10 +37,15 @@ with sync_playwright() as p:
 
     script_response = page.request.get(BASE.rstrip("/") + "/portal-enhancements.js")
     assert script_response.ok, "The interaction script did not load"
-    script_source = script_response.text
+    script_source = script_response.text()
     assert "previews/gallery/" not in script_source, "Interaction script references old screenshots"
     assert 'name: "studeed"' in script_source, "The brand name must be lowercase"
     assert "function loadBoard()" in script_source, "The hidden idea board must be preserved"
+
+    # The two peripheral windows must remain visible through intentional glass blur.
+    next_blur = page.locator("#preview-studeed").evaluate("(node) => getComputedStyle(node).filter")
+    previous_blur = page.locator("#preview-code").evaluate("(node) => getComputedStyle(node).filter")
+    assert "blur(" in next_blur and "blur(" in previous_blur, f"Preview depth blur missing: {next_blur}, {previous_blur}"
 
     # Check every product state, including the active/blurred stack relationship.
     page.locator('[data-project="studeed"].dock-item').click()
@@ -57,6 +62,12 @@ with sync_playwright() as p:
     expect(page.locator("#study-unit")).to_have_text("biology · cells")
     expect(page.locator("#study-question-title")).to_have_text("where does energy release happen?")
     expect(page.locator('[data-subject="science"]')).to_have_attribute("aria-pressed", "true")
+    page.locator("#study-question-hint").click()
+    expect(page.locator("#study-question-hint")).to_have_attribute("aria-expanded", "true")
+    expect(page.locator("#study-question-hint-copy")).to_be_visible()
+    expect(page.locator("#study-question-hint-copy")).to_contain_text("think about cellular respiration")
+    page.locator("#study-next").click()
+    expect(page.locator("#study-question-title")).to_have_text("what happens when a solid melts?")
     page.locator('.study-side-item:has-text("subjects")').click()
     expect(page.locator(".study-main h3")).to_contain_text("choose what")
 
@@ -100,6 +111,15 @@ with sync_playwright() as p:
     expect(page.locator("#folio-inspector-heading")).to_have_text("style settings")
     page.locator('[data-folio-mode="site"]').click()
     expect(page.locator("#folio-app")).to_have_attribute("data-mode", "site")
+    page.locator("#folio-type-toggle").click()
+    expect(page.locator("#folio-site")).to_have_attribute("data-type", "sans")
+    expect(page.locator("#folio-type-label")).to_have_text("sans")
+    page.locator('[data-palette="ocean"]').click()
+    expect(page.locator("#folio-app")).to_have_attribute("data-palette", "ocean")
+    expect(page.locator('[data-palette="ocean"]')).to_have_attribute("aria-pressed", "true")
+    page.locator('[data-layout="wide"]').click()
+    expect(page.locator("#folio-site")).to_have_attribute("data-layout", "wide")
+    expect(page.locator('[data-layout="wide"]')).to_have_attribute("aria-pressed", "true")
 
     # Pointer tracking should be responsive and return to rest.
     page.mouse.move(850, 420)

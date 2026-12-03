@@ -139,6 +139,11 @@
 
   /* fleed preview: page navigation and a reversible style mode. */
   const folioApp = $("#folio-app");
+  const folioSite = $("#folio-site");
+  const folioTypeToggle = $("#folio-type-toggle");
+  const folioTypeLabel = $("#folio-type-label");
+  const folioPaletteButtons = $(".colour-swatch");
+  const folioLayoutButtons = $(".layout-option");
   const folioHeadline = $("#folio-headline");
   const folioDescription = $("#folio-description");
   const folioBreadcrumb = $("#folio-breadcrumb");
@@ -180,6 +185,32 @@
       });
     });
   });
+  folioTypeToggle.addEventListener("click", () => {
+    const sans = folioSite.dataset.type !== "sans";
+    folioSite.dataset.type = sans ? "sans" : "serif";
+    folioTypeToggle.setAttribute("aria-pressed", String(sans));
+    folioTypeLabel.textContent = sans ? "sans" : "serif";
+  });
+  folioPaletteButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      folioApp.dataset.palette = button.dataset.palette;
+      folioPaletteButtons.forEach((item) => {
+        const selected = item === button;
+        item.classList.toggle("is-current", selected);
+        item.setAttribute("aria-pressed", String(selected));
+      });
+    });
+  });
+  folioLayoutButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      folioSite.dataset.layout = button.dataset.layout;
+      folioLayoutButtons.forEach((item) => {
+        const selected = item === button;
+        item.classList.toggle("is-current", selected);
+        item.setAttribute("aria-pressed", String(selected));
+      });
+    });
+  });
 
   /* studeed preview: switch subjects and workspace views. */
   const studyApp = $("#studeed-app");
@@ -187,32 +218,74 @@
   const studyQuestionTitle = $("#study-question-title");
   const studyQuestionText = $("#study-question-text");
   const studyQuestionHint = $("#study-question-hint");
+  const studyQuestionHintCopy = $("#study-question-hint-copy");
   const studyUnit = $("#study-unit");
-  const studySubjects = $$(".subject-chip");
-  const studyViews = $$(".study-side-item");
+  const studySubjects = $(".subject-chip");
+  const studyViews = $(".study-side-item");
+  const studyNext = $("#study-next");
+  const studyQuestionCard = $(".study-question");
   const studyQuestions = {
-    maths: { unit: "higher · algebra", title: "simplify the expression", text: "3x + 5x − 2", hint: "combine like terms" },
-    english: { unit: "language · reading", title: "which phrase sets the scene?", text: "beyond the distant hills", hint: "look for the descriptive detail" },
-    science: { unit: "biology · cells", title: "where does energy release happen?", text: "inside the mitochondria", hint: "think about cellular respiration" }
+    maths: [
+      { unit: "higher · algebra", title: "simplify the expression", text: "3x + 5x − 2", hint: "combine the like terms first", progress: 44 },
+      { unit: "higher · number", title: "write 0.375 as a fraction", text: "0.375 = ?", hint: "write it over 1000, then simplify", progress: 58 },
+      { unit: "higher · ratio", title: "share £48 in the ratio 5 : 3", text: "5 : 3 = £48", hint: "find the value of one part first", progress: 72 }
+    ],
+    english: [
+      { unit: "language · reading", title: "which phrase sets the scene?", text: "beyond the distant hills", hint: "look for the descriptive detail", progress: 68 },
+      { unit: "language · writing", title: "choose a precise verb", text: "the wind ____ through the trees", hint: "think about the sound and movement", progress: 76 },
+      { unit: "literature · analysis", title: "what does the contrast suggest?", text: "light against shadow", hint: "look at how the two images differ", progress: 85 }
+    ],
+    science: [
+      { unit: "biology · cells", title: "where does energy release happen?", text: "inside the mitochondria", hint: "think about cellular respiration", progress: 82 },
+      { unit: "chemistry · particles", title: "what happens when a solid melts?", text: "solid → liquid", hint: "the particles gain energy and move more freely", progress: 88 },
+      { unit: "physics · energy", title: "which store increases as an object rises?", text: "gravitational potential", hint: "think about height above the ground", progress: 94 }
+    ]
   };
+  let activeStudySubject = "maths";
+  let studyQuestionIndex = 0;
+  function renderStudyQuestion(animate = true) {
+    const question = studyQuestions[activeStudySubject][studyQuestionIndex];
+    studyUnit.textContent = question.unit;
+    studyQuestionTitle.textContent = question.title;
+    studyQuestionText.textContent = question.text;
+    studyQuestionHint.setAttribute("aria-expanded", "false");
+    studyQuestionHint.textContent = "show hint";
+    studyQuestionHintCopy.textContent = question.hint;
+    studyQuestionHintCopy.hidden = true;
+    $(".question-progress i").style.width = question.progress + "%";
+    if (animate && !reducedMotion.matches) {
+      studyQuestionCard.animate?.(
+        [{ opacity: .55, transform: "translateY(5px) scale(.99)", filter: "blur(4px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }],
+        { duration: 360, easing: "cubic-bezier(.18,1,.32,1)" }
+      );
+    }
+  }
   studySubjects.forEach((button) => {
     button.addEventListener("click", () => {
       const subject = button.dataset.subject;
-      const question = studyQuestions[subject];
-      if (!question) return;
+      if (!studyQuestions[subject]) return;
+      activeStudySubject = subject;
+      studyQuestionIndex = 0;
       studyApp.dataset.subject = subject;
       studySubjects.forEach((item) => {
         const selected = item === button;
         item.classList.toggle("is-current", selected);
         item.setAttribute("aria-pressed", String(selected));
       });
-      studyUnit.textContent = question.unit;
-      studyQuestionTitle.textContent = question.title;
-      studyQuestionText.textContent = question.text;
-      studyQuestionHint.textContent = question.hint;
-      $(".question-progress i").style.width = subject === "maths" ? "44%" : subject === "english" ? "68%" : "82%";
+      renderStudyQuestion();
     });
   });
+  studyQuestionHint.addEventListener("click", () => {
+    const revealed = studyQuestionHint.getAttribute("aria-expanded") !== "true";
+    studyQuestionHint.setAttribute("aria-expanded", String(revealed));
+    studyQuestionHint.textContent = revealed ? "hide hint" : "show hint";
+    studyQuestionHintCopy.hidden = !revealed;
+  });
+  studyNext.addEventListener("click", () => {
+    studyQuestionIndex = (studyQuestionIndex + 1) % studyQuestions[activeStudySubject].length;
+    renderStudyQuestion();
+  });
+  renderStudyQuestion(false);
   studyViews.forEach((button) => {
     button.addEventListener("click", () => {
       studyViews.forEach((item) => {
@@ -378,7 +451,7 @@
       };
       localStorage.setItem(boardStorageKey, JSON.stringify(data));
     } catch (error) {
-      console.warn("Fleed board could not be saved in this browser.", error);
+      console.warn("fleed board could not be saved in this browser.", error);
     }
   }
 
@@ -397,13 +470,13 @@
     note.style.left = x + "px";
     note.style.top = y + "px";
     note.style.setProperty("--note-angle", (((notes.length % 5) - 2) * 0.55) + "deg");
-    note.setAttribute("aria-label", "Idea note");
+    note.setAttribute("aria-label", "idea note");
 
     const top = document.createElement("div");
     top.className = "note-top";
     const grip = document.createElement("div");
     grip.className = "note-grip";
-    grip.setAttribute("aria-label", "Drag note");
+    grip.setAttribute("aria-label", "drag note");
     grip.setAttribute("role", "button");
     grip.tabIndex = 0;
     for (let i = 0; i < 3; i += 1) {
@@ -413,7 +486,7 @@
     const remove = document.createElement("button");
     remove.className = "note-remove";
     remove.type = "button";
-    remove.setAttribute("aria-label", "Delete note");
+    remove.setAttribute("aria-label", "delete note");
     remove.textContent = "×";
     top.append(grip, remove);
 
@@ -422,8 +495,8 @@
     body.contentEditable = "true";
     body.setAttribute("role", "textbox");
     body.setAttribute("aria-multiline", "true");
-    body.setAttribute("aria-label", "Idea");
-    body.dataset.placeholder = "A thought…";
+    body.setAttribute("aria-label", "idea");
+    body.dataset.placeholder = "a thought…";
     body.spellcheck = true;
     body.textContent = text;
 
@@ -476,7 +549,7 @@
           .slice(0, 100);
       }
     } catch (error) {
-      console.warn("Fleed board data could not be read.", error);
+      console.warn("fleed board data could not be read.", error);
     }
     updateBoardHint();
     applyBoardView();

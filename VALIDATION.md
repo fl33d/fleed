@@ -10,10 +10,10 @@ the playwright review covers 390px, 768px, 1024px and 1440px viewports and check
 - one active product preview and two peripheral, blurred preview layers.
 - product switching through the dock and previous/next controls.
 - dock arrow-key navigation and active-state updates.
-- fleed preview page and style controls.
-- studeed preview subject and workspace controls.
+- fleed preview page, style, typography, palette and layout controls.
+- studeed preview subject and workspace controls, hint reveal and question cycling.
 - code preview file selection and assistant-panel toggle.
-- pointer parallax response.
+- pointer parallax, layered glass blur and ambient motion.
 - no horizontal overflow and no off-screen dock at supported viewport sizes.
 - hidden infinite idea board, local note persistence, panning, zooming, drawing and erasing.
 - no uncaught browser javascript errors.
