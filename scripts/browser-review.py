@@ -30,7 +30,7 @@ with sync_playwright() as p:
 
     script_response = page.request.get(BASE.rstrip("/") + "/portal-enhancements.js")
     assert script_response.ok, "The portal interaction script did not load"
-    script_source = script_response.text
+    script_source = script_response.text()
     assert "previews/gallery/" not in script_source, "Interaction script still references old screenshot assets"
     assert 'name: "studeed"' in script_source, "Project data brand must be lowercase studeed"
 
