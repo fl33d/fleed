@@ -11,6 +11,7 @@
   const dock = $(".project-dock");
   const progress = $(".reading-progress span");
   let requestedProject = null;
+  let requestedProjectTimer = null;
 
   function setActiveProject(project) {
     if (!project || !dock) return;
@@ -26,16 +27,7 @@
       const visible = entries
         .filter((entry) => entry.isIntersecting)
         .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (requestedProject) {
-        const requestedEntry = entries.find((entry) =>
-          entry.target.dataset.project === requestedProject && entry.isIntersecting
-        );
-        if (requestedEntry) {
-          setActiveProject(requestedProject);
-          requestedProject = null;
-        }
-        return;
-      }
+      if (requestedProject) return;
       if (visible) setActiveProject(visible.target.dataset.project);
     }, { rootMargin: "-36% 0px -48% 0px", threshold: [0, .1, .25, .5, .75] });
     sections.forEach((section) => sectionObserver.observe(section));
@@ -56,6 +48,16 @@
     item.addEventListener("click", () => {
       requestedProject = item.dataset.project;
       setActiveProject(requestedProject);
+      window.clearTimeout(requestedProjectTimer);
+      requestedProjectTimer = window.setTimeout(() => {
+        requestedProject = null;
+        const marker = window.innerHeight * .42;
+        const current = sections.find((section) => {
+          const rect = section.getBoundingClientRect();
+          return rect.top <= marker && rect.bottom > marker;
+        });
+        if (current) setActiveProject(current.dataset.project);
+      }, 1800);
     });
     item.addEventListener("keydown", (event) => {
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
