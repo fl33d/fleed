@@ -1,49 +1,63 @@
-# Fleed — projects-first interaction direction
+# Fleed — ecosystem portal design review
 
-## Design intent
+## Product definition
 
-Keep the entry point quiet and let the work and interaction carry the personality. The first view is only the Projects heading and three project names. The dock is one continuous glass surface with the wordmarks Fleed, studeed and Code — no symbols, lettermarks, app-icon tiles or faux product badges.
+Fleed.app is the entry point to an ecosystem of independently usable products. It is not a personal portfolio, client-work portfolio or agency showcase. The primary job is to help a returning visitor recognise and launch the right Fleed product quickly.
 
-The type system is system-first and editorial: a tightly tracked, large sans for project names, restrained supporting text, and carefully sized interface labels. Use Apple-like clarity without imitating Apple's marketing pages.
+## Design council — separate review passes
 
-## References inspected
+### Product and information architecture
 
-- **natsha.me** — the live page presents a clear developer identity, strongly structured career and project material, and gives projects visual evidence rather than generic feature cards. Adapt the confidence of its work presentation and the relationship between typography and project imagery; do not reproduce its sections or copy.
-  https://natsha.me/
-- **Rauno Freiberg's portfolio** — the homepage communicates the person and their practice with concise typography and a compact route into projects, writing and experiments. The projects page itself is a simple chronological list. The broader portfolio demonstrates that the interaction craft can be the visual identity.
-  https://rauno.me/
-  https://rauno.me/projects
-- **Rauno, Invisible Details of Interaction Design** — interactions should respond to intent, preserve spatial context, remain interruptible, and use a familiar metaphor before inventing a gesture.
-  https://rauno.me/craft/interaction-design
-- **Rauno, Novelty** — reserve conspicuous novelty for a small number of moments; familiar, frequently repeated controls should stay quick and unobtrusive.
-  https://rauno.me/craft/novelty
-- **Obys Experiment Space** — an experimental archive can have its own personality and pacing without adding generic agency metadata.
-  https://experiment.obys.agency/
-- **Gil Huybrecht** — a project-led page can make the work itself respond to pointer position. Adapt that into a contained preview treatment instead of a full-page video strip.
-  https://gilhuybrecht.com/
-- **Apple Human Interface Guidelines: Motion** — motion should explain state and follow the user's gesture.
-  https://developer.apple.com/design/human-interface-guidelines/foundations/motion
-- **Craft** — a small floating tool surface can remain quiet while retaining a clear active state. Adapt that as typography and one shared selection surface, not an icon dock.
-  https://www.craft.do/
+**Finding:** A project detail modal creates an unnecessary inspection step between the visitor and the product. That is appropriate for a portfolio case study, not for an ecosystem launcher.
 
-## Placeholder artwork
+**Decision:** The three project names are direct links, and the dock is a second, compact route to those same destinations. Each launches in a new tab so fleed.app remains available as the app switcher. Code links to its source repository until the public app is deployed; this is stated in accessible link text and repository documentation, not as a fake live destination.
 
-The current visuals are original CSS artwork, explicitly temporary and not representations of current app screens:
-- **Fleedfolio:** tactile editorial paper planes and print-like layers.
-- **studeed:** learning geometry, cool paper, and small warm details.
-- **Code:** dark, layered system panels, fine grid lines and signal arcs.
+### Art direction
 
-These visual directions can be replaced later with freshly captured product material. The homepage must not use the old gallery screenshot files.
+**Finding:** A bare typographic list with hidden hover images looks unfinished at rest; a set of isolated image cards reads like a portfolio grid. Neither communicates that the products belong to one ecosystem.
 
-## Interaction system
+**Decision:** Use one continuous visual stage. At rest, it contains a composed abstract cluster made from the three product material languages. Hover or keyboard focus reconfigures the same stage into a project-specific composition. Keep it as artwork, not a fabricated product screenshot.
 
-- Three text-only dock labels: Fleed, studeed, Code. A single selection surface slides under the active label; the item responds slightly to pointer proximity. No individual app icons.
-- Hover previews reveal a contained abstract artwork with restrained pointer-linked depth.
-- Project details open in one focused dialog. Escape and the close button dismiss it.
-- The hidden infinite idea board remains a small easter egg. It supports editable notes, panning, zoom, drawing and local browser persistence.
-- No autoplay, continuous ambient animation, scroll hijacking, custom cursor, search or command palette.
-- Respect reduced motion and reduced transparency.
+### Interaction and motion
 
-## Product truth
+**Finding:** A dock with an active selection pill implies an in-page tab state, while this dock launches other apps. The old scroll-based selected item could also highlight the wrong product on short mobile screens.
 
-Fleedfolio and studeed link to their existing public destinations. Code remains in development and links only to its source repository. Do not imply that the preview art is a current product screenshot.
+**Decision:** Remove the active indicator and scroll tracking. The dock consists only of the names Fleed, studeed and Code. Use brief hover/focus feedback and a pointer-responsive stage; no continuous animations, custom cursor, parallax scroll hijacking or compulsory transition.
+
+### Accessibility
+
+- Project links are semantic anchors and work with pointer, keyboard and assistive technology.
+- The stage is decorative and hidden from the accessibility tree; the project names remain the meaningful controls.
+- The dock targets are at least 44px high, with visible focus styles.
+- Keyboard focus reveals the same visual stage as pointer hover.
+- Reduced-motion settings remove entrance and pointer movement.
+- External links open in a new tab with rel=noopener noreferrer.
+
+### Implementation and performance
+
+Use CSS artwork and transforms rather than a heavyweight 3D runtime. There are no remote image dependencies or stale gallery screenshots. The hidden idea board remains browser-local. The shared stage changes only in response to input and is otherwise still.
+
+## References and research
+
+- **Mohammed Natsha — natsha.me:** the indexed site positions itself around building interactive applications and groups technical capability into clear domains such as Backend, Cloud & DevOps, and Frontend & Design. Its relevance here is product/engineering credibility and purposeful grouping, not a template to copy. https://natsha.me/
+- **Rauno Freiberg — rauno.me:** a concise identity, compact navigation and a simple projects index show that personality can come from typography and interaction craft rather than extra sections. https://rauno.me/ and https://rauno.me/projects
+- **Rauno — Web Interface Guidelines:** recommends restrained, immediate motion, explicit focus states, keyboard navigation for sequential lists, and avoiding motion on frequent low-novelty actions. https://interfaces.rauno.me/
+- **Rauno — Invisible Details of Interaction Design:** motion should follow user intent, preserve spatial consistency, and remain interruptible. https://rauno.me/craft/interaction-design
+- **Rauno — Novelty:** save conspicuous novelty for occasional moments; repeated interactions should feel quick rather than performative. https://rauno.me/craft/novelty
+- **Obys Experiment Space:** an example of a distinct visual world with strong atmosphere and a memorable typographic frame. Borrow the confidence, not the desktop-only behavior or its branding. https://experiment.obys.agency/
+- **Gil Huybrecht:** an example of using the project presentation itself as an interactive surface. Adapt the pointer-aware reveal in a contained way. https://gilhuybrecht.com/
+- **Awwwards — Featured Projects:** the featured-project pattern uses a straightforward list with a contextual media preview, making the work discoverable without turning the page into a grid of cards. https://www.awwwards.com/inspiration/thumbnail-submission-64eb20ff04248079417609
+- **Awwwards — Project List to Project Page:** a compact list establishes clear project navigation and selection. https://www.awwwards.com/inspiration/project-list-to-project-page-design-is-funny
+- **Webflow — Smooth interactions:** highlights Macaspac Studio's hover preview on a project list and Ordinary Folk's small interactions that add personality without overwhelming the page. https://webflow.com/blog/february-2023-projects
+- **Apple Human Interface Guidelines — Motion:** custom motion should be purposeful, brief, precise, optional and responsive to the user's actual gesture. https://developer.apple.com/design/human-interface-guidelines/motion
+- **Apple Human Interface Guidelines — Design principles:** clear hierarchy, familiarity, consistent feedback, accessibility and focused simplicity. https://developer.apple.com/design/human-interface-guidelines/design-principles
+- **W3C — WCAG 2.2:** provides the accessibility baseline for keyboard operation, focus appearance, reflow and target size. https://www.w3.org/TR/WCAG22/
+
+## Placeholder art direction
+
+- **Fleedfolio:** layered editorial paper and print-like planes.
+- **studeed:** calm learning geometry, cool paper and warmer points of focus.
+- **Code:** dark system planes, fine grid and muted signal paths.
+- **Ecosystem rest state:** combine these three materials into one composed field. This reinforces that the products are related without inventing a logo.
+
+All of these are temporary CSS artwork. They are not current product screenshots.

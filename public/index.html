@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f8fa">
-  <meta name="description" content="Projects built across the Fleed ecosystem.">
+  <meta name="description" content="Explore the Fleed ecosystem.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Projects — Fleed">
-  <meta property="og:description" content="Projects built across the Fleed ecosystem.">
+  <meta property="og:description" content="Explore the Fleed ecosystem.">
   <meta property="og:url" content="https://fleed.app/">
   <title>Projects — Fleed</title>
   <link rel="canonical" href="https://fleed.app/">
@@ -17,99 +17,48 @@
 </head>
 <body>
   <main class="home" id="top">
-    <h1 class="page-title" id="projects-title">Projects</h1>
+    <div class="portal-layout">
+      <section class="project-rail" aria-label="Fleed ecosystem">
+        <h1 class="page-title" id="projects-title">Projects</h1>
+        <nav class="project-list" aria-label="Projects">
+          <a class="project-link" id="project-folio" data-project="folio" href="https://folio.fleed.app" target="_blank" rel="noopener noreferrer" aria-label="Fleedfolio, opens in a new tab">
+            <span class="project-name">Fleedfolio</span>
+            <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+          </a>
+          <a class="project-link" id="project-studeed" data-project="studeed" href="https://study.fleed.app" target="_blank" rel="noopener noreferrer" aria-label="studeed, opens in a new tab">
+            <span class="project-name">studeed</span>
+            <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+          </a>
+          <a class="project-link" id="project-code" data-project="code" href="https://github.com/fl33d/fleedai" target="_blank" rel="noopener noreferrer" aria-label="Code, in development — open source repository in a new tab">
+            <span class="project-name">Code</span>
+            <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+          </a>
+        </nav>
+      </section>
 
-    <section class="project-list" aria-label="Projects">
-      <article class="project-item" id="project-folio" data-project="folio" data-art="folio">
-        <button class="project-trigger" type="button" data-open-project="folio" aria-haspopup="dialog" aria-controls="project-dialog" aria-expanded="false">
-          <span class="project-name">Fleedfolio</span>
-          <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-        </button>
-        <div class="hover-preview" aria-hidden="true">
-          <div class="preview-art art-folio">
-            <i class="folio-sheet folio-sheet-back"></i>
-            <i class="folio-sheet folio-sheet-mid"></i>
-            <i class="folio-sheet folio-sheet-front"></i>
-            <i class="folio-disc"></i>
-            <i class="folio-cut"></i>
-            <i class="folio-thread"></i>
-          </div>
-        </div>
-      </article>
-
-      <article class="project-item" id="project-studeed" data-project="studeed" data-art="studeed">
-        <button class="project-trigger" type="button" data-open-project="studeed" aria-haspopup="dialog" aria-controls="project-dialog" aria-expanded="false">
-          <span class="project-name">studeed</span>
-          <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-        </button>
-        <div class="hover-preview" aria-hidden="true">
-          <div class="preview-art art-studeed">
-            <i class="study-tile study-tile-one"></i>
-            <i class="study-tile study-tile-two"></i>
-            <i class="study-tile study-tile-three"></i>
-            <i class="study-arc"></i>
-            <i class="study-dot study-dot-one"></i>
-            <i class="study-dot study-dot-two"></i>
-            <i class="study-ring"></i>
-          </div>
-        </div>
-      </article>
-
-      <article class="project-item" id="project-code" data-project="code" data-art="code">
-        <button class="project-trigger" type="button" data-open-project="code" aria-haspopup="dialog" aria-controls="project-dialog" aria-expanded="false">
-          <span class="project-name">Code</span>
-          <span class="project-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-        </button>
-        <div class="hover-preview" aria-hidden="true">
-          <div class="preview-art art-code">
-            <i class="code-pane code-pane-back"></i>
-            <i class="code-pane code-pane-mid"></i>
-            <i class="code-pane code-pane-front"></i>
-            <i class="code-wave code-wave-one"></i>
-            <i class="code-wave code-wave-two"></i>
-            <i class="code-node code-node-one"></i>
-            <i class="code-node code-node-two"></i>
-          </div>
-        </div>
-      </article>
-    </section>
-  </main>
-
-  <nav class="project-dock" aria-label="Project navigation">
-    <span class="dock-indicator" aria-hidden="true"></span>
-    <button class="dock-item" type="button" data-jump="folio" aria-label="Go to Fleedfolio" aria-current="false"><span>Fleed</span></button>
-    <button class="dock-item" type="button" data-jump="studeed" aria-label="Go to studeed" aria-current="false"><span>studeed</span></button>
-    <button class="dock-item" type="button" data-jump="code" aria-label="Go to Code" aria-current="false"><span>Code</span></button>
-  </nav>
-
-  <dialog class="project-dialog" id="project-dialog" aria-labelledby="detail-title">
-    <div class="dialog-card">
-      <div class="detail-visual" id="detail-visual">
-        <div class="detail-art art-folio" id="detail-art" aria-hidden="true">
-          <i class="folio-sheet folio-sheet-back"></i>
-          <i class="folio-sheet folio-sheet-mid"></i>
-          <i class="folio-sheet folio-sheet-front"></i>
-          <i class="folio-disc"></i>
-          <i class="folio-cut"></i>
-          <i class="folio-thread"></i>
-        </div>
-        <button class="detail-close" id="detail-close" type="button" aria-label="Close project details">
-          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
-        </button>
-      </div>
-      <div class="detail-content">
-        <p class="detail-category" id="detail-category"></p>
-        <h2 id="detail-title"></h2>
-        <p class="detail-description" id="detail-description"></p>
-        <p class="detail-status" id="detail-status"></p>
-        <div class="detail-stack" id="detail-stack"></div>
-        <div class="detail-actions">
-          <a class="detail-link detail-link-primary" id="detail-live" href="#" target="_blank" rel="noreferrer">Open project <span aria-hidden="true">↗</span></a>
-          <a class="detail-link detail-link-secondary" id="detail-source" href="#" target="_blank" rel="noreferrer">Source <span aria-hidden="true">↗</span></a>
+      <div class="ecosystem-stage" id="ecosystem-stage" data-active="ecosystem" aria-hidden="true">
+        <div class="stage-glow"></div>
+        <div class="stage-art art-ecosystem" id="stage-art">
+          <i class="ecosystem-orbit ecosystem-orbit-one"></i>
+          <i class="ecosystem-orbit ecosystem-orbit-two"></i>
+          <i class="ecosystem-paper ecosystem-paper-back"></i>
+          <i class="ecosystem-paper ecosystem-paper-front"></i>
+          <i class="ecosystem-study"></i>
+          <i class="ecosystem-system"></i>
+          <i class="ecosystem-signal ecosystem-signal-one"></i>
+          <i class="ecosystem-signal ecosystem-signal-two"></i>
+          <i class="ecosystem-node ecosystem-node-one"></i>
+          <i class="ecosystem-node ecosystem-node-two"></i>
         </div>
       </div>
     </div>
-  </dialog>
+  </main>
+
+  <nav class="project-dock" aria-label="Fleed apps">
+    <a class="dock-item" data-project="folio" href="https://folio.fleed.app" target="_blank" rel="noopener noreferrer" aria-label="Fleed — open Fleedfolio in a new tab"><span>Fleed</span></a>
+    <a class="dock-item" data-project="studeed" href="https://study.fleed.app" target="_blank" rel="noopener noreferrer" aria-label="studeed — open in a new tab"><span>studeed</span></a>
+    <a class="dock-item" data-project="code" href="https://github.com/fl33d/fleedai" target="_blank" rel="noopener noreferrer" aria-label="Code — in development, open source repository in a new tab"><span>Code</span></a>
+  </nav>
 
   <section class="idea-board" id="idea-board" aria-label="Infinite idea board" hidden>
     <div class="board-surface" id="board-surface">

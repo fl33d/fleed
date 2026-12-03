@@ -4,67 +4,56 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const stage = $("#ecosystem-stage");
+  let stageArt = $("#stage-art");
 
-  const projects = [
-    {
-      id: "folio",
-      name: "Fleedfolio",
-      category: "Portfolio builder",
-      status: "Live",
-      description: "A portfolio editor for shaping your page, bringing your work together and publishing a site that feels like yours.",
-      stack: ["React", "TypeScript", "TanStack Start", "Cloudflare Workers"],
-      url: "https://folio.fleed.app",
-      source: "https://github.com/fl33d/fleedfolio"
-    },
-    {
-      id: "studeed",
-      name: "studeed",
-      category: "Learning platform",
-      status: "Live",
-      description: "A focused GCSE learning space for practice, worked explanations and progress that stays in the browser.",
-      stack: ["TypeScript", "HTML", "CSS", "Cloudflare Workers"],
-      url: "https://study.fleed.app",
-      source: "https://github.com/fl33d/studeed"
-    },
-    {
-      id: "code",
-      name: "Code",
-      category: "AI development environment",
-      status: "In development",
-      description: "A local-first development environment for multi-model collaboration, project context and the path from idea to shipped software.",
-      stack: ["Python", "TypeScript", "React", "FastAPI", "LangGraph", "Docker"],
-      url: null,
-      source: "https://github.com/fl33d/fleedai"
-    }
-  ];
+  const artShapes = {
+    ecosystem: [
+      "ecosystem-orbit ecosystem-orbit-one",
+      "ecosystem-orbit ecosystem-orbit-two",
+      "ecosystem-paper ecosystem-paper-back",
+      "ecosystem-paper ecosystem-paper-front",
+      "ecosystem-study",
+      "ecosystem-system",
+      "ecosystem-signal ecosystem-signal-one",
+      "ecosystem-signal ecosystem-signal-two",
+      "ecosystem-node ecosystem-node-one",
+      "ecosystem-node ecosystem-node-two"
+    ],
+    folio: [
+      "folio-sheet folio-sheet-back",
+      "folio-sheet folio-sheet-mid",
+      "folio-sheet folio-sheet-front",
+      "folio-disc",
+      "folio-cut",
+      "folio-thread"
+    ],
+    studeed: [
+      "study-tile study-tile-one",
+      "study-tile study-tile-two",
+      "study-tile study-tile-three",
+      "study-arc",
+      "study-dot study-dot-one",
+      "study-dot study-dot-two",
+      "study-ring"
+    ],
+    code: [
+      "code-pane code-pane-back",
+      "code-pane code-pane-mid",
+      "code-pane code-pane-front",
+      "code-wave code-wave-one",
+      "code-wave code-wave-two",
+      "code-node code-node-one",
+      "code-node code-node-two"
+    ]
+  };
 
-  const projectDialog = $("#project-dialog");
-  const projectTriggers = $$("[data-open-project]");
-  const dock = $(".project-dock");
-  const dockItems = $$("[data-jump]");
-  let activeProject = "folio";
-
-  function setActiveProject(id) {
-    if (!projects.some((project) => project.id === id)) return;
-    activeProject = id;
-    dock.dataset.active = id;
-    dockItems.forEach((item) => {
-      const active = item.dataset.jump === id;
-      item.classList.toggle("is-active", active);
-      item.setAttribute("aria-current", active ? "location" : "false");
-    });
-  }
-
-  function makeArt(id) {
-    const names = {
-      folio: ["folio-sheet folio-sheet-back", "folio-sheet folio-sheet-mid", "folio-sheet folio-sheet-front", "folio-disc", "folio-cut", "folio-thread"],
-      studeed: ["study-tile study-tile-one", "study-tile study-tile-two", "study-tile study-tile-three", "study-arc", "study-dot study-dot-one", "study-dot study-dot-two", "study-ring"],
-      code: ["code-pane code-pane-back", "code-pane code-pane-mid", "code-pane code-pane-front", "code-wave code-wave-one", "code-wave code-wave-two", "code-node code-node-one", "code-node code-node-two"]
-    };
+  function createStageArt(id) {
     const art = document.createElement("div");
-    art.className = "detail-art art-" + id;
+    art.className = "stage-art art-" + id;
+    art.id = "stage-art";
     art.setAttribute("aria-hidden", "true");
-    names[id].forEach((classNames) => {
+    (artShapes[id] || artShapes.ecosystem).forEach((classNames) => {
       const shape = document.createElement("i");
       shape.className = classNames;
       art.append(shape);
@@ -72,118 +61,65 @@
     return art;
   }
 
-  function openProject(id) {
-    const project = projects.find((item) => item.id === id);
-    if (!project || projectDialog.open) return;
-
-    $("#detail-title").textContent = project.name;
-    $("#detail-category").textContent = project.category;
-    $("#detail-description").textContent = project.description;
-    $("#detail-status").textContent = project.status;
-    $("#detail-status").dataset.status = project.status === "Live" ? "live" : "building";
-
-    const visual = $("#detail-visual");
-    visual.dataset.art = project.id;
-    $(".detail-art", visual).replaceWith(makeArt(project.id));
-
-    const stack = $("#detail-stack");
-    stack.replaceChildren();
-    project.stack.forEach((label) => {
-      const tag = document.createElement("span");
-      tag.textContent = label;
-      stack.append(tag);
-    });
-
-    const live = $("#detail-live");
-    live.hidden = !project.url;
-    if (project.url) {
-      live.href = project.url;
-      live.firstChild.textContent = "Open project ";
-    } else {
-      live.removeAttribute("href");
-    }
-    $("#detail-source").href = project.source;
-
-    projectTriggers.forEach((trigger) => {
-      trigger.setAttribute("aria-expanded", String(trigger.dataset.openProject === id));
-    });
-    setActiveProject(id);
-    projectDialog.showModal();
+  let activeStage = "ecosystem";
+  function setStage(id) {
+    if (!artShapes[id] || activeStage === id) return;
+    activeStage = id;
+    stage.dataset.active = id;
+    const nextArt = createStageArt(id);
+    stageArt.replaceWith(nextArt);
+    stageArt = nextArt;
   }
 
-  projectTriggers.forEach((trigger) => {
-    trigger.addEventListener("click", () => openProject(trigger.dataset.openProject));
+  const projectLinks = $$(".project-link[data-project]");
+  const dockItems = $$(".dock-item[data-project]");
+  const projectList = $(".project-list");
+  const portalLayout = $(".portal-layout");
+  const dock = $(".project-dock");
+
+  projectLinks.forEach((link) => {
+    const id = link.dataset.project;
+    link.addEventListener("pointerenter", () => setStage(id));
+    link.addEventListener("focus", () => setStage(id));
   });
-  $("#detail-close").addEventListener("click", () => projectDialog.close());
-  projectDialog.addEventListener("click", (event) => {
-    if (event.target === projectDialog) projectDialog.close();
+  portalLayout.addEventListener("pointerleave", () => {
+    if (!projectList.contains(document.activeElement)) setStage("ecosystem");
   });
-  projectDialog.addEventListener("close", () => {
-    projectTriggers.forEach((trigger) => trigger.setAttribute("aria-expanded", "false"));
+  projectList.addEventListener("focusout", (event) => {
+    if (!event.relatedTarget || !projectList.contains(event.relatedTarget)) setStage("ecosystem");
   });
 
-  setActiveProject("folio");
-  dockItems.forEach((item, index) => {
-    item.addEventListener("click", () => {
-      const target = $("#project-" + item.dataset.jump);
-      if (!target) return;
-      setActiveProject(item.dataset.jump);
-      target.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "center" });
-    });
-    item.addEventListener("keydown", (event) => {
-      if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-      event.preventDefault();
-      const direction = event.key === "ArrowRight" ? 1 : -1;
-      const next = (index + direction + dockItems.length) % dockItems.length;
-      dockItems[next].focus();
-      dockItems[next].click();
-    });
-  });
-
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (visible && !projectDialog.open) setActiveProject(visible.target.dataset.project);
-    }, { rootMargin: "-28% 0px -48% 0px", threshold: [0.1, 0.35, 0.6] });
-    $$(".project-item").forEach((item) => observer.observe(item));
-  }
-
-  $$(".project-item").forEach((item) => {
-    const preview = $(".hover-preview", item);
-    const art = $(".preview-art", item);
-    item.addEventListener("pointermove", (event) => {
-      if (event.pointerType !== "mouse" || !preview || !art) return;
-      const rect = item.getBoundingClientRect();
-      const x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2));
-      const y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2));
-      preview.style.setProperty("--tilt-x", (y * -2).toFixed(2) + "deg");
-      preview.style.setProperty("--tilt-y", (x * 2.8).toFixed(2) + "deg");
-      art.style.setProperty("--px", x.toFixed(2));
-      art.style.setProperty("--py", y.toFixed(2));
-    });
-    item.addEventListener("pointerleave", () => {
-      if (!preview || !art) return;
-      preview.style.setProperty("--tilt-x", "0deg");
-      preview.style.setProperty("--tilt-y", "0deg");
-      art.style.setProperty("--px", "0");
-      art.style.setProperty("--py", "0");
-    });
-  });
-
-  dock.addEventListener("pointermove", (event) => {
-    if (event.pointerType !== "mouse") return;
-    dockItems.forEach((item) => {
-      const rect = item.getBoundingClientRect();
-      const center = rect.left + rect.width / 2;
-      const proximity = Math.max(0, 1 - Math.abs(event.clientX - center) / 112);
-      item.style.setProperty("--dock-near", proximity.toFixed(3));
-    });
+  dockItems.forEach((link) => {
+    const id = link.dataset.project;
+    link.addEventListener("pointerenter", () => setStage(id));
+    link.addEventListener("focus", () => setStage(id));
   });
   dock.addEventListener("pointerleave", () => {
-    dockItems.forEach((item) => item.style.setProperty("--dock-near", "0"));
+    if (!dock.contains(document.activeElement)) setStage("ecosystem");
   });
+  dock.addEventListener("focusout", (event) => {
+    if (!event.relatedTarget || !dock.contains(event.relatedTarget)) setStage("ecosystem");
+  });
+
+  stage.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || reducedMotion.matches) return;
+    const rect = stage.getBoundingClientRect();
+    const x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - .5) * 2));
+    const y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - .5) * 2));
+    stageArt.style.setProperty("--px", x.toFixed(3));
+    stageArt.style.setProperty("--py", y.toFixed(3));
+    stageArt.style.setProperty("--stage-x", (y * -1.4).toFixed(2) + "deg");
+    stageArt.style.setProperty("--stage-y", (x * 1.8).toFixed(2) + "deg");
+  });
+  stage.addEventListener("pointerleave", () => {
+    stageArt.style.setProperty("--px", "0");
+    stageArt.style.setProperty("--py", "0");
+    stageArt.style.setProperty("--stage-x", "0deg");
+    stageArt.style.setProperty("--stage-y", "0deg");
+  });
+
+  /* The dock and project list are direct launch points. Code currently opens its source
+     repository because the public Code application is not yet deployed. */
 
   /* The board is intentionally hidden: click the Projects title five times. */
   const board = $("#idea-board");
