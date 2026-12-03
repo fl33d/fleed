@@ -124,8 +124,17 @@ with sync_playwright() as p:
     expect(page.locator('.layout-option[data-layout="wide"]')).to_have_attribute("aria-pressed", "true")
 
     # Pointer tracking should be responsive and return to rest.
-    page.mouse.move(850, 420)
-    page.mouse.move(1060, 510, steps=6)
+    pointer_bounds = page.locator("#preview-field").bounding_box()
+    assert pointer_bounds, "Preview field has no browser bounds"
+    page.mouse.move(
+        pointer_bounds["x"] + pointer_bounds["width"] * .36,
+        pointer_bounds["y"] + pointer_bounds["height"] * .36
+    )
+    page.mouse.move(
+        pointer_bounds["x"] + pointer_bounds["width"] * .68,
+        pointer_bounds["y"] + pointer_bounds["height"] * .68,
+        steps=6
+    )
     tilt = page.locator("#preview-field").evaluate("(node) => getComputedStyle(node).getPropertyValue('--pointer-x').trim()")
     assert tilt and tilt != "0", "Preview did not respond to pointer movement"
     page.mouse.move(20, 20)
