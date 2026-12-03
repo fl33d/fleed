@@ -1,27 +1,20 @@
 # Validation
 
-## Automated browser review
+## Browser review
 
-The browser review covers the page at 390px, 768px, 1024px and 1440px, including:
+The Playwright review checks 390px, 768px, 1024px and 1440px widths for:
 
-- Project grid and authentic screenshot visibility.
-- Live, local and other filters.
-- Grid/list layout switching and selected control state.
-- Fleedfolio and StudeeD public links.
-- Code's in-development state and source-only destination.
-- Screenshot viewer navigation and Escape dismissal.
-- Keyboard search and focus placement.
-- Technologies navigation and mobile menu operation.
-- No horizontal overflow or uncaught browser errors.
+- Projects-only entry point and exactly three project rows.
+- No horizontal overflow.
+- Preview image loading and hover presentation.
+- Fleedfolio and StudeeD live links; Code remains source-only and marked in development.
+- Project detail dialog opening and Escape dismissal.
+- Dock navigation.
+- Hidden board reveal, note editing, browser-local persistence, pan, zoom, drawing and erasing.
+- No uncaught browser JavaScript errors.
 
-The test writes screenshots and a results file to `visual-review/`.
+Screenshots and a results summary are written to visual-review/.
 
-## Static checks
+## Release
 
-- `node --check public/portal-enhancements.js`
-- `git diff --check`
-- Local static responses for `/`, `/portal-enhancements.css`, `/portal-enhancements.js` and the three project captures.
-
-## Release boundary
-
-A passing pull-request review does not deploy the site. Production deployment runs on pushes to `main` when the `CLOUDFLARE_API_TOKEN` repository secret is configured. Confirm the workflow result and verify `https://fleed.app` before describing the design as live.
+The production workflow deploys on pushes to main when CLOUDFLARE_API_TOKEN is configured. A green browser review alone does not mean the site is live. Confirm the deploy workflow and check the public page content after release.
