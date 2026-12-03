@@ -87,9 +87,9 @@ with sync_playwright() as p:
 
     page.locator("#board-draw").click()
     expect(page.locator("#board-draw")).to_have_attribute("aria-pressed", "true")
-    page.mouse.move(650, 580)
+    page.mouse.move(1200, 700)
     page.mouse.down()
-    page.mouse.move(690, 610, steps=5)
+    page.mouse.move(1240, 730, steps=5)
     page.mouse.up()
     drawing_saved = page.evaluate("JSON.parse(localStorage.getItem('fleed-idea-board-v1'))")
     assert len(drawing_saved["strokes"]) >= 1, "Whiteboard stroke did not save"
