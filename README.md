@@ -1,36 +1,42 @@
-# Fleed
+# fleed
 
-Fleed.app is the front door to the Fleed ecosystem — a small product portal, not a personal portfolio or case-study archive.
+fleed.app is the editorial home of the fleed ecosystem. It introduces three independent products through a shared visual system and their own interface previews.
 
-The first screen opens on Projects. One product is presented at a time, and the text dock switches between Fleed, studeed and Code. The main action takes visitors directly into the selected product.
+## products
 
-## Ecosystem
+- **fleed** — portfolio and website creation. Live at https://folio.fleed.app/
+- **studeed** — gcse practice, worked explanations and flashcards. Live at https://study.fleed.app/
+- **code** — a local-first, multi-model software-development workflow. The current project source is https://github.com/fl33d/fleedai; a public launch URL is not advertised here.
 
-- **Fleedfolio** — portfolio builder, live at https://folio.fleed.app
-- **studeed** — learning platform, live at https://study.fleed.app
-- **Code** — AI development environment, in development; source at https://github.com/fl33d/fleedai
+## portal
 
-## Visuals
+The portal uses a continuous editorial layout rather than a one-at-a-time product switcher:
 
-The three project scenes are original CSS placeholder artwork. They are intentionally not presented as screenshots of the current applications. Replace them with current product captures when those are ready. The old gallery screenshots are not loaded by the page or interaction script.
+- an introductory hero and project index;
+- three distinct product sections, each with descriptive context and an interface preview;
+- a persistent text-only product dock that scrolls to each section;
+- a restrained reading-progress indicator and scroll reveals.
 
-## Interaction
+The product previews are authored HTML/CSS examples, not live captures or controls for the production products. They are labelled as interface previews. The fleed preview demonstrates page, style, typography, palette and layout states. The studeed preview demonstrates subject selection, hints and question progression. The code preview communicates the local-first task workflow.
 
-- The stage always shows the selected project and its direct launch action.
-- The dock is the only project selector. It uses the names Fleed, studeed and Code, without icon tiles or faux logos.
-- The dock supports pointer use, focus and left/right plus Home/End keyboard navigation.
-- The stage artwork responds subtly to pointer movement on fine-pointer devices.
-- Click the Projects heading five times to reveal the hidden infinite idea board. Alt+Shift+B is its keyboard alternative.
-- The board supports panning, trackpad/mouse-wheel zoom, editable notes, freehand drawing and local browser persistence. It does not upload or share board content.
+The page uses no generated imagery. The decorative elements and previews are built with HTML and CSS.
 
-There is no second project list, case-study dialog, search box, command palette, filter bar, metrics strip, technology section or extra marketing copy.
+## interaction and accessibility
 
-## Local development
+- Product dock links scroll to the relevant section and update their active state.
+- The dock supports arrow keys, Home and End.
+- Product-preview controls use buttons and expose their current state.
+- The hidden idea board remains available after clicking the projects heading five times or using Alt+Shift+B. Notes and drawings are stored in this browser only.
+- A skip link, visible keyboard focus and reduced-motion support are included.
 
-Run npm install, then npm run dev.
+All visible portal copy is lowercase.
+
+## local development
+
+Run `npm install`, then `npm run dev`.
 
 The local preview is available at http://localhost:8787.
 
-## Cloudflare
+## cloudflare
 
-The site is a separate static-assets Worker named fleed-portal for fleed.app. It does not replace the Fleedfolio or studeed Workers. The production workflow deploys on pushes to main when the CLOUDFLARE_API_TOKEN repository secret is configured.
+The site is a static-assets Worker named `fleed-portal` for https://fleed.app/. It does not replace the Fleedfolio or StudeeD Workers. Production deployment runs on pushes to `main` when the `CLOUDFLARE_API_TOKEN` repository secret is configured.
