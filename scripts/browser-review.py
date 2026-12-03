@@ -42,10 +42,13 @@ with sync_playwright() as playwright:
         check(page.locator(selector).get_attribute("href") == expected, f"wrong destination for {selector}")
 
     check(page.locator("img").count() == 0, "unexpected image element; product visuals should use available assets or authored interface components")
-    body_copy = page.locator("body").inner_text().lower()
+    # Code syntax is intentionally not prose; exclude the code sample from the UI-copy check.
+    body_copy = page.locator("body").inner_text()
+    code_sample = page.locator("#code-lines").inner_text()
+    visible_ui_copy = body_copy.replace(code_sample, "").lower()
     for prohibited in ("portfolio builder", "learning platform", "ai development environment", "in development"):
-        check(prohibited not in body_copy, f"obsolete descriptor still present: {prohibited}")
-    check(body_copy == page.locator("body").inner_text(), "visible page copy must be lowercase")
+        check(prohibited not in visible_ui_copy, f"obsolete descriptor still present: {prohibited}")
+    check(body_copy.replace(code_sample, "") == visible_ui_copy, "visible interface copy must be lowercase")
 
     # Product navigation must scroll between sections instead of hiding the other products.
     page.locator('.dock-item[data-project="studeed"]').click()
