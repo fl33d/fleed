@@ -655,7 +655,8 @@ svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColo
 .study-sidebar,
 .study-main,
 .study-progress {
-  height: 100%;
+  height: auto;
+  align-self: stretch;
 }
 .study-sidebar {
   padding: 23px 11px 16px;
