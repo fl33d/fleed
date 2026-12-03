@@ -1157,3 +1157,9 @@ h1, h2, h3, h4, p { margin: 0; }
 .code-app.assistant-hidden .assistant-header {
   min-height: 24px;
 }
+
+
+/* At tablet widths the hero index remains the navigation; keep the floating dock out of the previews. */
+@media (max-width: 1100px) {
+  .project-dock { display: none; }
+}
