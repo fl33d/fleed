@@ -14,6 +14,7 @@ with sync_playwright() as p:
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     response = page.goto(BASE, wait_until="networkidle")
     assert response and response.status == 200
+    page.add_style_tag(content="html { scroll-behavior: auto !important; }")
     expect(page.locator("h1")).to_have_text("fleed.")
     expect(page.locator(".project")).to_have_count(3)
     expect(page.locator("#technologies")).to_be_visible()
@@ -57,12 +58,13 @@ with sync_playwright() as p:
     for width in (390, 768, 1024, 1440):
         page.set_viewport_size({"width": width, "height": 900})
         page.goto(BASE, wait_until="networkidle")
+        page.add_style_tag(content="html { scroll-behavior: auto !important; }")
         for image in page.locator(".project-visual img").all():
             image.scroll_into_view_if_needed()
             expect(image).to_have_js_property("complete", True)
             assert image.evaluate("(img) => img.naturalWidth") > 0, "project screenshot did not load"
-        page.evaluate("window.scrollTo(0, 0)")
-        page.wait_for_timeout(120)
+        page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
+        page.wait_for_function("window.scrollY === 0")
         metrics = page.evaluate("""() => ({
           body: document.body.scrollWidth,
           document: document.documentElement.scrollWidth,
