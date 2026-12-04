@@ -57,8 +57,12 @@ with sync_playwright() as p:
     for width in (390, 768, 1024, 1440):
         page.set_viewport_size({"width": width, "height": 900})
         page.goto(BASE, wait_until="networkidle")
-        await_ready = page.locator("#code img")
-        await_ready.wait_for(state="visible")
+        for image in page.locator(".project-visual img").all():
+            image.scroll_into_view_if_needed()
+            expect(image).to_have_js_property("complete", True)
+            assert image.evaluate("(img) => img.naturalWidth") > 0, "project screenshot did not load"
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(120)
         metrics = page.evaluate("""() => ({
           body: document.body.scrollWidth,
           document: document.documentElement.scrollWidth,
