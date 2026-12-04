@@ -461,7 +461,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   transform: rotate(22.5deg);
   clip-path: polygon(50% 0%,82% 15%,100% 50%,82% 85%,50% 100%,18% 85%,0% 50%,18% 15%);
 }
-.project-tab[data-project="fleedai"].is-selected::after {
+.project-tab[data-project="code"].is-selected::after {
   transform: rotate(45deg);
   clip-path: polygon(50% 0%,100% 50%,50% 100%,0% 50%);
 }

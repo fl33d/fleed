@@ -4,7 +4,7 @@
   const projects={
     folio:{name:'fleed',image:'/previews/gallery/folio-live-editor.webp',description:'a visual editor for building, shaping and publishing your own website.',open:'https://folio.fleed.app',openLabel:'open fleed',source:'https://github.com/fl33d/fleedfolio',sourceLabel:'source'},
     studeed:{name:'studeed',image:'/previews/gallery/studeed-subjects-wide.webp',description:'a learning space for gcse subjects, guided practice and revision.',open:'https://study.fleed.app',openLabel:'open studeed',source:'https://github.com/fl33d/studeed',sourceLabel:'source'},
-    code:{name:'code',image:'/previews/gallery/code-workspace.webp',description:'an ai-assisted software development environment for building with multiple models and tools.',open:'https://github.com/fl33d/code',openLabel:'view source',source:'https://github.com/fl33d/code',sourceLabel:'source'}
+    code:{name:'code',image:'/previews/gallery/code-workspace.webp',description:'an ai-assisted software development environment for building with multiple models and tools.',open:'https://github.com/fl33d/fleedai',openLabel:'view source',source:'https://github.com/fl33d/fleedai',sourceLabel:'source'}
   };
   const order=['folio','studeed','code'];
   const previews=order.map(id=>projects[id]);
@@ -192,7 +192,7 @@
       const response=await fetch(issueApi,{
         headers:{'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}
       });
-      if(!response.ok)throw new Error('Could not load the public board');
+      if(!response.ok)throw new Error('could not load the public board');
       const data=await response.json();
       const issues=Array.isArray(data)?data.filter(issue=>!issue.pull_request):[];
       ideaFeed.innerHTML=issues.length
