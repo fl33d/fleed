@@ -26,6 +26,7 @@ with sync_playwright() as p:
     for project, (image_src, href) in expected.items():
         section = page.locator("#" + project)
         expect(section.locator("img")).to_have_attribute("src", image_src)
+        section.locator("img").scroll_into_view_if_needed()
         expect(section.locator("img")).to_have_js_property("complete", True)
         natural_width = section.locator("img").evaluate("(img) => img.naturalWidth")
         assert natural_width > 0, f"{project} screenshot did not load"
@@ -70,7 +71,7 @@ with sync_playwright() as p:
         assert metrics["intro"]["width"] > 240
         assert metrics["firstImage"]["width"] > 160 and metrics["firstImage"]["height"] > 100
         assert metrics["tech"]["width"] > 220
-        page.screenshot(path=str(OUT / f"fleed-{width}.png", full_page=True)
+        page.screenshot(path=str(OUT / f"fleed-{width}.png"), full_page=True)
 
     assert not errors, "browser errors: " + " | ".join(errors)
     (OUT / "results.txt").write_text("PASS: editorial project stories, authentic screenshots, live/source links, viewer, search, idea board and 390/768/1024/1440 layouts.\n")
