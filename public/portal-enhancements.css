@@ -141,7 +141,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 }
 @media(max-width:680px){
   .topbar{height:62px;grid-template-columns:1fr auto;padding-inline:18px}
-  .main-nav{display:none}
+  .main-nav{justify-self:end;gap:clamp(10px,3vw,18px);display:flex;margin-right:clamp(12px,3vw,22px)}
+  .main-nav a{font-size:9px}
   .search-trigger{height:33px;padding:0 9px}
   .search-trigger span,.search-trigger kbd{display:none}
   .search-trigger svg{width:16px;height:16px}

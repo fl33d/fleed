@@ -47,7 +47,7 @@ with sync_playwright() as p:
     page.locator('[data-search-target="studeed"]').click()
     expect(page.locator("#search-dialog")).to_be_hidden()
 
-    page.keyboard.press("Alt+Shift+b")
+    page.locator("#idea-wall-open").click()
     expect(page.locator("#idea-board")).to_be_visible()
     page.locator("#board-add").click()
     expect(page.locator(".idea-note")).to_have_count(1)

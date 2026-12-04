@@ -316,6 +316,7 @@
     panStart = null;
     noteDrag = null;
   }
+  $("#idea-wall-open").addEventListener("click", openBoard);
 
   function addCenteredNote() {
     const offset = notes.length % 6;
