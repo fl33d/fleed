@@ -3,230 +3,171 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f4f3f0">
-  <meta name="description" content="a place to enter the fleed ecosystem.">
+  <meta name="theme-color" content="#f7f7f8">
+  <meta name="description" content="the fleed ecosystem — software for creating, learning and building.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="projects — fleed">
-  <meta property="og:description" content="a place to enter the fleed ecosystem.">
+  <meta property="og:title" content="fleed">
+  <meta property="og:description" content="software for creating, learning and building.">
   <meta property="og:url" content="https://fleed.app/">
-  <title>projects — fleed</title>
+  <title>fleed</title>
   <link rel="canonical" href="https://fleed.app/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/portal-enhancements.css">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-  <main class="portal" id="top">
-    <header class="portal-header">
-      <h1 class="page-title" id="projects-title">projects</h1>
-    </header>
+  <a class="skip-link" href="#projects">skip to projects</a>
 
-    <section class="ecosystem" id="ecosystem" data-active="folio" aria-label="fleed ecosystem">
-      <div class="ambient ambient-one" aria-hidden="true"></div>
-      <div class="ambient ambient-two" aria-hidden="true"></div>
-      <div class="ambient ambient-three" aria-hidden="true"></div>
+  <header class="topbar" id="top">
+    <a class="wordmark" href="#top" aria-label="fleed home">fleed<span>.</span></a>
+    <nav class="main-nav" aria-label="main navigation">
+      <a href="#projects">projects</a>
+      <a href="#technologies">technologies</a>
+      <a href="https://github.com/fl33d" target="_blank" rel="noreferrer">github <span aria-hidden="true">↗</span></a>
+    </nav>
+    <button class="search-trigger" id="search-open" type="button" aria-label="search projects">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+      <span>search</span><kbd>⌘ k</kbd>
+    </button>
+  </header>
 
-      <div class="product-copy" aria-live="polite" aria-atomic="true">
-        <div class="product-name-wrap">
-          <h2 class="product-name" id="product-name">fleed</h2>
+  <main class="site-shell">
+    <section class="intro" aria-labelledby="intro-title">
+      <div class="intro-overline">
+        <span>the fleed ecosystem</span>
+        <span>independent software</span>
+      </div>
+      <div class="intro-main">
+        <h1 id="intro-title">fleed<span>.</span></h1>
+        <p>three products for creating websites, learning, and building software.</p>
+      </div>
+      <div class="intro-bottom">
+        <span>projects and the tools behind them</span>
+        <a href="#projects">explore projects <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section class="projects-section" id="projects" aria-labelledby="projects-title">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">01 — 03</span>
+          <h2 id="projects-title">projects</h2>
         </div>
-        <a class="product-open" id="product-open" href="https://folio.fleed.app">
-          <span id="product-open-label">open fleed</span>
-          <span class="open-arrow" aria-hidden="true">↗</span>
-        </a>
+        <p>each one solves a different problem.</p>
       </div>
 
-      <div class="preview-field" id="preview-field" aria-label="interactive product previews">
-        <div class="preview-halo" aria-hidden="true"></div>
-
-        <article class="preview-window" id="preview-folio" data-project="folio" data-position="active" aria-label="fleed preview">
-          <div class="window-reflection" aria-hidden="true"></div>
-          <div class="mock-app folio-app" id="folio-app" data-palette="moss">
-            <header class="mock-bar folio-bar">
-              <div class="window-controls" aria-hidden="true"><i></i><i></i><i></i></div>
-              <span class="mock-wordmark">fleed</span>
-              <div class="mock-bar-actions" role="group" aria-label="fleed preview mode">
-                <button class="mock-tab is-current" type="button" data-folio-mode="site" aria-pressed="true">site</button>
-                <button class="mock-tab" type="button" data-folio-mode="style" aria-pressed="false">style</button>
-              </div>
-            </header>
-            <div class="folio-workspace">
-              <aside class="folio-sidebar">
-                <div class="sidebar-kicker">your site</div>
-                <div class="folio-pages" role="group" aria-label="site pages">
-                  <button class="folio-page is-current" type="button" data-folio-page="home" aria-pressed="true"><span class="page-glyph">⌂</span>home</button>
-                  <button class="folio-page" type="button" data-folio-page="work" aria-pressed="false"><span class="page-glyph">▧</span>work</button>
-                  <button class="folio-page" type="button" data-folio-page="about" aria-pressed="false"><span class="page-glyph">○</span>about</button>
-                </div>
-                <div class="sidebar-bottom"><span class="tiny-dot"></span> saved locally</div>
-              </aside>
-              <div class="folio-canvas">
-                <div class="folio-canvas-toolbar">
-                  <span id="folio-breadcrumb">home / desktop</span>
-                  <span class="canvas-zoom">100%</span>
-                </div>
-                <div class="folio-site" id="folio-site" data-type="serif" data-layout="balanced">
-                  <div class="folio-site-nav"><span>alex morgan</span><span>work&nbsp;&nbsp;&nbsp; about&nbsp;&nbsp;&nbsp; contact</span></div>
-                  <div class="folio-site-content">
-                    <span class="folio-overline">independent designer &amp; developer</span>
-                    <h3 id="folio-headline">make room<br>for what’s next.</h3>
-                    <p id="folio-description">thoughtful digital things, made with care.</p>
-                    <span class="folio-site-link">explore selected work <b>↗</b></span>
-                  </div>
-                  <div class="folio-site-art" aria-hidden="true"><span></span><i></i></div>
-                  <div class="folio-site-foot"><span>based in london</span><span>© 2026</span></div>
-                </div>
-              </div>
-              <aside class="folio-inspector">
-                <div class="inspector-heading" id="folio-inspector-heading">page settings</div>
-                <div class="inspector-label">typography</div>
-                <div class="type-choice">
-                  <button class="type-toggle" id="folio-type-toggle" type="button" aria-pressed="false" aria-label="toggle display type"><span class="type-serif">aa</span><span>display</span><span id="folio-type-label">serif</span></button>
-                </div>
-                <div class="inspector-label">colour</div>
-                <div class="colour-row" role="group" aria-label="choose a colour">
-                  <button class="colour-swatch is-current" type="button" data-palette="moss" aria-label="moss palette" aria-pressed="true"></button>
-                  <button class="colour-swatch" type="button" data-palette="clay" aria-label="clay palette" aria-pressed="false"></button>
-                  <button class="colour-swatch" type="button" data-palette="ocean" aria-label="ocean palette" aria-pressed="false"></button>
-                  <button class="colour-swatch" type="button" data-palette="plum" aria-label="plum palette" aria-pressed="false"></button>
-                </div>
-                <div class="inspector-rule"></div>
-                <div class="inspector-label">layout</div>
-                <div class="layout-choice" role="group" aria-label="choose a layout">
-                  <button class="layout-option is-current" type="button" data-layout="balanced" aria-label="balanced layout" aria-pressed="true"><span></span></button>
-                  <button class="layout-option" type="button" data-layout="wide" aria-label="wide layout" aria-pressed="false"><span></span></button>
-                  <button class="layout-option" type="button" data-layout="focus" aria-label="focused layout" aria-pressed="false"><span></span></button>
-                </div>
-              </aside>
-            </div>
+      <article class="project project-folio" id="folio" data-project="folio" data-search="fleed portfolio website builder editor publish react typescript">
+        <div class="project-copy">
+          <span class="project-number">01</span>
+          <h3>fleed</h3>
+          <p>a visual portfolio builder. edit the page itself, customise the design, preview your work, and publish it to your own address.</p>
+          <div class="project-actions">
+            <a class="project-primary" href="https://folio.fleed.app" target="_blank" rel="noreferrer">open fleed <span aria-hidden="true">↗</span></a>
+            <a class="project-secondary" href="https://github.com/fl33d/fleedfolio" target="_blank" rel="noreferrer">source</a>
           </div>
-        </article>
-
-        <article class="preview-window" id="preview-studeed" data-project="studeed" data-position="next" aria-label="studeed preview" aria-hidden="true" inert>
-          <div class="window-reflection" aria-hidden="true"></div>
-          <div class="mock-app study-app" id="studeed-app" data-subject="maths">
-            <header class="mock-bar study-bar">
-              <div class="window-controls" aria-hidden="true"><i></i><i></i><i></i></div>
-              <span class="mock-wordmark">studeed</span>
-              <div class="study-top-note">your learning space</div>
-            </header>
-            <div class="study-workspace">
-              <aside class="study-sidebar">
-                <div class="study-avatar">s</div>
-                <button class="study-side-item is-current" type="button" aria-pressed="true">overview</button>
-                <button class="study-side-item" type="button" aria-pressed="false">subjects</button>
-                <button class="study-side-item" type="button" aria-pressed="false">progress</button>
-                <div class="study-sidebar-foot">keep going.</div>
-              </aside>
-              <main class="study-main">
-                <div class="study-greeting"><span>your space</span><span class="study-date">today · 03 dec</span></div>
-                <h3>pick up where<br>you left off.</h3>
-                <div class="study-subjects" role="group" aria-label="choose a subject">
-                  <button class="subject-chip is-current" type="button" data-subject="maths" aria-pressed="true">maths</button>
-                  <button class="subject-chip" type="button" data-subject="english" aria-pressed="false">english</button>
-                  <button class="subject-chip" type="button" data-subject="science" aria-pressed="false">science</button>
-                </div>
-                <section class="study-question" aria-live="polite">
-                  <div class="question-meta"><span id="study-unit">higher · algebra</span><span class="question-mark">01</span></div>
-                  <h4 id="study-question-title">simplify the expression</h4>
-                  <p id="study-question-text">3x + 5x − 2</p>
-                  <div class="question-bottom">
-                    <div class="hint-control">
-                      <button class="study-hint" id="study-question-hint" type="button" aria-expanded="false">show hint</button>
-                      <span class="hint-copy" id="study-question-hint-copy" hidden></span>
-                    </div>
-                    <span class="question-progress"><i></i></span>
-                  </div>
-                </section>
-                <button class="study-next-row" id="study-next" type="button" aria-label="next question"><span>next question</span><span aria-hidden="true">↗</span></button>
-              </main>
-              <aside class="study-progress">
-                <div class="study-art-frame" aria-hidden="true">
-                  <div class="study-art-heading"><span>study / 01</span><span>↗</span></div>
-                  <div class="study-art-canvas">
-                    <div class="study-art-paper">
-                      <span class="study-art-paper-kicker">mathematics</span>
-                      <strong>3x + 5x</strong>
-                      <i></i>
-                      <span class="study-art-paper-note">simplify</span>
-                    </div>
-                    <span class="study-art-orbit"></span>
-                    <span class="study-art-number">01</span>
-                  </div>
-                  <div class="study-art-footer"><span></span><span></span><span></span></div>
-                </div>
-                <div class="progress-card">
-                  <span class="progress-label">this week</span>
-                  <strong>04<span>/07</span></strong>
-                  <div class="week-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                  <span class="progress-caption">sessions completed</span>
-                </div>
-                <div class="study-reminder"><span class="reminder-dot"></span><span>small steps add up.</span></div>
-              </aside>
-            </div>
-          </div>
-        </article>
-
-        <article class="preview-window" id="preview-code" data-project="code" data-position="previous" aria-label="code preview" aria-hidden="true" inert>
-          <div class="window-reflection" aria-hidden="true"></div>
-          <div class="mock-app code-app" id="code-app" data-view="assistant">
-            <header class="mock-bar code-bar">
-              <div class="window-controls" aria-hidden="true"><i></i><i></i><i></i></div>
-              <span class="mock-wordmark">code</span>
-              <div class="code-top-actions"><span class="code-branch">⌁ main</span><span class="code-save">all changes saved</span></div>
-            </header>
-            <div class="code-workspace">
-              <aside class="code-files">
-                <div class="code-files-label">project</div>
-                <button class="code-file is-current" type="button" data-code-file="app">⌘&nbsp; app.tsx</button>
-                <button class="code-file" type="button" data-code-file="styles">⌘&nbsp; styles.css</button>
-                <button class="code-file" type="button" data-code-file="route">⌘&nbsp; route.ts</button>
-                <div class="code-files-bottom"><span></span> local project</div>
-              </aside>
-              <main class="code-editor">
-                <div class="editor-tabs"><span class="editor-tab is-current" id="code-tab-name">app.tsx</span><span class="editor-tab-spacer"></span><span class="editor-dots">···</span></div>
-                <pre class="code-lines" id="code-lines"><span><i>01</i><b>const</b> project = <em>"fleed"</em>;</span>
-<span><i>02</i></span>
-<span><i>03</i><b>export function</b> <strong>portal</strong>() {</span>
-<span><i>04</i>  <b>return</b> (</span>
-<span><i>05</i>    &lt;<strong>main</strong> className=<em>"portal"</em>&gt;</span>
-<span><i>06</i>      &lt;<strong>workspace</strong> /&gt;</span>
-<span><i>07</i>    &lt;/<strong>main</strong>&gt;</span>
-<span><i>08</i>  );</span>
-<span><i>09</i>}</span></pre>
-                <div class="editor-cursor" aria-hidden="true"></div>
-              </main>
-              <aside class="code-assistant">
-                <div class="assistant-header"><span>assistant</span><button class="assistant-menu" type="button" aria-label="switch code panel">···</button></div>
-                <div class="assistant-message">
-                  <span class="assistant-avatar">c</span>
-                  <p id="code-assistant-copy">i’ve mapped the current structure. where should we take it next?</p>
-                </div>
-                <div class="assistant-prompt"><span>ask about your project</span><span>↗</span></div>
-                <div class="assistant-model"><span class="model-dot"></span> ready when you are</div>
-              </aside>
-            </div>
-          </div>
-        </article>
-
-        <div class="preview-arrows">
-          <button class="preview-arrow preview-previous" type="button" data-step="-1" aria-label="previous project">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>
-          </button>
-          <button class="preview-arrow preview-next" type="button" data-step="1" aria-label="next project">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg>
-          </button>
         </div>
+        <button class="project-visual" id="open-folio-image" type="button" data-viewer="0" aria-label="view fleed screenshot">
+          <img src="/previews/gallery/folio-live-editor.webp" alt="fleed portfolio editor showing the live page and editing controls" width="1600" height="900" fetchpriority="high">
+          <span class="visual-corner" aria-hidden="true">↗</span>
+        </button>
+      </article>
+
+      <article class="project project-studeed project-reverse" id="studeed" data-project="studeed" data-search="studeed learning gcse revision maths practice flashcards">
+        <button class="project-visual" id="open-studeed-image" type="button" data-viewer="1" aria-label="view studeed screenshot">
+          <img src="/previews/gallery/studeed-subjects-wide.webp" alt="studeed learning platform showing its subject selection interface" width="1600" height="900" loading="lazy" decoding="async">
+          <span class="visual-corner" aria-hidden="true">↗</span>
+        </button>
+        <div class="project-copy">
+          <span class="project-number">02</span>
+          <h3>studeed</h3>
+          <p>a browser-based learning platform for gcse revision. practise higher-tier maths, reveal hints and worked explanations, and keep your progress in your browser.</p>
+          <div class="project-actions">
+            <a class="project-primary" href="https://study.fleed.app" target="_blank" rel="noreferrer">open studeed <span aria-hidden="true">↗</span></a>
+            <a class="project-secondary" href="https://github.com/fl33d/studeed" target="_blank" rel="noreferrer">source</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="project project-code" id="code" data-project="code" data-search="code ai-assisted development environment multi model collaboration software engineering">
+        <div class="project-copy">
+          <span class="project-number">03</span>
+          <h3>code</h3>
+          <p>an ai-assisted development environment for planning, building and reviewing software with multiple models, tools, and a controlled orchestration layer.</p>
+          <div class="project-actions">
+            <a class="project-primary" href="https://github.com/fl33d/fleedai" target="_blank" rel="noreferrer">view source <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <button class="project-visual" id="open-code-image" type="button" data-viewer="2" aria-label="view code screenshot">
+          <img src="/previews/gallery/code-workspace.webp" alt="code development environment showing its workspace" width="1600" height="900" loading="lazy" decoding="async">
+          <span class="visual-corner" aria-hidden="true">↗</span>
+        </button>
+      </article>
+    </section>
+
+    <section class="technologies-section" id="technologies" aria-labelledby="technologies-title">
+      <div class="section-heading section-heading-compact">
+        <div>
+          <span class="section-kicker">the foundations</span>
+          <h2 id="technologies-title">technologies</h2>
+        </div>
+        <p>the stack changes with the problem.</p>
+      </div>
+      <div class="technology-list">
+        <article class="technology-row">
+          <h3>fleed</h3>
+          <p>react 19 <span>·</span> typescript <span>·</span> tailwind css <span>·</span> tanstack start <span>·</span> vite <span>·</span> cloudflare workers <span>·</span> d1</p>
+          <a href="https://github.com/fl33d/fleedfolio" target="_blank" rel="noreferrer" aria-label="fleed source">↗</a>
+        </article>
+        <article class="technology-row">
+          <h3>studeed</h3>
+          <p>typescript <span>·</span> html <span>·</span> css <span>·</span> browser storage <span>·</span> cloudflare workers ai</p>
+          <a href="https://github.com/fl33d/studeed" target="_blank" rel="noreferrer" aria-label="studeed source">↗</a>
+        </article>
+        <article class="technology-row">
+          <h3>code</h3>
+          <p>react <span>·</span> vite <span>·</span> python <span>·</span> fastapi <span>·</span> langgraph <span>·</span> postgresql <span>·</span> pgvector <span>·</span> docker</p>
+          <a href="https://github.com/fl33d/fleedai" target="_blank" rel="noreferrer" aria-label="code source">↗</a>
+        </article>
       </div>
     </section>
   </main>
 
-  <nav class="project-dock" aria-label="projects" data-active="folio">
-    <span class="dock-indicator" aria-hidden="true"></span>
-    <button class="dock-item" type="button" data-project="folio" aria-current="page"><span>fleed</span></button>
-    <button class="dock-item" type="button" data-project="studeed" aria-current="false"><span>studeed</span></button>
-    <button class="dock-item" type="button" data-project="code" aria-current="false"><span>code</span></button>
-  </nav>
+  <footer class="footer">
+    <a class="footer-wordmark" href="#top">fleed<span>.</span></a>
+    <span class="footer-note">made by hamood</span>
+    <div class="footer-links">
+      <button id="idea-wall-open" type="button">idea board</button>
+      <a href="https://github.com/fl33d" target="_blank" rel="noreferrer">github ↗</a>
+    </div>
+  </footer>
+
+  <dialog class="preview-viewer" id="preview-viewer" aria-label="project screenshot">
+    <div class="viewer-shell">
+      <header class="viewer-top">
+        <span id="viewer-title">fleed</span>
+        <button id="viewer-close" type="button" aria-label="close screenshot">×</button>
+      </header>
+      <div class="viewer-stage">
+        <button class="viewer-arrow viewer-prev" id="viewer-prev" type="button" aria-label="previous screenshot">←</button>
+        <img id="viewer-image" src="/previews/gallery/folio-live-editor.webp" alt="">
+        <button class="viewer-arrow viewer-next" id="viewer-next" type="button" aria-label="next screenshot">→</button>
+      </div>
+      <div class="viewer-bottom">
+        <span id="viewer-count">01 / 03</span>
+        <a id="viewer-link" href="https://folio.fleed.app" target="_blank" rel="noreferrer">open fleed ↗</a>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="search-dialog" id="search-dialog" aria-label="search projects">
+    <div class="search-top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+      <input id="search-input" type="search" placeholder="find a project…" autocomplete="off" aria-label="find a project">
+      <kbd>esc</kbd>
+    </div>
+    <div class="search-list" id="search-list"></div>
+    <div class="search-foot"><span>↑ ↓ navigate</span><span>enter select</span><span>esc close</span></div>
+  </dialog>
 
   <section class="idea-board" id="idea-board" aria-label="infinite idea board" hidden>
     <div class="board-surface" id="board-surface">
