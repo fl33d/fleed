@@ -37,7 +37,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .search-trigger kbd,.search-top kbd{padding:2px 5px;border:1px solid var(--line);border-radius:4px;background:var(--paper);font:9px var(--font);color:var(--subtle)}
 .site-shell{max-width:1380px;margin:0 auto;padding:0 5.2vw}
 .intro{padding:clamp(72px,10vw,145px) 0 35px;border-bottom:1px solid var(--line)}
-.intro-overline,.intro-bottom{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:.015em}
+.intro-overline,.intro-bottom{display:flex;align-items:center;justify-content:flex-end;color:var(--muted);font-size:10px;letter-spacing:.015em}
 .intro-overline span:first-child{color:var(--ink)}
 .intro-main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(240px,.55fr);align-items:end;gap:5vw;margin:34px 0 31px}
 .intro h1{margin:0;font-size:clamp(94px,17.5vw,238px);font-weight:720;line-height:.76;letter-spacing:-.105em}
@@ -46,7 +46,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .intro-bottom a{display:flex;gap:12px;align-items:center;color:var(--ink);transition:gap .2s}
 .intro-bottom a:hover{gap:17px}
 .projects-section{padding-top:clamp(75px,9vw,124px)}
-.section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.section-heading{display:flex;align-items:flex-end;justify-content:flex-start;gap:24px;padding-bottom:22px;border-bottom:1px solid var(--line)}
 .section-kicker{display:block;margin-bottom:8px;color:var(--muted);font-size:10px}
 .section-heading h2{margin:0;font-size:clamp(36px,5vw,60px);font-weight:620;line-height:.98;letter-spacing:-.075em}
 .section-heading>p{max-width:240px;margin:0 0 3px;color:var(--muted);font-size:11px;text-align:right}
