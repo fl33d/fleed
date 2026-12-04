@@ -24,7 +24,6 @@
   $('.rail-card').forEach(card=>card.addEventListener('click',()=>renderproject(card.dataset.project)));
   $('#rail-back').addEventListener('click',()=>mask.scrollBy({left:-Math.min(340,mask.clientWidth*.65),behavior:'smooth'}));
   $('#rail-forward').addEventListener('click',()=>mask.scrollBy({left:Math.min(340,mask.clientWidth*.65),behavior:'smooth'}));
-  requestAnimationFrame(tick);
   // Full-size viewer for the real application captures.
   const viewer=$('#preview-viewer'),viewerImage=$('#viewer-image'),viewerAmbient=$('#viewer-ambient');
   let touchX=null;
@@ -48,11 +47,9 @@
     if(index<0)return;
     renderViewer(index);
     if(!viewer.open)viewer.showModal();
-    targetSpeed=0;
   }
   function closeViewer(){
     if(viewer.open)viewer.close();
-    targetSpeed=pointer?0:32;
   }
   function stepViewer(direction){renderViewer(viewerIndex+direction);}
   feature.addEventListener('click',()=>openViewer(order.indexOf(selected)));
@@ -61,7 +58,6 @@
   $('#viewer-prev').addEventListener('click',()=>stepViewer(-1));
   $('#viewer-next').addEventListener('click',()=>stepViewer(1));
   viewer.addEventListener('click',e=>{if(e.target===viewer)closeViewer();});
-  viewer.addEventListener('close',()=>{targetSpeed=pointer?0:32;});
   $('.viewer-stage').addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;},{passive:true});
   $('.viewer-stage').addEventListener('touchend',e=>{
     if(touchX===null)return;
