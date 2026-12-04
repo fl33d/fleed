@@ -8,7 +8,7 @@
   };
   const order=['folio','studeed','code'];
   const previews=order.map(id=>projects[id]);
-  let selected='folio',viewerIndex=0,railX=0,railSpeed=0,targetSpeed=0,lastFrame=0,cycle=0,pointer=false,viewerTimer=0;
+  let selected='folio',viewerIndex=0;
   const tabs=$$('.project-tab'), feature=$('.feature-visual'), image=$('#feature-image');
   function renderproject(id,immediate=false){
     const p=projects[id]; if(!p)return; selected=id;
@@ -20,29 +20,10 @@
   }
   tabs.forEach(tab=>tab.addEventListener('click',()=>renderproject(tab.dataset.project)));
 
-  const mask=$('#rail-mask'),track=$('#rail-track'),seq=$('#rail-sequence');
-  for(let i=0;i<2;i++){const clone=seq.cloneNode(true);clone.removeAttribute('id');clone.setAttribute('aria-hidden','true');clone.querySelectorAll('button').forEach(b=>b.tabIndex=-1);track.append(clone);}
-  function measure(){cycle=seq.getBoundingClientRect().width+(parseFloat(getComputedStyle(track).gap)||0);if(cycle)railX%=cycle;}
-  measure();
-  function tick(t){
-    if(!lastFrame)lastFrame=t;
-    const dt=Math.min((t-lastFrame)/1000,.05);lastFrame=t;
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const target=reduced||document.hidden?0:targetSpeed;
-    railSpeed+=(target-railSpeed)*(1-Math.exp(-dt/.6));
-    if(cycle>0&&railSpeed>.025){railX+=railSpeed*dt;if(railX>=cycle)railX-=cycle;track.style.transform='translate3d('+(-railX)+'px,0,0)';}
-    requestAnimationFrame(tick);
-  }
-  mask.addEventListener('pointerenter',()=>{pointer=true;targetSpeed=0;});
-  mask.addEventListener('pointerleave',()=>{pointer=false;targetSpeed=0;});
-  mask.addEventListener('focusin',()=>{pointer=true;targetSpeed=0;});
-  mask.addEventListener('focusout',()=>{pointer=false;targetSpeed=0;});
-  track.addEventListener('click',e=>{const card=e.target.closest('[data-project]');if(card&&!card.closest('[aria-hidden="true"]'))renderproject(card.dataset.project);});
-  window.addEventListener('resize',measure,{passive:true});
-  document.addEventListener('visibilitychange',()=>{lastFrame=0;});
-  $('#rail-back').addEventListener('click',()=>nudge(-1));
-  $('#rail-forward').addEventListener('click',()=>nudge(1));
-  function nudge(d){if(!cycle)return;railX=(railX+d*Math.min(340,mask.clientWidth*.65)%cycle+cycle)%cycle;track.style.transform='translate3d('+(-railX)+'px,0,0)';}
+  const mask=$('#rail-mask');
+  $('.rail-card').forEach(card=>card.addEventListener('click',()=>renderproject(card.dataset.project)));
+  $('#rail-back').addEventListener('click',()=>mask.scrollBy({left:-Math.min(340,mask.clientWidth*.65),behavior:'smooth'}));
+  $('#rail-forward').addEventListener('click',()=>mask.scrollBy({left:Math.min(340,mask.clientWidth*.65),behavior:'smooth'}));
   requestAnimationFrame(tick);
   // Full-size viewer for the real application captures.
   const viewer=$('#preview-viewer'),viewerImage=$('#viewer-image'),viewerAmbient=$('#viewer-ambient');
@@ -110,7 +91,7 @@
     searchList.innerHTML=matches.length?matches.map((id,i)=>
       '<button type="button" class="search-item '+(i===0?'active':'')+'" data-search-project="'+id+'">'+
       '<span class="search-item-icon">'+icons[id]+'</span>'+
-      '<span class="search-item-copy"><b>'+projects[id].name+'</b><small>'+(id==='code'?'source':'project')+'</small></span><span>↗</span></button>'
+      '<span class="search-item-copy"><b>'+projects[id].name+'</b></span><span>↗</span></button>'
     ).join(''):'<div class="search-empty">no matching projects.</div>';
     $$('[data-search-project]',searchList).forEach(button=>button.addEventListener('click',()=>{
       renderproject(button.dataset.searchproject);
