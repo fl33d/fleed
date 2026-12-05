@@ -14,7 +14,7 @@
   function renderProject(id,immediate=false){
     const p=projects[id]; if(!p)return; selected=id;
     tabs.forEach(tab=>{const active=tab.dataset.project===id;tab.classList.toggle('is-selected',active);tab.setAttribute('aria-pressed',String(active));});
-    $('.rail-card').forEach(card=>card.classList.toggle('is-selected',card.dataset.project===id));
+    $$('.rail-card').forEach(card=>card.classList.toggle('is-selected',card.dataset.project===id));
     feature.classList.remove('folio','studeed','fleedai');feature.classList.add(id);
     const copy=$('#feature-copy-main');
     const apply=()=>{
