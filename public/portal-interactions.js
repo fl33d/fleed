@@ -172,6 +172,8 @@
   // Keep the question blob independent from the larger preview button around it.
   // The click still animates the shape; clicking beside it opens the project detail.
   $$('[data-blob]').forEach((blob) => {
-    blob.addEventListener('click', (event) => event.stopPropagation());
+    blob.addEventListener('click', (event) => {
+      if (blob.closest('#feature-open')) event.stopPropagation();
+    });
   });
 })();
