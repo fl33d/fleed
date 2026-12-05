@@ -871,3 +871,8 @@ body:before{
   .main-nav:before{transition:none!important}
   .cursor-note{display:none!important}
 }
+
+.cursor-note.is-visible{opacity:1;transform:translate(13px,15px) translateY(0) scale(1)}
+.cursor-note.is-left.is-visible{transform:translate(calc(-100% - 13px),15px) scale(1)}
+.cursor-note.is-above.is-visible{transform:translate(13px,calc(-100% - 15px)) scale(1)}
+.cursor-note.is-left.is-above.is-visible{transform:translate(calc(-100% - 13px),calc(-100% - 15px)) scale(1)}
