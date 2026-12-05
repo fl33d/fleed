@@ -59,7 +59,7 @@
     if (now - lastTypedAt > 1400) typedKeys = '';
     lastTypedAt = now;
 
-    if (event.key === '?' && !event.shiftKey) {
+    if (event.key === '?') {
       saySomething('Everything starts with a question.');
       return;
     }
