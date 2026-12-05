@@ -66,7 +66,7 @@ with sync_playwright() as p:
     expect(page.locator("#viewer-title")).to_have_text("Fleedfolio")
     page.locator("#viewer-next").click()
     expect(page.locator("#viewer-title")).to_have_text("StudeeD")
-    page.locator("#viewer-link").to_have_attribute("href", "https://study.fleed.app")
+    expect(page.locator("#viewer-link")).to_have_attribute("href", "https://study.fleed.app")
     page.locator("#viewer-close").click()
     expect(page.locator("#preview-viewer")).to_be_hidden()
 
