@@ -1,451 +1,258 @@
 (() => {
-  "use strict";
-  const $ = (selector, root = document) => root.querySelector(selector);
-  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const projects = [
-    { id: "folio", name: "fleed", image: "/previews/gallery/folio-live-editor.webp", href: "https://folio.fleed.app", action: "open fleed" },
-    { id: "studeed", name: "studeed", image: "/previews/gallery/studeed-subjects-wide.webp", href: "https://study.fleed.app", action: "open studeed" },
-    { id: "code", name: "code", image: "/previews/gallery/code-workspace.webp", href: "https://github.com/fl33d/fleedai", action: "view source" }
-  ];
-
-  // The screenshot viewer presents the real captures without fabricated app chrome.
-  const viewer = $("#preview-viewer");
-  const viewerImage = $("#viewer-image");
-  const viewerTitle = $("#viewer-title");
-  const viewerCount = $("#viewer-count");
-  const viewerLink = $("#viewer-link");
-  let viewerIndex = 0;
-
-  function renderViewer(index) {
-    viewerIndex = (index + projects.length) % projects.length;
-    const project = projects[viewerIndex];
-    viewerImage.src = project.image;
-    viewerImage.alt = project.name + " interface";
-    viewerTitle.textContent = project.name;
-    viewerCount.textContent = String(viewerIndex + 1).padStart(2, "0") + " / " + String(projects.length).padStart(2, "0");
-    viewerLink.href = project.href;
-    viewerLink.textContent = project.action + " ↗";
+  const $ = (s,root=document) => root.querySelector(s);
+  const $$ = (s,root=document) => [...root.querySelectorAll(s)];
+  const projects = {
+    folio:{name:'Fleedfolio',category:'Portfolio builder',availability:'Live',status:'live',stack:['React','TypeScript','TanStack Start','Cloudflare Workers'],image:'/previews/gallery/folio-live-editor.webp',description:'Build, edit and publish a personal portfolio. Shape your sections, bring your work together and make a site that feels like yours.',open:'https://folio.fleed.app',openLabel:'Open Folio',source:'https://github.com/fl33d/fleedfolio',sourceLabel:'Source code'},
+    studeed:{name:'StudeeD',category:'Learning platform',availability:'Live',status:'live',stack:['HTML','CSS','JavaScript'],image:'/previews/gallery/studeed-subjects-wide.webp',description:'A browser-based learning space for subjects, active recall and practice. Progress stays available when you return.',open:'https://studeed.fleed.workers.dev',openLabel:'Open Studeed',source:'https://github.com/fl33d/studeed',sourceLabel:'Source code'},
+    fleedai:{name:'FleedAI',category:'AI workspace',availability:'Local only',status:'local',stack:['Python','React','Docker','LangGraph'],image:'/previews/gallery/fleedai-overview-wide.webp',description:'A local-first AI workspace with chat, model routing, folders and knowledge tools. It currently runs on the development machine.',open:'https://github.com/fl33d/fleedai',openLabel:'View source',source:'https://github.com/fl33d/fleedai',sourceLabel:'GitHub'}
+  };
+  const order=['folio','studeed','fleedai'];
+  const previews=order.map(id=>projects[id]);
+  let selected='folio',viewerIndex=0,railX=0,railSpeed=32,targetSpeed=32,lastFrame=0,cycle=0,pointer=false,viewerTimer=0;
+  const tabs=$$('.project-tab'), feature=$('.feature-visual'), image=$('#feature-image');
+  let projectSwapTimer=0;
+  function renderProject(id,immediate=false){
+    const p=projects[id]; if(!p)return; selected=id;
+    tabs.forEach(tab=>{const active=tab.dataset.project===id;tab.classList.toggle('is-selected',active);tab.setAttribute('aria-pressed',String(active));});
+    $('.rail-card').forEach(card=>card.classList.toggle('is-selected',card.dataset.project===id));
+    feature.classList.remove('folio','studeed','fleedai');feature.classList.add(id);
+    const copy=$('#feature-copy-main');
+    const apply=()=>{
+      image.src=p.image;
+      image.alt=p.name+' interface';
+      $('#feature-category').textContent=p.category;
+      $('#feature-status').className='feature-status feature-status-'+p.status;
+      $('#feature-status').textContent=p.availability;
+      $('#feature-title').textContent=p.name;
+      $('#feature-description').textContent=p.description;
+      $('#feature-stack').textContent=p.stack.join(' · ');
+      const openLink=$('#feature-open-link');
+      const sourceLink=$('#feature-source-link');
+      openLink.href=p.open;
+      openLink.innerHTML=p.openLabel+' <span>↗</span>';
+      sourceLink.href=p.source;
+      sourceLink.textContent=p.sourceLabel;
+      sourceLink.hidden=p.source===p.open;
+      image.classList.remove('is-changing');
+      copy.classList.remove('is-changing');
+    };
+    window.clearTimeout(projectSwapTimer);
+    if(immediate){apply();return;}
+    image.classList.add('is-changing');
+    copy.classList.add('is-changing');
+    projectSwapTimer=window.setTimeout(apply,140);
   }
-  function openViewer(index) {
+  tabs.forEach(tab=>tab.addEventListener('click',()=>renderProject(tab.dataset.project)));
+
+  const mask=$('#rail-mask'),track=$('#rail-track'),seq=$('#rail-sequence');
+  for(let i=0;i<2;i++){const clone=seq.cloneNode(true);clone.removeAttribute('id');clone.setAttribute('aria-hidden','true');clone.querySelectorAll('button').forEach(b=>b.tabIndex=-1);track.append(clone);}
+  function measure(){cycle=seq.getBoundingClientRect().width+(parseFloat(getComputedStyle(track).gap)||0);if(cycle)railX%=cycle;}
+  measure();
+  function tick(t){
+    if(!lastFrame)lastFrame=t;
+    const dt=Math.min((t-lastFrame)/1000,.05);lastFrame=t;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const target=reduced||document.hidden?0:targetSpeed;
+    railSpeed+=(target-railSpeed)*(1-Math.exp(-dt/.6));
+    if(cycle>0&&railSpeed>.025){railX+=railSpeed*dt;if(railX>=cycle)railX-=cycle;track.style.transform='translate3d('+(-railX)+'px,0,0)';}
+    requestAnimationFrame(tick);
+  }
+  mask.addEventListener('pointerenter',()=>{pointer=true;targetSpeed=0;});
+  mask.addEventListener('pointerleave',()=>{pointer=false;targetSpeed=32;});
+  mask.addEventListener('focusin',()=>{pointer=true;targetSpeed=0;});
+  mask.addEventListener('focusout',()=>{pointer=false;targetSpeed=32;});
+  track.addEventListener('click',e=>{const card=e.target.closest('[data-project]');if(card&&!card.closest('[aria-hidden="true"]'))renderProject(card.dataset.project);});
+  window.addEventListener('resize',measure,{passive:true});
+  document.addEventListener('visibilitychange',()=>{lastFrame=0;});
+  $('#rail-back').addEventListener('click',()=>nudge(-1));
+  $('#rail-forward').addEventListener('click',()=>nudge(1));
+  function nudge(d){if(!cycle)return;railX=(railX+d*Math.min(340,mask.clientWidth*.65)%cycle+cycle)%cycle;track.style.transform='translate3d('+(-railX)+'px,0,0)';}
+  requestAnimationFrame(tick);
+  // Full-size viewer for the real application captures.
+  const viewer=$('#preview-viewer'),viewerImage=$('#viewer-image'),viewerAmbient=$('#viewer-ambient');
+  let touchX=null;
+  function renderViewer(index){
+    viewerIndex=(index+previews.length)%previews.length;
+    const p=previews[viewerIndex];
+    viewerImage.classList.add('is-changing');
+    viewerImage.onload=()=>viewerImage.classList.remove('is-changing');
+    viewerImage.onerror=()=>viewerImage.classList.remove('is-changing');
+    viewerImage.src=p.image;
+    viewerImage.alt=p.name+' interface';
+    $('#viewer-title').textContent=p.name;
+    $('#viewer-description').textContent=p.description;
+    $('#viewer-link').href=p.open;
+    $('#viewer-link').textContent=p.openLabel+' ↗';
+    $('#viewer-count').textContent=String(viewerIndex+1)+' of '+previews.length;
+    viewerAmbient.style.backgroundImage='url("'+p.image+'")';
+    if(viewerImage.complete)viewerImage.classList.remove('is-changing');
+  }
+  function openViewer(index){
+    if(index<0)return;
     renderViewer(index);
-    if (!viewer.open) viewer.showModal();
+    if(!viewer.open)viewer.showModal();
+    targetSpeed=0;
   }
-  $$("[data-viewer]").forEach((button) => {
-    button.addEventListener("click", () => openViewer(Number(button.dataset.viewer)));
+  function closeViewer(){
+    if(viewer.open)viewer.close();
+    targetSpeed=pointer?0:32;
+  }
+  function stepViewer(direction){renderViewer(viewerIndex+direction);}
+  feature.addEventListener('click',()=>openViewer(order.indexOf(selected)));
+  $('#viewer-back').addEventListener('click',closeViewer);
+  $('#viewer-close').addEventListener('click',closeViewer);
+  $('#viewer-prev').addEventListener('click',()=>stepViewer(-1));
+  $('#viewer-next').addEventListener('click',()=>stepViewer(1));
+  viewer.addEventListener('click',e=>{if(e.target===viewer)closeViewer();});
+  viewer.addEventListener('close',()=>{targetSpeed=pointer?0:32;});
+  $('.viewer-stage').addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;},{passive:true});
+  $('.viewer-stage').addEventListener('touchend',e=>{
+    if(touchX===null)return;
+    const dx=e.changedTouches[0].clientX-touchX;
+    if(Math.abs(dx)>55)stepViewer(dx<0?1:-1);
+    touchX=null;
+  },{passive:true});
+  document.addEventListener('keydown',e=>{
+    if(!viewer.open)return;
+    if(e.key==='ArrowRight'){e.preventDefault();stepViewer(1);}
+    if(e.key==='ArrowLeft'){e.preventDefault();stepViewer(-1);}
   });
-  $("#viewer-close").addEventListener("click", () => viewer.close());
-  $("#viewer-prev").addEventListener("click", () => renderViewer(viewerIndex - 1));
-  $("#viewer-next").addEventListener("click", () => renderViewer(viewerIndex + 1));
-  viewer.addEventListener("click", (event) => { if (event.target === viewer) viewer.close(); });
-  document.addEventListener("keydown", (event) => {
-    if (!viewer.open) return;
-    if (event.key === "ArrowRight") renderViewer(viewerIndex + 1);
-    if (event.key === "ArrowLeft") renderViewer(viewerIndex - 1);
+  // Keyboard-first project search.
+  const searchDialog=$('#search-dialog');
+  const searchInput=$('#search-input');
+  const searchList=$('#search-list');
+  const icons={
+    folio:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/></svg>',
+    studeed:'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20"/></svg>',
+    fleedai:'<svg viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3h9A2.5 2.5 0 0 1 19 5.5v9a2.5 2.5 0 0 1-2.5 2.5H10l-5 4z"/></svg>'
+  };
+  let searchIndex=0;
+  function drawSearch(query){
+    const term=query.trim().toLowerCase();
+    const matches=order.filter(id=>!term||[projects[id].name,projects[id].category,projects[id].availability,projects[id].description,...projects[id].stack].join(' ').toLowerCase().includes(term));
+    searchIndex=0;
+    searchList.innerHTML=matches.length?matches.map((id,i)=>
+      '<button type="button" class="search-item '+(i===0?'active':'')+'" data-search-project="'+id+'">'+
+      '<span class="search-item-icon">'+icons[id]+'</span>'+
+      '<span class="search-item-copy"><b>'+projects[id].name+'</b><small>'+projects[id].category+' · '+projects[id].availability+'</small></span><span>↗</span></button>'
+    ).join(''):'<div class="search-empty">No matching projects.</div>';
+    $$('[data-search-project]',searchList).forEach(button=>button.addEventListener('click',()=>{
+      renderProject(button.dataset.searchProject);
+      searchDialog.close();
+      $('#projects').scrollIntoView({behavior:'smooth',block:'start'});
+    }));
+  }
+  function showSearch(){
+    searchInput.value='';
+    drawSearch('');
+    searchDialog.showModal();
+    setTimeout(()=>searchInput.focus(),20);
+  }
+  $('#search-open').addEventListener('click',showSearch);
+  searchInput.addEventListener('input',()=>drawSearch(searchInput.value));
+  searchInput.addEventListener('keydown',event=>{
+    const items=$$('[data-search-project]',searchList);
+    if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+      event.preventDefault();
+      if(!items.length)return;
+      searchIndex=(searchIndex+(event.key==='ArrowDown'?1:-1)+items.length)%items.length;
+      items.forEach((item,index)=>item.classList.toggle('active',index===searchIndex));
+    }
+    if(event.key==='Enter'){event.preventDefault();items[searchIndex]?.click();}
   });
+  document.addEventListener('keydown',event=>{
+    const typing=event.target&&event.target.matches('input,textarea,select,[contenteditable=true]');
+    if(((event.key==='/'&&!typing)||((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'))&&!searchDialog.open){
+      event.preventDefault();
+      showSearch();
+    }
+  });
+  // Public idea wall: public issues can be read by anyone; new ideas go through GitHub.
+  const ideaWall=$('#idea-wall');
+  const ideaCompose=$('#idea-compose');
+  const ideaFeed=$('#idea-wall-feed');
+  const issueApi='https://api.github.com/repos/fl33d/fleed/issues?state=open&labels=idea-wall&per_page=30&sort=created&direction=desc';
+  const createIssue='https://github.com/fl33d/fleed/issues/new?template=idea-wall.md';
 
-  // Search is an index into the real project sections, not a second catalogue.
-  const searchDialog = $("#search-dialog");
-  const searchInput = $("#search-input");
-  const searchList = $("#search-list");
-  let searchIndex = 0;
-  function drawSearch(query) {
-    const term = query.trim().toLowerCase();
-    const matches = projects.filter((project) => {
-      const node = $("#" + project.id);
-      return !term || (node.dataset.search + " " + project.name).toLowerCase().includes(term);
-    });
-    searchIndex = 0;
-    searchList.innerHTML = matches.length
-      ? matches.map((project, index) =>
-        '<button class="search-result' + (index === 0 ? ' is-active' : '') + '" type="button" data-search-target="' + project.id + '"><span>' + project.name + '</span><span>↗</span></button>'
-      ).join("")
-      : '<div class="search-empty">no matching projects.</div>';
-    $$("[data-search-target]", searchList).forEach((button) => {
-      button.addEventListener("click", () => {
-        const target = $("#" + button.dataset.searchTarget);
-        searchDialog.close();
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+  function safeMarkdownText(value){
+    return String(value||'')
+      .replace(/!\[[^\]]*\]\([^)]*\)/g,' ')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g,'$1')
+      .replace(/https?:\/\/\S+/g,'')
+      .replace(/^\s{0,3}#{1,6}\s+/gm,'')
+      .replace(/^\s*[-*+]\s+/gm,'')
+      .replace(/[>*_~]/g,'')
+      .replace(/\s+/g,' ')
+      .trim();
+  }
+
+  function ideaCard(issue){
+    const title=escapeHTML(issue.title||'Untitled idea');
+    const raw=safeMarkdownText(issue.body);
+    const body=escapeHTML(raw.slice(0,210));
+    const author=escapeHTML(issue.user&&issue.user.login||'visitor');
+    const date=new Date(issue.created_at);
+    const dateLabel=Number.isNaN(date.getTime())?'':date.toLocaleDateString(undefined,{day:'numeric',month:'short'});
+    const href=/^https:\/\/github\.com\/fl33d\/fleed\/issues\/\d+$/.test(issue.html_url||'')
+      ?issue.html_url:'https://github.com/fl33d/fleed/issues';
+    return '<article class="idea-post"><h3>'+title+'</h3>'+
+      (body?'<p>'+body+(raw.length>210?'…':'')+'</p>':'')+
+      '<div class="idea-post-meta"><span>@'+author+(dateLabel?' · '+dateLabel:'')+'</span>'+
+      '<a href="'+href+'" target="_blank" rel="noreferrer">'+(issue.comments?issue.comments+' replies ↗':'Open ↗')+'</a></div></article>';
+  }
+
+  async function loadIdeaWall(){
+    ideaFeed.innerHTML='<div class="idea-loading"><span></span>Finding the notes…</div>';
+    try{
+      const response=await fetch(issueApi,{
+        headers:{'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}
       });
-    });
-  }
-  function openSearch() {
-    searchInput.value = "";
-    drawSearch("");
-    if (!searchDialog.open) searchDialog.showModal();
-    searchInput.focus();
-  }
-  $("#search-open").addEventListener("click", openSearch);
-  searchInput.addEventListener("input", () => drawSearch(searchInput.value));
-  searchInput.addEventListener("keydown", (event) => {
-    const items = $$("[data-search-target]", searchList);
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      if (!items.length) return;
-      searchIndex = (searchIndex + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
-      items.forEach((item, index) => item.classList.toggle("is-active", index === searchIndex));
+      if(!response.ok)throw new Error('Could not load the public board');
+      const data=await response.json();
+      const issues=Array.isArray(data)?data.filter(issue=>!issue.pull_request):[];
+      ideaFeed.innerHTML=issues.length
+        ?issues.map(ideaCard).join('')
+        :'<div class="idea-empty"><b>Nothing here yet.</b><span>Leave the first thought.</span></div>';
+    }catch{
+      ideaFeed.innerHTML='<div class="idea-error">The wall is taking a little break.<a href="https://github.com/fl33d/fleed/issues?q=is%3Aissue+is%3Aopen+label%3Aidea-wall" target="_blank" rel="noreferrer">See the wall on GitHub ↗</a></div>';
     }
-    if (event.key === "Enter") {
-      event.preventDefault();
-      items[searchIndex]?.click();
-    }
+  }
+
+  $('#idea-wall-open').addEventListener('click',()=>{
+    ideaWall.showModal();
+    loadIdeaWall();
   });
-  document.addEventListener("keydown", (event) => {
-    const target = event.target;
-    const typing = target instanceof Element && (target.matches("input,textarea,select,[contenteditable=true]") || target.closest("[contenteditable=true]"));
-    if (!typing && !searchDialog.open && ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k" || event.key === "/")) {
-      event.preventDefault();
-      openSearch();
-    }
-  });
-
-  // Product navigation links update their active underline as sections enter view.
-  const navLinks = $$(".main-nav a[href^='#']");
-  const sections = ["projects", "technologies"].map((id) => $("#" + id));
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        navLinks.forEach((link) => link.classList.toggle("is-active", link.hash === "#" + entry.target.id));
-      });
-    }, { rootMargin: "-35% 0px -55% 0px" });
-    sections.forEach((section) => observer.observe(section));
-  }
-
-/* Click projects five times to reveal the hidden infinite idea board. */
-  /* The board is intentionally hidden: click the projects title five times. */
-  const board = $("#idea-board");
-  const boardSurface = $("#board-surface");
-  const boardWorld = $("#board-world");
-  const inkCanvas = $("#board-ink");
-  const inkContext = inkCanvas.getContext("2d");
-  const boardHint = $("#board-hint");
-  const boardDraw = $("#board-draw");
-  const boardStorageKey = "fleed-idea-board-v1";
-  const tones = ["butter", "blue", "rose", "mint"];
-  let boardLoaded = false;
-  let notes = [];
-  let strokes = [];
-  let zoom = 1;
-  let panX = 0;
-  let panY = 0;
-  let drawing = false;
-  let activeStroke = null;
-  let panStart = null;
-  let noteDrag = null;
-
-  function worldPoint(clientX, clientY) {
-    return { x: (clientX - panX) / zoom, y: (clientY - panY) / zoom };
-  }
-
-  function applyBoardView() {
-    boardWorld.style.transform = "translate3d(" + panX + "px," + panY + "px,0) scale(" + zoom + ")";
-    boardSurface.style.setProperty("--grid-size", (24 * zoom) + "px");
-    boardSurface.style.setProperty("--pan-x", panX + "px");
-    boardSurface.style.setProperty("--pan-y", panY + "px");
-    boardSurface.style.setProperty("--zoom", zoom);
-    drawInk();
-  }
-
-  function resizeInkCanvas() {
-    if (!inkCanvas || !inkContext) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    inkCanvas.width = Math.round(window.innerWidth * ratio);
-    inkCanvas.height = Math.round(window.innerHeight * ratio);
-    inkCanvas.style.width = window.innerWidth + "px";
-    inkCanvas.style.height = window.innerHeight + "px";
-    drawInk();
-  }
-
-  function drawInk() {
-    if (!inkContext || !inkCanvas.width || !inkCanvas.height) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    inkContext.setTransform(1, 0, 0, 1, 0, 0);
-    inkContext.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
-    inkContext.setTransform(ratio * zoom, 0, 0, ratio * zoom, ratio * panX, ratio * panY);
-    inkContext.lineCap = "round";
-    inkContext.lineJoin = "round";
-    inkContext.strokeStyle = "rgba(89, 108, 190, .72)";
-    inkContext.lineWidth = 2.2 / zoom;
-    strokes.forEach((stroke) => {
-      if (!stroke.points || stroke.points.length < 2) return;
-      inkContext.beginPath();
-      inkContext.moveTo(stroke.points[0].x, stroke.points[0].y);
-      stroke.points.slice(1).forEach((point) => inkContext.lineTo(point.x, point.y));
-      inkContext.stroke();
-    });
-    if (activeStroke && activeStroke.points.length > 1) {
-      inkContext.beginPath();
-      inkContext.moveTo(activeStroke.points[0].x, activeStroke.points[0].y);
-      activeStroke.points.slice(1).forEach((point) => inkContext.lineTo(point.x, point.y));
-      inkContext.stroke();
-    }
-  }
-
-  function saveBoard() {
-    try {
-      const data = {
-        notes: notes.map((note) => ({
-          id: note.id,
-          x: note.x,
-          y: note.y,
-          tone: note.tone,
-          text: note.body.textContent || ""
-        })),
-        strokes: strokes
-      };
-      localStorage.setItem(boardStorageKey, JSON.stringify(data));
-    } catch (error) {
-      console.warn("fleed board could not be saved in this browser.", error);
-    }
-  }
-
-  function updateBoardHint() {
-    boardHint.hidden = notes.length > 0 || strokes.length > 0;
-  }
-
-  function addNote(x, y, text = "", tone = tones[notes.length % tones.length]) {
-    const id = (window.crypto && crypto.randomUUID)
-      ? crypto.randomUUID()
-      : "note-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
-    const note = document.createElement("article");
-    note.className = "idea-note";
-    note.dataset.tone = tones.includes(tone) ? tone : tones[0];
-    note.dataset.noteId = id;
-    note.style.left = x + "px";
-    note.style.top = y + "px";
-    note.style.setProperty("--note-angle", (((notes.length % 5) - 2) * 0.55) + "deg");
-    note.setAttribute("aria-label", "idea note");
-
-    const top = document.createElement("div");
-    top.className = "note-top";
-    const grip = document.createElement("div");
-    grip.className = "note-grip";
-    grip.setAttribute("aria-label", "drag note");
-    grip.setAttribute("role", "button");
-    grip.tabIndex = 0;
-    for (let i = 0; i < 3; i += 1) {
-      const dot = document.createElement("span");
-      grip.append(dot);
-    }
-    const remove = document.createElement("button");
-    remove.className = "note-remove";
-    remove.type = "button";
-    remove.setAttribute("aria-label", "delete note");
-    remove.textContent = "×";
-    top.append(grip, remove);
-
-    const body = document.createElement("div");
-    body.className = "note-body";
-    body.contentEditable = "true";
-    body.setAttribute("role", "textbox");
-    body.setAttribute("aria-multiline", "true");
-    body.setAttribute("aria-label", "idea");
-    body.dataset.placeholder = "a thought…";
-    body.spellcheck = true;
-    body.textContent = text;
-
-    note.append(top, body);
-    boardWorld.append(note);
-
-    const record = { id, node: note, body, x, y, tone: note.dataset.tone };
-    notes.push(record);
-
-    body.addEventListener("input", saveBoard);
-    remove.addEventListener("click", () => {
-      notes = notes.filter((item) => item.id !== id);
-      note.remove();
-      saveBoard();
-      updateBoardHint();
-    });
-    grip.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        body.focus();
-      }
-    });
-
-    updateBoardHint();
-    saveBoard();
-    if (!text) requestAnimationFrame(() => body.focus());
-    return record;
-  }
-
-  function loadBoard() {
-    if (boardLoaded) return;
-    boardLoaded = true;
-    try {
-      const saved = JSON.parse(localStorage.getItem(boardStorageKey) || "{}");
-      if (Array.isArray(saved.notes)) {
-        saved.notes.forEach((item) => {
-          if (!item || !Number.isFinite(item.x) || !Number.isFinite(item.y)) return;
-          addNote(item.x, item.y, typeof item.text === "string" ? item.text : "", item.tone);
-        });
-      }
-      if (Array.isArray(saved.strokes)) {
-        strokes = saved.strokes
-          .filter((stroke) => stroke && Array.isArray(stroke.points))
-          .map((stroke) => ({
-            points: stroke.points
-              .filter((point) => point && Number.isFinite(point.x) && Number.isFinite(point.y))
-              .slice(0, 5000)
-          }))
-          .filter((stroke) => stroke.points.length > 1)
-          .slice(0, 100);
-      }
-    } catch (error) {
-      console.warn("fleed board data could not be read.", error);
-    }
-    updateBoardHint();
-    applyBoardView();
-    saveBoard();
-  }
-
-  function openBoard() {
-    if (!board.hidden) return;
-    loadBoard();
-    board.hidden = false;
-    document.body.style.overflow = "hidden";
-    resizeInkCanvas();
-  }
-
-  function closeBoard() {
-    board.hidden = true;
-    document.body.style.overflow = "";
-    drawing = false;
-    activeStroke = null;
-    panStart = null;
-    noteDrag = null;
-  }
-  $("#idea-wall-open").addEventListener("click", openBoard);
-
-  function addCenteredNote() {
-    const offset = notes.length % 6;
-    const point = worldPoint(window.innerWidth / 2, window.innerHeight / 2);
-    addNote(point.x - 112 + offset * 25, point.y - 86 + offset * 19);
-  }
-
-  $("#board-add").addEventListener("click", addCenteredNote);
-  $("#board-close").addEventListener("click", closeBoard);
-  boardDraw.addEventListener("click", () => {
-    drawing = !drawing;
-    boardDraw.setAttribute("aria-pressed", String(drawing));
-    boardSurface.classList.toggle("is-drawing", drawing);
-  });
-  $("#board-erase").addEventListener("click", () => {
-    strokes = [];
-    drawInk();
-    saveBoard();
-    updateBoardHint();
-  });
-
-  boardSurface.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0 && event.pointerType === "mouse") return;
-    const grip = event.target.closest(".note-grip");
-    if (grip) {
-      const noteNode = grip.closest(".idea-note");
-      const record = notes.find((item) => item.id === noteNode.dataset.noteId);
-      if (!record) return;
-      const point = worldPoint(event.clientX, event.clientY);
-      noteDrag = { record, offsetX: point.x - record.x, offsetY: point.y - record.y };
-      boardSurface.setPointerCapture(event.pointerId);
-      event.preventDefault();
-      return;
-    }
-    if (event.target.closest(".idea-note")) return;
-
-    boardSurface.setPointerCapture(event.pointerId);
-    if (drawing) {
-      activeStroke = { points: [worldPoint(event.clientX, event.clientY)] };
-      return;
-    }
-    panStart = { pointerX: event.clientX, pointerY: event.clientY, panX, panY };
-  });
-
-  boardSurface.addEventListener("pointermove", (event) => {
-    if (noteDrag) {
-      const point = worldPoint(event.clientX, event.clientY);
-      noteDrag.record.x = point.x - noteDrag.offsetX;
-      noteDrag.record.y = point.y - noteDrag.offsetY;
-      noteDrag.record.node.style.left = noteDrag.record.x + "px";
-      noteDrag.record.node.style.top = noteDrag.record.y + "px";
-      return;
-    }
-    if (panStart) {
-      panX = panStart.panX + event.clientX - panStart.pointerX;
-      panY = panStart.panY + event.clientY - panStart.pointerY;
-      applyBoardView();
-      return;
-    }
-    if (activeStroke) {
-      activeStroke.points.push(worldPoint(event.clientX, event.clientY));
-      drawInk();
-    }
-  });
-
-  function finishBoardPointer() {
-    if (noteDrag || panStart) saveBoard();
-    if (activeStroke) {
-      if (activeStroke.points.length > 1) strokes.push(activeStroke);
-      activeStroke = null;
-      saveBoard();
-      updateBoardHint();
-      drawInk();
-    }
-    noteDrag = null;
-    panStart = null;
-  }
-  boardSurface.addEventListener("pointerup", finishBoardPointer);
-  boardSurface.addEventListener("pointercancel", finishBoardPointer);
-  boardSurface.addEventListener("dblclick", (event) => {
-    if (event.target.closest(".idea-note") || drawing) return;
-    const point = worldPoint(event.clientX, event.clientY);
-    addNote(point.x - 112, point.y - 86);
-  });
-  boardSurface.addEventListener("wheel", (event) => {
+  $('#idea-wall-close').addEventListener('click',()=>ideaWall.close());
+  ideaWall.addEventListener('click',event=>{if(event.target===ideaWall)ideaWall.close();});
+  $('#idea-compose-open').addEventListener('click',()=>ideaCompose.showModal());
+  $('#idea-compose-close').addEventListener('click',()=>ideaCompose.close());
+  ideaCompose.addEventListener('click',event=>{if(event.target===ideaCompose)ideaCompose.close();});
+  $('#idea-compose-form').addEventListener('submit',event=>{
     event.preventDefault();
-    const oldZoom = zoom;
-    const factor = Math.exp(-event.deltaY * 0.0012);
-    zoom = Math.max(0.38, Math.min(2.4, zoom * factor));
-    const worldX = (event.clientX - panX) / oldZoom;
-    const worldY = (event.clientY - panY) / oldZoom;
-    panX = event.clientX - worldX * zoom;
-    panY = event.clientY - worldY * zoom;
-    applyBoardView();
-  }, { passive: false });
-
-  window.addEventListener("resize", () => {
-    if (!board.hidden) resizeInkCanvas();
+    const title=$('#public-idea-title').value.trim().slice(0,100);
+    const body=$('#public-idea-body').value.trim().slice(0,1200);
+    if(!title)return;
+    const params=new URLSearchParams();
+    params.set('title','[Idea] '+title);
+    if(body)params.set('body',body);
+    params.set('labels','idea-wall');
+    window.open(createIssue+'&'+params.toString(),'_blank','noopener,noreferrer');
+    ideaCompose.close();
+    event.currentTarget.reset();
   });
 
-  const title = $("#projects-title");
-  let secretClicks = 0;
-  let secretTimer = null;
-  title.addEventListener("click", () => {
-    secretClicks += 1;
-    window.clearTimeout(secretTimer);
-    if (secretClicks >= 5) {
-      secretClicks = 0;
-      openBoard();
-      return;
-    }
-    secretTimer = window.setTimeout(() => { secretClicks = 0; }, 2400);
+  // Compact mobile navigation and footer-centred return-to-top control.
+  const topbar=$('.topbar');
+  const mobileMenu=$('#mobile-menu');
+  mobileMenu.addEventListener('click',()=>{
+    const open=topbar.classList.toggle('menu-open');
+    mobileMenu.setAttribute('aria-expanded',String(open));
   });
+  $$('.main-nav a').forEach(link=>link.addEventListener('click',()=>{
+    topbar.classList.remove('menu-open');
+    mobileMenu.setAttribute('aria-expanded','false');
+  }));
+  $('#back-to-top').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 
-  document.addEventListener("keydown", (event) => {
-    const target = event.target;
-    const typing = target instanceof Element && (
-      target.matches("input,textarea,select,[contenteditable=true]") ||
-      target.closest("[contenteditable=true]")
-    );
-    if (event.altKey && event.shiftKey && event.key.toLowerCase() === "b" && !typing) {
-      event.preventDefault();
-      if (board.hidden) openBoard();
-      else closeBoard();
-      return;
-    }
-    if (!board.hidden && event.key === "Escape") {
-      event.preventDefault();
-      closeBoard();
-    }
-  });
+  renderProject('folio',true);
 })();
