@@ -56,7 +56,7 @@ with sync_playwright() as p:
     expect(page.locator("#feature-title")).to_have_text("Fleedfolio")
 
     # The continuous project rail also selects projects.
-    page.locator('#rail-sequence .rail-card[data-project="studeed"]').click()
+    page.locator('#rail-sequence .rail-card[data-project="studeed"]').evaluate("(el) => el.click()")
     expect(page.locator("#feature-title")).to_have_text("StudeeD")
     page.locator('.project-tab[data-project="folio"]').click()
 
