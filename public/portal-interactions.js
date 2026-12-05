@@ -80,3 +80,97 @@
     });
   });
 })();
+
+
+(() => {
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+  // A single soft glass capsule follows the hovered navigation item.
+  const nav = $('.main-nav');
+  if (nav) {
+    const links = $$('.nav-link', nav);
+    const activeLink = () => $('.nav-link.is-active', nav) || links[0];
+
+    function movePill(link) {
+      if (!link || window.matchMedia('(max-width: 760px)').matches) return;
+      nav.style.setProperty('--nav-pill-x', link.offsetLeft + 'px');
+      nav.style.setProperty('--nav-pill-w', link.offsetWidth + 'px');
+      nav.style.setProperty('--nav-pill-opacity', '1');
+    }
+    function resetPill() {
+      movePill(activeLink());
+    }
+
+    links.forEach((link) => {
+      link.addEventListener('pointerenter', () => movePill(link));
+      link.addEventListener('focus', () => movePill(link));
+    });
+    nav.addEventListener('pointerleave', resetPill);
+    nav.addEventListener('focusout', (event) => {
+      if (!nav.contains(event.relatedTarget)) resetPill();
+    });
+    window.addEventListener('resize', resetPill, { passive: true });
+    requestAnimationFrame(resetPill);
+  }
+
+  // Contextual cursor notes are intentionally tiny and only follow selected controls.
+  const cursorNote = $('#cursor-note');
+  const cursorText = $('#cursor-note-text');
+  const canShowCursorNotes = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  if (cursorNote && cursorText && canShowCursorNotes) {
+    const targets = $$('[data-cursor-note]');
+    let currentTarget = null;
+
+    function positionNote(event) {
+      const gap = 16;
+      const width = cursorNote.offsetWidth || 190;
+      const height = cursorNote.offsetHeight || 32;
+      const fromLeft = event.clientX + width + gap > window.innerWidth;
+      const fromTop = event.clientY + height + gap > window.innerHeight;
+      cursorNote.classList.toggle('is-left', fromLeft);
+      cursorNote.classList.toggle('is-above', fromTop);
+      cursorNote.style.left = Math.max(8, Math.min(event.clientX, window.innerWidth - 8)) + 'px';
+      cursorNote.style.top = Math.max(8, Math.min(event.clientY, window.innerHeight - 8)) + 'px';
+    }
+
+    targets.forEach((target) => {
+      target.addEventListener('pointerenter', (event) => {
+        const note = target.getAttribute('data-cursor-note');
+        if (!note) return;
+        currentTarget = target;
+        cursorText.textContent = note;
+        cursorNote.classList.add('is-visible');
+        positionNote(event);
+      });
+      target.addEventListener('pointermove', (event) => {
+        if (currentTarget === target) positionNote(event);
+      }, { passive: true });
+      target.addEventListener('pointerleave', () => {
+        if (currentTarget !== target) return;
+        currentTarget = null;
+        cursorNote.classList.remove('is-visible', 'is-left', 'is-above');
+      });
+      target.addEventListener('focus', () => {
+        cursorText.textContent = target.getAttribute('data-cursor-note') || '';
+        cursorNote.classList.remove('is-visible');
+      });
+    });
+
+    $$('.project-tab').forEach((tab) => {
+      const label = tab.textContent.trim().replace(/\s+/g, ' ');
+      tab.setAttribute('data-cursor-note', 'Bring ' + label + ' into focus.');
+    });
+    $$('.rail-card').forEach((card) => {
+      const label = card.querySelector('b')?.textContent.trim() || 'this project';
+      card.setAttribute('data-cursor-note', 'Select ' + label + '.');
+    });
+  }
+
+  // Keep the question blob independent from the larger preview button around it.
+  // The click still animates the shape; clicking beside it opens the project detail.
+  $$('[data-blob]').forEach((blob) => {
+    blob.addEventListener('click', (event) => event.stopPropagation());
+  });
+})();
