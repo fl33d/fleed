@@ -120,7 +120,16 @@
   const canShowCursorNotes = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   if (cursorNote && cursorText && canShowCursorNotes) {
-    const targets = $$('[data-cursor-note]');
+    $('.project-tab').forEach((tab) => {
+    const label = tab.textContent.trim().replace(/\s+/g, ' ');
+    tab.setAttribute('data-cursor-note', 'Bring ' + label + ' into focus.');
+  });
+  $('.rail-card').forEach((card) => {
+    const label = card.querySelector('b')?.textContent.trim() || 'this project';
+    card.setAttribute('data-cursor-note', 'Select ' + label + '.');
+  });
+
+  const targets = $('[data-cursor-note]');
     let currentTarget = null;
 
     function positionNote(event) {
@@ -158,14 +167,6 @@
       });
     });
 
-    $$('.project-tab').forEach((tab) => {
-      const label = tab.textContent.trim().replace(/\s+/g, ' ');
-      tab.setAttribute('data-cursor-note', 'Bring ' + label + ' into focus.');
-    });
-    $$('.rail-card').forEach((card) => {
-      const label = card.querySelector('b')?.textContent.trim() || 'this project';
-      card.setAttribute('data-cursor-note', 'Select ' + label + '.');
-    });
   }
 
   // Keep the question blob independent from the larger preview button around it.
