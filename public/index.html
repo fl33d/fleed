@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/portal-enhancements.css">
+  <link rel="stylesheet" href="/portal-monochrome.css">
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -41,9 +42,13 @@
     </section>
 
     <section class="feature" aria-label="Selected project">
-      <button class="feature-visual" id="feature-open" type="button" aria-label="View selected project screenshot">
+      <button class="feature-visual" id="feature-open" type="button" aria-label="Open selected project details">
         <div class="feature-image-stage">
           <img id="feature-image" src="/previews/gallery/folio-live-editor.webp" alt="Fleedfolio live editor">
+          <span class="question-blob question-blob-feature" data-blob aria-hidden="true">
+            <span class="question-blob-mark">?</span>
+            <span class="blob-caption">Move closer. Ask a better question.</span>
+          </span>
         </div>
         <span class="feature-expand" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>
@@ -86,15 +91,15 @@
         <div class="rail-track" id="rail-track">
           <div class="rail-sequence" id="rail-sequence">
             <button class="rail-card is-selected" type="button" data-project="folio">
-              <span class="rail-image"><img src="/previews/gallery/folio-live-editor.webp" alt="Fleedfolio editor" draggable="false"></span>
+              <span class="rail-image"><img src="/previews/gallery/folio-live-editor.webp" alt="" draggable="false"><span class="question-blob question-blob-tile" data-blob aria-hidden="true"><span class="question-blob-mark">?</span></span></span>
               <span class="rail-card-footer"><b>Fleedfolio</b><span>↗</span></span>
             </button>
             <button class="rail-card" type="button" data-project="studeed">
-              <span class="rail-image"><img src="/previews/gallery/studeed-subjects-wide.webp" alt="StudeeD subjects interface" draggable="false"></span>
+              <span class="rail-image"><img src="/previews/gallery/studeed-subjects-wide.webp" alt="" draggable="false"><span class="question-blob question-blob-tile" data-blob aria-hidden="true"><span class="question-blob-mark">?</span></span></span>
               <span class="rail-card-footer"><b>StudeeD</b><span>↗</span></span>
             </button>
             <button class="rail-card" type="button" data-project="fleedai">
-              <span class="rail-image"><img src="/previews/gallery/fleedai-overview-wide.webp" alt="FleedAI application" draggable="false"></span>
+              <span class="rail-image"><img src="/previews/gallery/fleedai-overview-wide.webp" alt="" draggable="false"><span class="question-blob question-blob-tile" data-blob aria-hidden="true"><span class="question-blob-mark">?</span></span></span>
               <span class="rail-card-footer"><b>FleedAI</b><span class="rail-local">Local</span></span>
             </button>
           </div>
@@ -116,7 +121,7 @@
     <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24"><path d="M12 17V7m-5 5 5-5 5 5"/></svg></button>
   </footer>
 
-  <dialog class="preview-viewer" id="preview-viewer" aria-label="Project screenshot">
+  <dialog class="preview-viewer" id="preview-viewer" aria-label="Project details">
     <div class="viewer-shell">
       <header class="viewer-top">
         <button id="viewer-back" type="button"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg> Back</button>
@@ -126,6 +131,7 @@
       <div class="viewer-stage">
         <div class="viewer-ambient" id="viewer-ambient"></div>
         <img id="viewer-image" src="" alt="">
+        <span class="question-blob viewer-question-blob" data-blob aria-hidden="true"><span class="question-blob-mark">?</span></span>
         <button class="viewer-arrow viewer-prev" id="viewer-prev" type="button" aria-label="Previous screenshot"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
         <button class="viewer-arrow viewer-next" id="viewer-next" type="button" aria-label="Next screenshot"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
         <span id="viewer-count">1 of 3</span>
@@ -172,6 +178,8 @@
     <div class="search-foot"><span>↑ ↓ Navigate</span><span>Enter Select</span><span>Esc Close</span></div>
   </dialog>
 
+  <div class="secret-toast" id="secret-toast" role="status" aria-live="polite"></div>
   <script src="/portal-enhancements.js" defer></script>
+  <script src="/portal-interactions.js" defer></script>
 </body>
 </html>
