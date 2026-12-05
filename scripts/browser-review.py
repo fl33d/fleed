@@ -8,78 +8,124 @@ OUT.mkdir(exist_ok=True)
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
-    context = browser.new_context(viewport={"width": 1440, "height": 1000}, device_scale_factor=1)
+    context = browser.new_context(
+        viewport={"width": 1440, "height": 1000},
+        device_scale_factor=1,
+        reduced_motion="no-preference",
+    )
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
+
     response = page.goto(BASE, wait_until="networkidle")
     assert response and response.status == 200
     page.add_style_tag(content="html { scroll-behavior: auto !important; }")
-    expect(page.locator("h1")).to_have_text("fleed.")
-    expect(page.locator(".project")).to_have_count(3)
-    expect(page.locator("#technologies")).to_be_visible()
 
-    expected = {
-        "folio": ("/previews/gallery/folio-live-editor.webp", "https://folio.fleed.app"),
-        "studeed": ("/previews/gallery/studeed-subjects-wide.webp", "https://study.fleed.app"),
-        "code": ("/previews/gallery/code-workspace.webp", "https://github.com/fl33d/fleedai"),
-    }
-    for project, (image_src, href) in expected.items():
-        section = page.locator("#" + project)
-        expect(section.locator("img")).to_have_attribute("src", image_src)
-        section.locator("img").scroll_into_view_if_needed()
-        expect(section.locator("img")).to_have_js_property("complete", True)
-        natural_width = section.locator("img").evaluate("(img) => img.naturalWidth")
-        assert natural_width > 0, f"{project} screenshot did not load"
-        expect(section.locator(".project-primary")).to_have_attribute("href", href)
+    # Restored project-index structure and the new monochrome visual assets.
+    expect(page.locator(".page-intro h1")).to_have_text("Projects")
+    expect(page.locator(".project-tab")).to_have_count(3)
+    expect(page.locator("#rail-sequence > .rail-card")).to_have_count(3)
+    expect(page.locator(".question-blob")).to_have_count(5)
+    expect(page.locator('link[href="/portal-monochrome.css"]')).to_have_count(1)
+    expect(page.locator('script[src="/portal-interactions.js"]')).to_have_count(1)
+    expect(page.locator("#cursor-note")).to_be_attached()
 
-    page.locator("#open-folio-image").click()
+    feature_blob = page.locator(".question-blob-feature")
+    animation_name = feature_blob.evaluate(
+        "(el) => getComputedStyle(el).animationName"
+    )
+    assert animation_name == "blob-shape", f"question blob animation missing: {animation_name}"
+
+    # All three project selections update the featured project and its live link.
+    page.locator('.project-tab[data-project="studeed"]').click()
+    expect(page.locator("#feature-title")).to_have_text("StudeeD")
+    expect(page.locator("#feature-open-link")).to_have_attribute(
+        "href", "https://study.fleed.app"
+    )
+
+    page.locator('.project-tab[data-project="fleedai"]').click()
+    expect(page.locator("#feature-title")).to_have_text("FleedAI")
+    expect(page.locator("#feature-status")).to_have_text("Local only")
+    expect(page.locator("#feature-open-link")).to_have_attribute(
+        "href", "https://github.com/fl33d/fleedai"
+    )
+
+    page.locator('.project-tab[data-project="folio"]').click()
+    expect(page.locator("#feature-title")).to_have_text("Fleedfolio")
+
+    # The continuous project rail also selects projects.
+    page.locator('#rail-sequence .rail-card[data-project="studeed"]').click()
+    expect(page.locator("#feature-title")).to_have_text("StudeeD")
+    page.locator('.project-tab[data-project="folio"]').click()
+
+    # The project viewer changes project context, then closes cleanly.
+    page.locator("#feature-open").click()
     expect(page.locator("#preview-viewer")).to_be_visible()
-    expect(page.locator("#viewer-title")).to_have_text("fleed")
+    expect(page.locator("#viewer-title")).to_have_text("Fleedfolio")
     page.locator("#viewer-next").click()
-    expect(page.locator("#viewer-title")).to_have_text("studeed")
+    expect(page.locator("#viewer-title")).to_have_text("StudeeD")
+    page.locator("#viewer-link").to_have_attribute("href", "https://study.fleed.app")
     page.locator("#viewer-close").click()
     expect(page.locator("#preview-viewer")).to_be_hidden()
 
+    # Keyboard-first search filters and selects a project.
     page.locator("#search-open").click()
     expect(page.locator("#search-dialog")).to_be_visible()
     page.locator("#search-input").fill("studeed")
-    expect(page.locator('[data-search-target="studeed"]')).to_be_visible()
-    page.locator('[data-search-target="studeed"]').click()
+    result = page.locator('.search-item[data-search-project="studeed"]')
+    expect(result).to_be_visible()
+    result.click()
     expect(page.locator("#search-dialog")).to_be_hidden()
+    expect(page.locator("#feature-title")).to_have_text("StudeeD")
 
+    # Hover labels and the blob's click easter egg are wired.
+    page.locator("#search-open").hover()
+    expect(page.locator("#cursor-note")).to_have_class("cursor-note is-visible")
+    page.mouse.move(8, 8)
+    page.locator(".question-blob-feature").click()
+    page.locator(".question-blob-feature").click()
+    expect(page.locator("#secret-toast")).to_contain_text(
+        "A good project starts with a better question."
+    )
+
+    # The idea wall remains available and dismissible.
     page.locator("#idea-wall-open").click()
-    expect(page.locator("#idea-board")).to_be_visible()
-    page.locator("#board-add").click()
-    expect(page.locator(".idea-note")).to_have_count(1)
-    page.keyboard.press("Escape")
-    expect(page.locator("#idea-board")).to_be_hidden()
+    expect(page.locator("#idea-wall")).to_be_visible()
+    page.locator("#idea-wall-close").click()
+    expect(page.locator("#idea-wall")).to_be_hidden()
+
+    # Mobile navigation and responsive layouts remain within the viewport.
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.reload(wait_until="networkidle")
+    page.locator("#mobile-menu").click()
+    expect(page.locator(".topbar.menu-open .main-nav")).to_be_visible()
+    page.locator(".main-nav a").first.click()
+    expect(page.locator(".topbar")).not_to_have_class("topbar menu-open")
 
     for width in (390, 768, 1024, 1440):
         page.set_viewport_size({"width": width, "height": 900})
         page.goto(BASE, wait_until="networkidle")
         page.add_style_tag(content="html { scroll-behavior: auto !important; }")
-        for image in page.locator(".project-visual img").all():
-            image.scroll_into_view_if_needed()
-            expect(image).to_have_js_property("complete", True)
-            assert image.evaluate("(img) => img.naturalWidth") > 0, "project screenshot did not load"
-        page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
-        page.wait_for_function("window.scrollY === 0")
         metrics = page.evaluate("""() => ({
-          body: document.body.scrollWidth,
-          document: document.documentElement.scrollWidth,
-          viewport: document.documentElement.clientWidth,
-          intro: document.querySelector('.intro').getBoundingClientRect().toJSON(),
-          firstImage: document.querySelector('#folio img').getBoundingClientRect().toJSON(),
-          tech: document.querySelector('#technologies').getBoundingClientRect().toJSON()
+            body: document.body.scrollWidth,
+            document: document.documentElement.scrollWidth,
+            viewport: document.documentElement.clientWidth,
+            feature: document.querySelector('.feature').getBoundingClientRect().toJSON(),
+            blob: document.querySelector('.question-blob-feature').getBoundingClientRect().toJSON(),
+            rail: document.querySelector('.project-rail-section').getBoundingClientRect().toJSON()
         })""")
-        assert metrics["body"] <= width + 1 and metrics["document"] <= width + 1, f"horizontal overflow at {width}: {metrics}"
-        assert metrics["intro"]["width"] > 240
-        assert metrics["firstImage"]["width"] > 160 and metrics["firstImage"]["height"] > 100
-        assert metrics["tech"]["width"] > 220
+        assert metrics["body"] <= width + 1, f"body overflow at {width}: {metrics}"
+        assert metrics["document"] <= width + 1, f"document overflow at {width}: {metrics}"
+        assert metrics["feature"]["width"] > 240
+        assert metrics["blob"]["width"] > 100
+        assert metrics["rail"]["width"] > 240
         page.screenshot(path=str(OUT / f"fleed-{width}.png"), full_page=True)
 
     assert not errors, "browser errors: " + " | ".join(errors)
-    (OUT / "results.txt").write_text("PASS: editorial project stories, authentic screenshots, live/source links, viewer, search, idea board and 390/768/1024/1440 layouts.\n")
+    (OUT / "results.txt").write_text(
+        "PASS: restored project index, project switching, project rail, viewer, search, "
+        "cursor notes, question-blob motion/easter egg, idea wall, mobile navigation, "
+        "and 390/768/1024/1440 layouts.\\n"
+    )
     context.close()
     browser.close()
