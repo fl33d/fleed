@@ -80,7 +80,7 @@ with sync_playwright() as p:
 
     # Hover labels and the blob's click easter egg are wired.
     page.locator("#search-open").hover()
-    expect(page.locator("#cursor-note")).to_have_class("cursor-note is-visible")
+    expect(page.locator("#cursor-note.is-visible")).to_be_visible()
     page.mouse.move(8, 8)
     page.locator(".question-blob-feature").click()
     page.locator(".question-blob-feature").click()
