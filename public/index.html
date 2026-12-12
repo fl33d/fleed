@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f7f7f8">
+  <meta name="theme-color" content="#EDEAF4">
   <meta name="description" content="the fleed ecosystem — software for creating, learning and building.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="fleed">
@@ -11,6 +11,8 @@
   <meta property="og:url" content="https://fleed.app/">
   <meta property="og:site_name" content="fleed">
   <meta property="og:image" content="https://fleed.app/og-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="fleed projects portal showing fleedfolio, studeed and pergus">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="fleed">
@@ -67,14 +69,14 @@
           </div>
         </div>
         <button class="project-visual" id="open-folio-image" type="button" data-viewer="0" data-url="folio.fleed.app" aria-label="view fleed screenshot">
-          <img src="/previews/gallery/folio-live-editor.webp" alt="fleed portfolio editor showing the live page and editing controls" width="1600" height="900" fetchpriority="high">
+          <img src="/previews/gallery/folio-live-editor.webp" alt="fleed portfolio editor showing the live page and editing controls" width="1440" height="900" fetchpriority="high">
           <span class="visual-corner" aria-hidden="true">↗</span>
         </button>
       </article>
 
       <article class="project project-studeed project-reverse" id="studeed" data-project="studeed" data-search="studeed learning gcse revision maths practice flashcards">
         <button class="project-visual" id="open-studeed-image" type="button" data-viewer="1" data-url="study.fleed.app" aria-label="view studeed screenshot">
-          <img src="/previews/gallery/studeed-subjects-wide.webp" alt="studeed maths practice showing its unit list" width="1600" height="900" loading="lazy" decoding="async">
+          <img src="/previews/gallery/studeed-subjects-wide.webp" alt="studeed maths practice showing its unit list" width="1440" height="900" loading="lazy" decoding="async">
           <span class="visual-corner" aria-hidden="true">↗</span>
         </button>
         <div class="project-copy">
@@ -98,7 +100,7 @@
           </div>
         </div>
         <button class="project-visual" id="open-pergus-image" type="button" data-viewer="2" data-url="github.com/fl33d/pergus" aria-label="view pergus screenshot">
-          <img src="/previews/gallery/pergus-overview-wide.webp" alt="pergus development environment showing its workspace" width="1600" height="900" loading="lazy" decoding="async">
+          <img src="/previews/gallery/pergus-overview-wide.webp" alt="pergus development environment showing its workspace" width="1440" height="900" loading="lazy" decoding="async">
           <span class="visual-corner" aria-hidden="true">↗</span>
         </button>
       </article>
@@ -113,17 +115,17 @@
       <div class="technology-list">
         <article class="technology-row">
           <h3>fleed</h3>
-          <p>react 19 <span>·</span> typescript <span>·</span> tailwind css <span>·</span> tanstack start <span>·</span> vite <span>·</span> cloudflare workers <span>·</span> d1</p>
+          <p>react 19 <span aria-hidden="true">·</span> typescript <span aria-hidden="true">·</span> tailwind css <span aria-hidden="true">·</span> tanstack start <span aria-hidden="true">·</span> vite <span aria-hidden="true">·</span> cloudflare workers <span aria-hidden="true">·</span> d1</p>
           <a href="https://github.com/fl33d/fleedfolio" target="_blank" rel="noreferrer" aria-label="fleed source">↗</a>
         </article>
         <article class="technology-row">
           <h3>studeed</h3>
-          <p>typescript <span>·</span> html <span>·</span> css <span>·</span> browser storage <span>·</span> cloudflare workers ai</p>
+          <p>typescript <span aria-hidden="true">·</span> html <span aria-hidden="true">·</span> css <span aria-hidden="true">·</span> browser storage <span aria-hidden="true">·</span> cloudflare workers ai</p>
           <a href="https://github.com/fl33d/studeed" target="_blank" rel="noreferrer" aria-label="studeed source">↗</a>
         </article>
         <article class="technology-row">
           <h3>pergus</h3>
-          <p>react <span>·</span> vite <span>·</span> python <span>·</span> fastapi <span>·</span> langgraph <span>·</span> postgresql <span>·</span> pgvector <span>·</span> docker</p>
+          <p>react <span aria-hidden="true">·</span> vite <span aria-hidden="true">·</span> python <span aria-hidden="true">·</span> fastapi <span aria-hidden="true">·</span> langgraph <span aria-hidden="true">·</span> postgresql <span aria-hidden="true">·</span> pgvector <span aria-hidden="true">·</span> docker</p>
           <a href="https://github.com/fl33d/pergus" target="_blank" rel="noreferrer" aria-label="pergus source">↗</a>
         </article>
       </div>
@@ -142,12 +144,12 @@
   <dialog class="preview-viewer" id="preview-viewer" aria-label="project screenshot">
     <div class="viewer-shell">
       <header class="viewer-top">
-        <span id="viewer-title">fleed</span>
+        <span id="viewer-title" aria-live="polite">fleed</span>
         <button id="viewer-close" type="button" aria-label="close screenshot">×</button>
       </header>
       <div class="viewer-stage">
         <button class="viewer-arrow viewer-prev" id="viewer-prev" type="button" aria-label="previous screenshot">←</button>
-        <img id="viewer-image" src="/previews/gallery/folio-live-editor.webp" alt="">
+        <img id="viewer-image" src="/previews/gallery/folio-live-editor.webp" alt="" width="1440" height="900">
         <button class="viewer-arrow viewer-next" id="viewer-next" type="button" aria-label="next screenshot">→</button>
       </div>
       <div class="viewer-bottom">

@@ -55,7 +55,7 @@ with sync_playwright() as p:
     page.keyboard.press("Escape")
     expect(page.locator("#idea-board")).to_be_hidden()
 
-    for width in (390, 768, 1024, 1440):
+    for width in (320, 390, 768, 1024, 1440):
         page.set_viewport_size({"width": width, "height": 900})
         page.goto(BASE, wait_until="networkidle")
         page.add_style_tag(content="html { scroll-behavior: auto !important; }")
@@ -80,6 +80,6 @@ with sync_playwright() as p:
         page.screenshot(path=str(OUT / f"fleed-{width}.png"), full_page=True)
 
     assert not errors, "browser errors: " + " | ".join(errors)
-    (OUT / "results.txt").write_text("PASS: editorial project stories, authentic screenshots, live/source links, viewer, search, idea board and 390/768/1024/1440 layouts.\n")
+    (OUT / "results.txt").write_text("PASS: editorial project stories, authentic screenshots, live/source links, viewer, search, idea board and 320/390/768/1024/1440 layouts.\n")
     context.close()
     browser.close()

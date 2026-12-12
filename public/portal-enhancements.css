@@ -21,7 +21,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 button{cursor:pointer}
 a{color:inherit;text-decoration:none}
 img{max-width:100%}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--t3-lav-deep);outline-offset:3px}
 ::selection{background:var(--accent);color:var(--ink)}
 .skip-link{position:absolute;left:16px;top:-60px;z-index:100;padding:10px 14px;background:var(--ink);color:var(--paper)}
 .skip-link:focus{top:12px}
@@ -75,7 +75,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .technology-row:last-child{border-bottom:0}
 .technology-row h3{margin:0;font-size:17px;font-weight:620;letter-spacing:-.045em}
 .technology-row p{margin:0;color:#62626c;font-size:11px;line-height:1.8}
-.technology-row p span{padding:0 4px;color:var(--accent)}
+.technology-row p span{padding:0 4px;color:var(--t3-lav-deep)}
 .technology-row>a{justify-self:end;color:var(--muted);font-size:15px;transition:transform .2s,color .2s}
 .technology-row>a:hover{color:var(--ink);transform:translate(2px,-2px)}
 .footer{min-height:88px;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;padding:0 max(calc((100vw - 1380px)/2),5.2vw);border-top:1px solid var(--line);background:#f3f3f5}
@@ -102,11 +102,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .search-top input::placeholder{color:var(--subtle)}
 .search-list{padding:7px}
 .search-result{width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px;border:0;border-radius:6px;background:transparent;text-align:left;transition:background .16s}
-.search-result:hover,.search-result.is-active{background:var(--paper-soft)}
+.search-result:hover,.search-result.is-active{background:var(--t3-lav-soft)}
 .search-result span:first-child{font-size:12px;font-weight:560}
 .search-result span:last-child{color:var(--muted);font-size:10px}
 .search-empty{padding:18px 11px;color:var(--muted);font-size:11px}
-.search-foot{display:flex;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line);color:var(--subtle);font-size:8px}
+.search-foot{display:flex;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line);color:var(--subtle);font-size:9px}
 
 /* the private idea board remains local to this browser. */
 .idea-board{position:fixed;z-index:80;inset:0;overflow:hidden;background-color:#f7f7f8;background-image:radial-gradient(rgba(9,9,11,.16) .7px,transparent .7px);background-size:24px 24px}
@@ -127,10 +127,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .note-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .note-grip{display:flex;gap:3px;padding:5px;cursor:grab}
 .note-grip span{width:3px;height:3px;border-radius:50%;background:rgba(9,9,11,.35)}
-.note-remove{width:22px;height:22px;border:0;border-radius:50%;background:transparent;color:rgba(9,9,11,.55);font-size:15px}
+.note-remove{width:22px;height:22px;border:0;border-radius:50%;background:transparent;color:rgba(9,9,11,.78);font-size:15px}
 .note-remove:hover{background:rgba(9,9,11,.08)}
 .note-body{min-height:125px;outline:0;color:#30303a;font-size:13px;line-height:1.55}
-.note-body:empty:before{content:attr(data-placeholder);color:rgba(9,9,11,.35)}
+.note-body:empty:before{content:attr(data-placeholder);color:rgba(9,9,11,.65)}
 @media(max-width:900px){
   .site-shell{padding-inline:4vw}
   .topbar{padding-inline:4vw}
@@ -389,3 +389,23 @@ body{
 .viewer-bottom{border-top-color:transparent}
 .search-top{border-bottom-color:transparent}
 .search-foot{border-top-color:transparent}
+
+/* ===== Proper fix-up Draft 1 (2026-12-12): computed-defect repairs =====
+   Focus ring source fixed above (deep token at matching specificity);
+   search input keeps outline:0 but its row now shows focus;
+   nav scroll-state, window-chrome seam, and 320px topbar fit. */
+.main-nav a{white-space:nowrap}
+.main-nav a.is-active{background:var(--t3-panel);color:var(--t3-ink);box-shadow:var(--t3-shadow-sm)}
+.search-top:focus-within{box-shadow:inset 0 0 0 2px var(--t3-lav-deep)}
+.project-visual::before{border-bottom-width:0}
+.project-visual img{border-top-width:0}
+@media (max-width:680px){
+  .main-nav a{font-size:10px;padding:7px 10px}
+}
+@media (max-width:420px){
+  .topbar{padding-inline:12px}
+  .wordmark{font-size:20px}
+  .main-nav{gap:2px;margin-right:6px}
+  .main-nav a{font-size:10px;padding:6px 7px}
+  .search-trigger{height:32px;padding:0 8px}
+}

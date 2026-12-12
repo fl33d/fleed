@@ -132,6 +132,7 @@
   let activeStroke = null;
   let panStart = null;
   let noteDrag = null;
+  let boardReturnFocus = null;
 
   function worldPoint(clientX, clientY) {
     return { x: (clientX - panX) / zoom, y: (clientY - panY) / zoom };
@@ -300,12 +301,21 @@
     saveBoard();
   }
 
+  function setBackgroundInert(inert) {
+    document.querySelectorAll(".topbar,.site-shell,.footer,.preview-viewer,.search-dialog")
+      .forEach((el) => { el.inert = inert; });
+  }
+
   function openBoard() {
     if (!board.hidden) return;
+    boardReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setBackgroundInert(true);
     loadBoard();
     board.hidden = false;
     document.body.style.overflow = "hidden";
     resizeInkCanvas();
+    const closeBtn = $("#board-close");
+    if (closeBtn) closeBtn.focus();
   }
 
   function closeBoard() {
@@ -315,6 +325,9 @@
     activeStroke = null;
     panStart = null;
     noteDrag = null;
+    setBackgroundInert(false);
+    if (boardReturnFocus && boardReturnFocus.isConnected) boardReturnFocus.focus();
+    boardReturnFocus = null;
   }
   $("#idea-wall-open").addEventListener("click", openBoard);
 
