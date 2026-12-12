@@ -109,6 +109,16 @@
       });
     }, { rootMargin: "-35% 0px -55% 0px" });
     sections.forEach((section) => observer.observe(section));
+    // Above the first section neither band intersects, which would
+    // leave the last pill stale; clear it when scrolled back to top.
+    const clearNavAtTop = () => {
+      const first = sections[0];
+      if (first && window.scrollY + window.innerHeight * 0.35 < first.offsetTop) {
+        navLinks.forEach((link) => link.classList.remove("is-active"));
+      }
+    };
+    window.addEventListener("scroll", clearNavAtTop, { passive: true });
+    clearNavAtTop();
   }
 
 /* Click projects five times to reveal the hidden infinite idea board. */
@@ -302,13 +312,20 @@
   }
 
   function setBackgroundInert(inert) {
-    document.querySelectorAll(".topbar,.site-shell,.footer,.preview-viewer,.search-dialog")
-      .forEach((el) => { el.inert = inert; });
+    // Every body child except the board itself (skip-link included):
+    // a fixed selector list missed the skip-link, which floats above
+    // the board (z-100 vs z-80) and kept a Tab stop alive behind it.
+    [...document.body.children].forEach((el) => { if (el !== board) el.inert = inert; });
   }
 
   function openBoard() {
     if (!board.hidden) return;
-    boardReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // Title-click and shortcut opens leave focus on BODY; fall back to
+    // the footer board button so close always restores somewhere real.
+    const ae = document.activeElement;
+    boardReturnFocus = (ae instanceof HTMLElement && ae !== document.body)
+      ? ae
+      : ($("#idea-wall-open") || null);
     setBackgroundInert(true);
     loadBoard();
     board.hidden = false;
@@ -326,7 +343,10 @@
     panStart = null;
     noteDrag = null;
     setBackgroundInert(false);
-    if (boardReturnFocus && boardReturnFocus.isConnected) boardReturnFocus.focus();
+    const restoreTo = (boardReturnFocus && boardReturnFocus !== document.body && boardReturnFocus.isConnected)
+      ? boardReturnFocus
+      : $("#idea-wall-open");
+    if (restoreTo) restoreTo.focus();
     boardReturnFocus = null;
   }
   $("#idea-wall-open").addEventListener("click", openBoard);
@@ -450,6 +470,29 @@
       target.matches("input,textarea,select,[contenteditable=true]") ||
       target.closest("[contenteditable=true]")
     );
+    if (!board.hidden && event.key === "Tab") {
+      // Wrap Tab at the board edges so focus can never leave, even in
+      // a browser without inert support.
+      const focusables = [...board.querySelectorAll("button,[href],input,select,textarea,[tabindex],.note-body")]
+        .filter((el) => !el.disabled
+          && (el.classList.contains("note-body") || el.tabIndex >= 0)
+          && (el.offsetParent !== null || el === document.activeElement));
+      if (focusables.length) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (!focusables.includes(document.activeElement)) {
+          event.preventDefault();
+          first.focus();
+        } else if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
     if (event.altKey && event.shiftKey && event.key.toLowerCase() === "b" && !typing) {
       event.preventDefault();
       if (board.hidden) openBoard();

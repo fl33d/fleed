@@ -55,6 +55,29 @@ with sync_playwright() as p:
     page.keyboard.press("Escape")
     expect(page.locator("#idea-board")).to_be_hidden()
 
+    # Board focus containment (Draft 2 audit B1/B2): focus enters the
+    # board, Tab cycles never leave it, Escape restores the invoker,
+    # and the 5-click title path falls back to the footer button.
+    page.locator("#idea-wall-open").click()
+    expect(page.locator("#idea-board")).to_be_visible()
+    assert page.evaluate("document.activeElement.id") == "board-close"
+    assert page.evaluate("document.querySelector('.skip-link').inert") is True
+    assert page.evaluate("document.querySelector('.footer').inert") is True
+    for _ in range(10):
+        page.keyboard.press("Tab")
+        assert page.evaluate("!!document.activeElement.closest('#idea-board')"), "Tab escaped the idea board"
+    page.keyboard.press("Shift+Tab")
+    assert page.evaluate("!!document.activeElement.closest('#idea-board')"), "Shift+Tab escaped the idea board"
+    page.keyboard.press("Escape")
+    expect(page.locator("#idea-board")).to_be_hidden()
+    assert page.evaluate("document.activeElement.id") == "idea-wall-open"
+    for _ in range(5):
+        page.locator("#projects-title").click()
+    expect(page.locator("#idea-board")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.locator("#idea-board")).to_be_hidden()
+    assert page.evaluate("document.activeElement.id") == "idea-wall-open"
+
     for width in (320, 390, 768, 1024, 1440):
         page.set_viewport_size({"width": width, "height": 900})
         page.goto(BASE, wait_until="networkidle")

@@ -61,9 +61,15 @@ check("420px topbar block", "@media (max-width:420px)" in CSS and ".main-nav{gap
 check("mobile nav font >=10px", ".main-nav a{font-size:10px;padding:7px 10px}" in CSS)
 
 # F5: idea board moves focus in, inerts background, restores on close.
+# Draft 2 (audit B1/B2): inert every body child except the board (the
+# skip-link, z-100, escaped a fixed selector list), wrap Tab at board
+# edges, and fall back to #idea-wall-open when open left focus on BODY.
 check("board inert helper", "function setBackgroundInert" in JS and "el.inert = inert" in JS)
+check("board inerts all but board", "document.body.children" in JS and "el !== board" in JS)
+check("board Tab trap", 'event.key === "Tab"' in JS and "focusables.includes(document.activeElement)" in JS)
 check("board focuses close on open", 'closeBtn.focus()' in JS)
-check("board restores focus on close", "boardReturnFocus.isConnected" in JS and "boardReturnFocus.focus()" in JS)
+check("board restore fallback", 'ae !== document.body' in JS and '$("#idea-wall-open")' in JS)
+check("board restores focus on close", "boardReturnFocus.isConnected" in JS and "restoreTo.focus()" in JS)
 
 # F6: note placeholder/remove alpha raised (computed below).
 alpha_ph = re.search(r"\.note-body:empty:before\{[^}]*rgba\(9,9,11,(\.\d+)\)", CSS)
