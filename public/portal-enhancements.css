@@ -365,3 +365,15 @@ body{
   .reveal-init{opacity:1;transform:none;transition:none}
   .project-visual,.project-primary,.technology-row,.search-trigger,.intro-bottom a{transition:none}
 }
+
+/* ===== Draft 2 loop pass (2026-12-12): line removal + contrast + tilt ===== */
+.topbar{border-bottom-color:transparent;box-shadow:none}
+.intro{border-bottom-color:transparent}
+.section-heading{border-bottom-color:transparent}
+.project{border-bottom-color:transparent}
+.footer{border-top-color:transparent}
+.main-nav a,.footer-links a,.footer-links button{color:#55506a}
+.project-copy p{color:#5f5b72}
+.project-number{color:#5a5e94}
+.technology-row p{color:#5f5b72}
+.project-visual{will-change:transform}

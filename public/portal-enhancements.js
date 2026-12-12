@@ -471,3 +471,30 @@
   }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
   els.forEach(el => io.observe(el));
 })();
+
+/* Draft 2: subtle pointer tilt on project windows (fine pointers only). */
+(() => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = window.matchMedia("(pointer: fine)").matches;
+  if (reduce || !fine) return;
+  document.querySelectorAll(".project-visual").forEach((card) => {
+    let raf = null;
+    card.addEventListener("pointermove", (event) => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = null;
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform =
+          "perspective(1100px) translateY(-4px) rotateX(" + (-y * 2.2).toFixed(2) +
+          "deg) rotateY(" + (x * 2.6).toFixed(2) + "deg)";
+      });
+    });
+    card.addEventListener("pointerleave", () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = null;
+      card.style.transform = "";
+    });
+  });
+})();
