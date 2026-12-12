@@ -124,7 +124,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .idea-note{position:absolute;width:224px;min-height:170px;padding:11px;border:1px solid rgba(9,9,11,.1);border-radius:5px;background:#eeedbd;box-shadow:0 7px 22px rgba(9,9,11,.08);transform:rotate(var(--note-angle,0deg));}
 .idea-note[data-tone=blue]{background:#dce6f1}
 .idea-note[data-tone=rose]{background:#f0dfe2}
-.idea-note[data-tone=mint]{background:#dce9e0}
+.idea-note[data-tone=mint]{background:#e8e8e6}
 .note-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .note-grip{display:flex;gap:3px;padding:5px;cursor:grab}
 .note-grip span{width:3px;height:3px;border-radius:50%;background:rgba(9,9,11,.35)}

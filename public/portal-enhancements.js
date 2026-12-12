@@ -5,7 +5,7 @@
   const projects = [
     { id: "folio", name: "fleed", image: "/previews/gallery/folio-live-editor.webp", href: "https://folio.fleed.app", action: "open fleed" },
     { id: "studeed", name: "studeed", image: "/previews/gallery/studeed-subjects-wide.webp", href: "https://study.fleed.app", action: "open studeed" },
-    { id: "code", name: "code", image: "/previews/gallery/code-workspace.webp", href: "https://github.com/fl33d/fleedai", action: "view source" }
+    { id: "pergus", name: "pergus", image: "/previews/gallery/pergus-overview-wide.webp", href: "https://github.com/fl33d/pergus", action: "view source" }
   ];
 
   // The screenshot viewer presents the real captures without fabricated app chrome.

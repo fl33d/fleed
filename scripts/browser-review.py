@@ -22,7 +22,7 @@ with sync_playwright() as p:
     expected = {
         "folio": ("/previews/gallery/folio-live-editor.webp", "https://folio.fleed.app"),
         "studeed": ("/previews/gallery/studeed-subjects-wide.webp", "https://study.fleed.app"),
-        "code": ("/previews/gallery/code-workspace.webp", "https://github.com/fl33d/fleedai"),
+        "pergus": ("/previews/gallery/pergus-overview-wide.webp", "https://github.com/fl33d/pergus"),
     }
     for project, (image_src, href) in expected.items():
         section = page.locator("#" + project)
