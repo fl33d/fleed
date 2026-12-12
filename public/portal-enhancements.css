@@ -377,3 +377,11 @@ body{
 .project-number{color:#5a5e94}
 .technology-row p{color:#5f5b72}
 .project-visual{will-change:transform}
+/* Draft 3 loop: technology rows keep tint/shadow separation, no outline */
+.technology-row{border-color:transparent}
+/* Draft 3.5 loop: last hero rule out; viewer images letterbox, never crop */
+.intro-bottom{border-top-color:transparent}
+.viewer-stage img{width:100%;height:100%;object-fit:contain}
+/* Draft 3.6: flex stage so percentage max-height resolves (grid quirk cropped viewer images) */
+.viewer-stage{display:flex;align-items:center;justify-content:center}
+.viewer-stage img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
