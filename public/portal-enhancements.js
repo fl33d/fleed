@@ -4,9 +4,9 @@
   const projects = {
     folio:{name:'Fleedfolio',image:'/previews/gallery/folio-live-editor.webp',description:'Build, edit and publish a personal portfolio. Shape your sections, bring your work together and make a site that feels like yours.',open:'https://folio.fleed.app',openLabel:'Open Folio',source:'https://github.com/fl33d/fleedfolio',sourceLabel:'Source code'},
     studeed:{name:'Studeed',image:'/previews/gallery/studeed-subjects-wide.webp',description:'A browser-based learning space for subjects, active recall and practice. Progress stays available when you return.',open:'https://study.fleed.app',openLabel:'Open Studeed',source:'https://github.com/fl33d/studeed',sourceLabel:'Source code'},
-    fleedai:{name:'FleedAI',image:'/previews/gallery/fleedai-overview-wide.webp',description:'A private, local-first AI workspace for task orchestration, model routing and memory review. Access is protected by Cloudflare Access.',open:'https://ai.fleed.app',openLabel:'Open FleedAI',source:'https://github.com/fl33d/fleedai',sourceLabel:'GitHub'}
+    pergus:{name:'Pergus',image:'/previews/gallery/pergus-overview-wide.webp',description:'The AI coding product with a multi-agent engineering council. Model routing, project context and collaborative development.',open:'https://pergus.fleed.app',openLabel:'Open Pergus',source:'https://github.com/fl33d/pergus',sourceLabel:'Source code'}
   };
-  const order=['folio','studeed','fleedai'];
+  const order=['folio','studeed','pergus'];
   const previews=order.map(id=>projects[id]);
   let selected='folio',viewerIndex=0,railX=0,railSpeed=32,targetSpeed=32,lastFrame=0,cycle=0,pointer=false,viewerTimer=0;
   const tabs=$$('.project-tab'), feature=$('.feature-visual'), image=$('#feature-image');
@@ -14,7 +14,7 @@
     const p=projects[id]; if(!p)return; selected=id;
     tabs.forEach(tab=>{const active=tab.dataset.project===id;tab.classList.toggle('is-selected',active);tab.setAttribute('aria-pressed',String(active));});
     $$('.rail-card').forEach(card=>card.classList.toggle('is-selected',card.dataset.project===id));
-    feature.classList.remove('folio','studeed','fleedai');feature.classList.add(id);
+    feature.classList.remove('folio','studeed','pergus');feature.classList.add(id);
     const apply=()=>{image.src=p.image;image.alt=p.name+' interface';$('#feature-title').textContent=p.name;$('#feature-description').textContent=p.description;$('#feature-open-link').href=p.open;$('#feature-open-link').innerHTML=p.openLabel+' <span>↗</span>';$('#feature-source-link').href=p.source;$('#feature-source-link').textContent=p.sourceLabel;image.classList.remove('is-changing');};
     if(immediate)apply();else{image.classList.add('is-changing');window.setTimeout(apply,140);}
   }
@@ -100,7 +100,7 @@
   const icons={
     folio:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/></svg>',
     studeed:'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20"/></svg>',
-    fleedai:'<svg viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3h9A2.5 2.5 0 0 1 19 5.5v9a2.5 2.5 0 0 1-2.5 2.5H10l-5 4z"/></svg>'
+    pergus:'<svg viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3h9A2.5 2.5 0 0 1 19 5.5v9a2.5 2.5 0 0 1-2.5 2.5H10l-5 4z"/></svg>'
   };
   let searchIndex=0;
   function drawSearch(query){
@@ -110,7 +110,7 @@
     searchList.innerHTML=matches.length?matches.map((id,i)=>
       '<button type="button" class="search-item '+(i===0?'active':'')+'" data-search-project="'+id+'">'+
       '<span class="search-item-icon">'+icons[id]+'</span>'+
-      '<span class="search-item-copy"><b>'+projects[id].name+'</b><small>'+(id==='fleedai'?'Private access':'Project')+'</small></span><span>↗</span></button>'
+      '<span class="search-item-copy"><b>'+projects[id].name+'</b><small>'+(id==='pergus'?'Primary product':'Project')+'</small></span><span>↗</span></button>'
     ).join(''):'<div class="search-empty">No matching projects.</div>';
     $$('[data-search-project]',searchList).forEach(button=>button.addEventListener('click',()=>{
       renderProject(button.dataset.searchProject);
