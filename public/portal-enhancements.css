@@ -184,3 +184,184 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
   html{scroll-behavior:auto}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ===== T3-inspired elevation pass (2026-12-12) =====
+   Lavender window canvas, white rounded panels, pill controls,
+   snappy interruptible motion. High-frequency surfaces (search)
+   animate fast; decorative motion stays slow and subtle. */
+:root{
+  --t3-canvas:#EDEAF4;
+  --t3-panel:#FFFFFF;
+  --t3-ink:#17141F;
+  --t3-muted:#6E6A7E;
+  --t3-lav:#A7ABC2;
+  --t3-lav-soft:#E7E5F3;
+  --t3-lav-deep:#6E72A8;
+  --t3-line:rgba(35,30,60,.10);
+  --t3-shadow-sm:0 1px 2px rgba(35,30,60,.06),0 4px 14px -6px rgba(35,30,60,.14);
+  --t3-shadow-md:0 1px 2px rgba(35,30,60,.06),0 16px 40px -16px rgba(35,30,60,.24);
+  --t3-shadow-lg:0 2px 6px rgba(35,30,60,.08),0 32px 80px -20px rgba(35,30,60,.35);
+  --t3-ease:cubic-bezier(.22,.72,.2,1);
+}
+html{background:var(--t3-canvas)}
+body{
+  background:
+    radial-gradient(1100px 480px at 50% -8%, rgba(255,255,255,.9), transparent 62%),
+    radial-gradient(900px 560px at 88% -4%, rgba(167,171,194,.20), transparent 58%),
+    linear-gradient(180deg,#F2F0F8 0%, var(--t3-canvas) 34%, #E9E6F1 100%);
+  color:var(--t3-ink);
+  scrollbar-width:thin;
+  scrollbar-color:var(--t3-lav) transparent;
+}
+::selection{background:#C9CCE0;color:#17141F}
+:focus-visible{outline:2px solid var(--t3-lav-deep);outline-offset:2px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--t3-lav);border-radius:999px;border:3px solid var(--t3-canvas)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* Top bar: frosted lavender bar, pill nav, pill search */
+.topbar{
+  background:rgba(246,245,250,.80);
+  border-bottom:1px solid var(--t3-line);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.65);
+}
+.wordmark span{color:var(--t3-lav-deep)}
+.main-nav a{
+  padding:7px 13px;border-radius:999px;color:var(--t3-muted);
+  transition:background .18s var(--t3-ease),color .18s var(--t3-ease),box-shadow .18s var(--t3-ease);
+}
+.main-nav a:hover{background:var(--t3-panel);color:var(--t3-ink);box-shadow:var(--t3-shadow-sm)}
+.search-trigger{
+  height:36px;padding:0 8px 0 13px;border-radius:999px;background:var(--t3-panel);
+  border:1px solid var(--t3-line);box-shadow:var(--t3-shadow-sm);color:var(--t3-muted);
+  transition:transform .18s var(--t3-ease),box-shadow .18s var(--t3-ease),color .18s;
+}
+.search-trigger:hover{transform:translateY(-1px);color:var(--t3-ink);box-shadow:var(--t3-shadow-md)}
+.search-trigger:active{transform:scale(.98)}
+.search-trigger kbd{
+  padding:3px 7px;border-radius:6px;background:var(--t3-lav-soft);border:1px solid var(--t3-line);
+  font:600 9px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--t3-lav-deep);letter-spacing:.04em;
+}
+
+/* Hero: load rise, staggered, once */
+@keyframes t3-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.intro-main h1{animation:t3-rise .7s var(--t3-ease) both}
+.intro-main p{animation:t3-rise .7s var(--t3-ease) .08s both}
+.intro-bottom{animation:t3-rise .7s var(--t3-ease) .16s both}
+.intro-bottom a{
+  display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;
+  border:1px solid var(--t3-line);background:rgba(255,255,255,.75);box-shadow:var(--t3-shadow-sm);
+  transition:transform .18s var(--t3-ease),box-shadow .18s var(--t3-ease),background .18s;
+}
+.intro-bottom a:hover{background:var(--t3-panel);transform:translateY(-1px);box-shadow:var(--t3-shadow-md)}
+
+/* Scroll reveal (JS adds .reveal-init; no-JS stays visible) */
+.reveal-init{opacity:0;transform:translateY(18px);transition:opacity .65s var(--t3-ease),transform .65s var(--t3-ease)}
+.reveal-init.is-inview{opacity:1;transform:none}
+
+/* Project visuals: T3 window panels with chrome + URL pill */
+.project-visual{
+  aspect-ratio:auto;
+  padding:36px 0 0;background:var(--t3-panel);border:1px solid var(--t3-line);
+  border-radius:16px;box-shadow:var(--t3-shadow-md);
+  transition:transform .35s var(--t3-ease),box-shadow .35s var(--t3-ease);
+}
+.project-visual::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:36px;z-index:2;pointer-events:none;
+  background:
+    radial-gradient(circle 4px at 18px 18px, #D9D6E8 98%, transparent),
+    radial-gradient(circle 4px at 36px 18px, #C9CCE0 98%, transparent),
+    radial-gradient(circle 4px at 54px 18px, #D9D6E8 98%, transparent),
+    linear-gradient(180deg,#FBFAFD,#F4F2F9);
+  border-bottom:1px solid var(--t3-line);border-radius:16px 16px 0 0;
+}
+.project-visual::after{
+  content:attr(data-url);position:absolute;top:8px;left:70px;height:20px;z-index:2;pointer-events:none;
+  display:flex;align-items:center;padding:0 11px;border-radius:999px;background:var(--t3-lav-soft);
+  color:var(--t3-muted);font:500 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;
+}
+.project-visual img{height:auto;aspect-ratio:16/10;border:0;border-top:1px solid var(--t3-line);border-radius:0 0 16px 16px}
+.project-visual:hover{transform:translateY(-4px);box-shadow:var(--t3-shadow-lg)}
+.project-visual:hover img{transform:scale(1.012)}
+.visual-corner{
+  width:34px;height:34px;display:grid;place-items:center;border-radius:50%;
+  background:var(--t3-panel);border:1px solid var(--t3-line);box-shadow:var(--t3-shadow-sm);
+  color:var(--t3-lav-deep);font-size:15px;
+}
+@media (max-width:560px){.project-visual::after{display:none}}
+
+/* Project copy actions: pill primary, sliding underline secondary */
+.project-number{color:var(--t3-lav-deep);font-weight:600;letter-spacing:.14em}
+.project-primary{
+  height:42px;padding:0 18px;gap:12px;border-radius:999px;background:var(--t3-ink);
+  border-color:var(--t3-ink);box-shadow:var(--t3-shadow-sm);
+  transition:transform .18s var(--t3-ease),box-shadow .18s var(--t3-ease),background .18s;
+}
+.project-primary:hover{background:#2B2738;transform:translateY(-2px);box-shadow:var(--t3-shadow-md)}
+.project-primary:active{transform:scale(.98)}
+.project-primary span{color:#C9CCE0}
+.project-secondary{
+  padding-bottom:3px;
+  background:linear-gradient(var(--t3-ink),var(--t3-ink)) left bottom / 0% 1px no-repeat;
+  transition:background-size .3s var(--t3-ease),color .18s;
+}
+.project-secondary:hover{background-size:100% 1px;color:var(--t3-ink)}
+
+/* Technologies: quiet rows become soft cards */
+.technology-list{border-bottom:0}
+.technology-row{
+  background:rgba(255,255,255,.55);border:1px solid var(--t3-line);border-bottom:1px solid var(--t3-line);
+  border-radius:14px;padding:20px 22px;margin-bottom:10px;
+  transition:background .2s var(--t3-ease),transform .2s var(--t3-ease),box-shadow .2s var(--t3-ease);
+}
+.technology-row:hover{background:var(--t3-panel);transform:translateX(4px);box-shadow:var(--t3-shadow-sm)}
+
+/* Search: command palette, appears fast (high-frequency surface) */
+@keyframes t3-pop{from{opacity:0;transform:translateY(-6px) scale(.985)}to{opacity:1;transform:none}}
+.search-dialog{
+  border-radius:16px;background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.9);
+  box-shadow:var(--t3-shadow-lg);
+}
+.search-dialog[open]{animation:t3-pop .16s var(--t3-ease)}
+.search-dialog::backdrop{background:rgba(28,24,44,.30);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.search-result{border-radius:10px}
+.search-result:hover,.search-result[aria-selected="true"]{background:var(--t3-lav-soft)}
+.search-foot kbd{
+  padding:2px 6px;border-radius:5px;background:var(--t3-lav-soft);border:1px solid var(--t3-line);
+  font:600 8px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--t3-lav-deep);
+}
+
+/* Viewer: window panel over dimmed lavender */
+.preview-viewer{
+  border-radius:18px;border:1px solid var(--t3-line);background:var(--t3-panel);
+  box-shadow:var(--t3-shadow-lg);
+}
+.preview-viewer[open]{animation:t3-pop .2s var(--t3-ease)}
+.preview-viewer::backdrop{background:rgba(28,24,44,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.viewer-stage{background:linear-gradient(180deg,#F5F3FA,#EAE7F2)}
+.viewer-top button,.viewer-arrow{
+  background:var(--t3-panel);border:1px solid var(--t3-line);box-shadow:var(--t3-shadow-sm);
+  transition:transform .16s var(--t3-ease),background .16s;
+}
+.viewer-top button:hover,.viewer-arrow:hover{transform:scale(1.06)}
+.viewer-top button:active,.viewer-arrow:active{transform:scale(.95)}
+
+/* Idea board dock: floating pill toolbar */
+.board-dock{
+  border-radius:999px;background:rgba(255,255,255,.92);border:1px solid var(--t3-line);
+  box-shadow:var(--t3-shadow-md);padding:6px;
+}
+.board-tool{border-radius:999px;transition:background .16s,color .16s,transform .16s var(--t3-ease)}
+.board-tool:hover,.board-tool[aria-pressed="true"]{background:var(--t3-lav-soft);color:var(--t3-ink)}
+.board-tool:active{transform:scale(.94)}
+
+/* Footer */
+.footer{background:transparent;border-top:1px solid var(--t3-line)}
+.footer-wordmark span{color:var(--t3-lav-deep)}
+
+@media (prefers-reduced-motion: reduce){
+  .intro-main h1,.intro-main p,.intro-bottom,
+  .search-dialog[open],.preview-viewer[open]{animation:none}
+  .reveal-init{opacity:1;transform:none;transition:none}
+  .project-visual,.project-primary,.technology-row,.search-trigger,.intro-bottom a{transition:none}
+}
