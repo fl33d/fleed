@@ -65,7 +65,6 @@ with sync_playwright() as p:
     pressed_transform = draw.evaluate("(el) => getComputedStyle(el).transform")
     assert pressed_transform not in ("none", "matrix(1, 0, 0, 1, 0, 0)"), pressed_transform
     page.mouse.up()
-    draw.click()
     expect(draw).to_have_attribute("aria-pressed", "true")
     expect(draw).to_have_class("nav-item active")
     expect(page.locator("#draw-overlay")).to_have_class("draw-overlay active")
