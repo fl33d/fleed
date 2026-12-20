@@ -94,27 +94,44 @@
   function randomTone() { return tones[Math.floor(Math.random() * tones.length)]; }
 
   function defaultSeedPos(index) {
+    const maxX = Math.max(16, window.innerWidth - 172);
     if (window.innerWidth < 768) {
-      return { x: 18 + (index % 2) * 168, y: 310 + Math.floor(index / 2) * 90 };
+      const mainEl = document.querySelector("main");
+      const startY = mainEl ? Math.ceil(mainEl.getBoundingClientRect().bottom + 24) : 340;
+      const x = Math.min(maxX, 18 + (index % 2) * Math.max(120, Math.floor((window.innerWidth - 196))));
+      return { x, y: startY + Math.floor(index / 2) * 76 };
     }
-    const baseX = Math.min(window.innerWidth - 230, Math.max(580, window.innerWidth * 0.62));
+    const baseX = Math.min(maxX - 40, Math.max(560, window.innerWidth * 0.62));
     return {
-      x: Math.round(baseX + (index % 2) * 34),
-      y: Math.round(48 + index * 92)
+      x: Math.round(baseX + (index % 2) * 32),
+      y: Math.round(48 + index * 86)
     };
   }
 
   function randomPos() {
-    const minX = window.innerWidth < 768 ? 16 : Math.min(560, window.innerWidth - 220);
-    const maxX = Math.max(minX + 20, window.innerWidth - 220);
-    return {
-      x: Math.floor(minX + Math.random() * (maxX - minX)),
-      y: Math.floor(32 + Math.random() * Math.max(120, window.innerHeight - 160))
-    };
+    const maxX = Math.max(16, window.innerWidth - 172);
+    const minX = window.innerWidth < 768 ? 16 : Math.min(540, maxX);
+    const maxY = Math.max(140, window.innerHeight - 120);
+    let best = { x: minX, y: 48 };
+    let bestScore = -1;
+    for (let i = 0; i < 16; i++) {
+      const cx = Math.floor(minX + Math.random() * Math.max(1, maxX - minX));
+      const cy = Math.floor(32 + Math.random() * Math.max(120, maxY - 32));
+      const minDist = notes.reduce((acc, n) => {
+        const d = Math.hypot(cx - n.x, cy - n.y);
+        return Math.min(acc, d);
+      }, Infinity);
+      if (minDist > bestScore) {
+        bestScore = minDist;
+        best = { x: cx, y: cy };
+      }
+    }
+    return best;
   }
 
   let notes = [];
   let connections = [];
+  let topZ = 3;
 
   function save() {
     try {
@@ -197,7 +214,7 @@
       }
       if (ev.target.closest("[contenteditable=true]") && document.activeElement === ev.target) return;
       active = true;
-      note.style.zIndex = 20;
+      note.style.zIndex = String(++topZ);
       origX = record.x;
       origY = record.y;
       startX = ev.clientX;
@@ -219,7 +236,6 @@
     const endDrag = () => {
       if (!active) return;
       active = false;
-      note.style.zIndex = "";
       save();
       renderConnections();
     };
@@ -233,7 +249,13 @@
     const rec = createNote(text, null, pos.x, pos.y);
     save();
     const p = rec.node.querySelector(".idea-text");
-    if (p) p.focus();
+    if (p) {
+      p.focus();
+      const range = document.createRange();
+      range.selectNodeContents(p);
+      const sel = window.getSelection();
+      if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+    }
   }
 
   function addConnection(fromId, toId) {
