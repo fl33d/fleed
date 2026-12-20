@@ -1,36 +1,33 @@
-# Fleed
+# fleed
 
-Fleed.app is the front door to the Fleed ecosystem — a small product portal, not a personal portfolio or case-study archive.
+Fleed.app is the front door to the fleed ecosystem.
 
-The first screen opens on Projects. One product is presented at a time, and the text dock switches between Fleed, studeed and Code. The main action takes visitors directly into the selected product.
+## Projects
 
-## Ecosystem
+- **folio** — portfolio builder, live at https://folio.fleed.app; source: https://github.com/fl33d/fleedfolio
+- **studeed** — GCSE learning platform, live at https://study.fleed.app; source: https://github.com/fl33d/studeed
+- **pergus** — provider-neutral AI model orchestration and software workspace; source: https://github.com/fl33d/pergus
 
-- **Fleedfolio** — portfolio builder, live at https://folio.fleed.app
-- **studeed** — learning platform, live at https://study.fleed.app
-- **Code** — AI development environment, in development; source at https://github.com/fl33d/fleedai
+## Idea tools pill
 
-## Visuals
+The floating pill on the right opens the local idea workspace:
 
-The three project scenes are original CSS placeholder artwork. They are intentionally not presented as screenshots of the current applications. Replace them with current product captures when those are ready. The old gallery screenshots are not loaded by the page or interaction script.
+- **Add** creates an editable note.
+- **Draw** opens a freehand canvas with colour, clear and done controls.
+- **Connect** links two notes.
+- **Tones** changes the colour of all notes.
+- **Clear** removes all notes and their connections.
 
-## Interaction
+The pill opens on mouse/pen hover, on keyboard focus, or by tapping its dot on touch devices. Its close control, an outside tap/click, or Escape dismisses it. Hidden controls are removed from keyboard navigation. The pill can also be pinned or unpinned with `Ctrl+\\`.
 
-- The stage always shows the selected project and its direct launch action.
-- The dock is the only project selector. It uses the names Fleed, studeed and Code, without icon tiles or faux logos.
-- The dock supports pointer use, focus and left/right plus Home/End keyboard navigation.
-- The stage artwork responds subtly to pointer movement on fine-pointer devices.
-- Click the Projects heading five times to reveal the hidden infinite idea board. Alt+Shift+B is its keyboard alternative.
-- The board supports panning, trackpad/mouse-wheel zoom, editable notes, freehand drawing and local browser persistence. It does not upload or share board content.
+Double-click an empty area of the page to add a note. `Ctrl+K` adds a note, and `Ctrl+C` toggles connection mode when focus is not in an editor.
 
-There is no second project list, case-study dialog, search box, command palette, filter bar, metrics strip, technology section or extra marketing copy.
+Notes, note positions, tones and connections are stored locally in the current browser using `localStorage`. They are not uploaded. Freehand drawing is held in the current page session and is cleared on reload.
 
 ## Local development
 
-Run npm install, then npm run dev.
-
-The local preview is available at http://localhost:8787.
+Run `npm install`, then `npm run dev`. The Wrangler preview runs locally.
 
 ## Cloudflare
 
-The site is a separate static-assets Worker named fleed-portal for fleed.app. It does not replace the Fleedfolio or studeed Workers. The production workflow deploys on pushes to main when the CLOUDFLARE_API_TOKEN repository secret is configured.
+The static-assets Worker is named `fleed-portal` and serves `fleed.app`. It is separate from the `folio` and `studeed` product Workers.
