@@ -43,8 +43,8 @@
   <div class="connections-layer" id="connections-layer" aria-hidden="true"></div>
 
   <nav class="side-nav" id="side-nav" aria-label="idea tools">
-    <button class="nav-dot" id="nav-dot" type="button" aria-label="toggle idea tools" aria-expanded="false"></button>
-    <div class="nav-items" id="nav-items">
+    <button class="nav-dot" id="nav-dot" type="button" aria-label="toggle idea tools" aria-controls="nav-items" aria-expanded="false" title="toggle idea tools"></button>
+    <div class="nav-items" id="nav-items" role="group" aria-label="idea board actions" aria-hidden="true" inert>
       <div class="nav-lens" id="nav-lens" aria-hidden="true"></div>
       <button class="nav-item" id="nav-add" type="button" aria-label="add idea" title="add idea (⌘K)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
@@ -72,7 +72,7 @@
   </div>
 
   <div class="draw-overlay" id="draw-overlay">
-    <canvas class="draw-canvas"></canvas>
+    <canvas class="draw-canvas" role="img" aria-label="Drawing canvas. Use a mouse, pen or touch to draw."></canvas>
     <div class="draw-bar">
       <div class="draw-colors" aria-label="drawing colors">
         <button class="draw-color active" data-color="#4c4f8f" type="button" aria-label="deep accent"></button>
