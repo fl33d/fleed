@@ -95,12 +95,16 @@
       }
     });
   });
-  document.addEventListener("pointerdown", (ev) => {
+  function dismissPinnedDock(ev) {
     if (pinned && !nav.contains(ev.target)) {
       pinned = false;
+      if (nav.contains(document.activeElement)) document.activeElement.blur();
       setOpen(false);
     }
-  });
+  }
+  document.addEventListener("pointerdown", dismissPinnedDock);
+  // Some touch browsers synthesize click without a pointerdown on the page.
+  document.addEventListener("click", dismissPinnedDock);
   navItemsWrap.addEventListener("pointermove", (ev) => updateWave(ev.clientY));
   navItemsWrap.addEventListener("pointerleave", resetWave);
   setOpen(false);
