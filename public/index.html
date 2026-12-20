@@ -54,11 +54,20 @@
           </div>
         </div>
         <div class="hero-preview">
-          <button class="preview-card preview-folio" type="button" data-viewer="0" data-url="https://folio.fleed.app" aria-label="view fleed preview">
-            <img src="/previews/gallery/folio-live-editor.webp" alt="fleed portfolio editor showing the live page and editing controls" width="640" height="400" fetchpriority="high" loading="eager">
-            <span class="badge badge-folio">01 · fleed</span>
-            <span class="overlay">open fleed ↗</span>
-          </button>
+          <div class="transform-panel" id="hero-transform" aria-label="before and after transformation" role="separator" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" tabindex="0">
+            <div class="transform-track">
+              <div class="transform-handle" id="hero-handle"></div>
+            </div>
+            <div class="transform-before">
+              <img src="/previews/gallery/folio-live-editor.webp" alt="before: flat static template" width="640" height="400" fetchpriority="high" loading="eager">
+              <span class="transform-label transform-before-label">before</span>
+            </div>
+            <div class="transform-after">
+              <img src="/previews/gallery/folio-live-editor.webp" alt="after: live editable portfolio" width="640" height="400" loading="eager">
+              <span class="transform-label transform-after-label">after</span>
+            </div>
+            <span class="transform-hint" aria-hidden="true">drag to see the transformation ↹</span>
+          </div>
         </div>
       </div>
     </section>
@@ -81,17 +90,39 @@
             <a class="btn btn-quiet" href="https://github.com/fl33d/fleedfolio" target="_blank" rel="noreferrer">source</a>
           </div>
         </div>
-        <button class="project-visual" id="open-folio-image" type="button" data-viewer="0" data-url="https://folio.fleed.app" aria-label="view fleed screenshot">
-          <img src="/previews/gallery/folio-live-editor.webp" alt="fleed portfolio editor showing the live page and editing controls" width="1440" height="900" fetchpriority="high">
+        <div class="project-visual project-lensed" id="open-folio-image" role="button" tabindex="0" data-viewer="0" data-url="https://folio.fleed.app" aria-label="view fleed screenshot">
+          <div class="lens-stack">
+            <div class="lens lens-before">
+              <img src="/previews/gallery/folio-live-editor.webp" alt="fleed portfolio editor — before" width="1440" height="900" fetchpriority="high" loading="eager">
+            </div>
+            <div class="lens lens-after">
+              <img src="/previews/gallery/folio-live-editor.webp" alt="fleed portfolio editor — after" width="1440" height="900" loading="eager">
+            </div>
+          </div>
+          <div class="lens-controls">
+            <button class="lens-btn lens-btn-active" id="folio-lens-before" type="button" aria-pressed="true" aria-label="show before state">before</button>
+            <button class="lens-btn" id="folio-lens-after" type="button" aria-pressed="false" aria-label="show after state">after</button>
+          </div>
           <span class="visual-corner" aria-hidden="true">↗</span>
-        </button>
+        </div>
       </article>
 
-      <article class="project project-studeed project-reverse" id="studeed" data-project="studeed" data-search="studeed learning gcse revision maths practice flashcards">
-        <button class="project-visual" id="open-studeed-image" type="button" data-viewer="1" data-url="https://study.fleed.app" aria-label="view studeed screenshot">
-          <img src="/previews/gallery/studeed-subjects-wide.webp" alt="studeed maths practice showing its unit list" width="1440" height="900" loading="lazy" decoding="async">
+      <article class="project project-studeed project-reverse project-lensed" id="studeed" data-project="studeed" data-search="studeed learning gcse revision maths practice flashcards">
+        <div class="project-visual project-lensed" id="open-studeed-image" role="button" tabindex="0" data-viewer="1" data-url="https://study.fleed.app" aria-label="view studeed screenshot">
+          <div class="lens-stack">
+            <div class="lens lens-before">
+              <img src="/previews/gallery/studeed-subjects-wide.webp" alt="studeed subject screen — before" width="1440" height="900" loading="eager" decoding="async">
+            </div>
+            <div class="lens lens-after">
+              <img src="/previews/gallery/studeed-subjects-wide.webp" alt="studeed subject screen — after" width="1440" height="900" loading="eager" decoding="async">
+            </div>
+          </div>
+          <div class="lens-controls">
+            <button class="lens-btn lens-btn-active" id="studeed-lens-before" type="button" aria-pressed="true" aria-label="show before state">before</button>
+            <button class="lens-btn" id="studeed-lens-after" type="button" aria-pressed="false" aria-label="show after state">after</button>
+          </div>
           <span class="visual-corner" aria-hidden="true">↗</span>
-        </button>
+        </div>
         <div class="project-copy">
           <span class="project-number">02</span>
           <h3>studeed</h3>
@@ -103,7 +134,7 @@
         </div>
       </article>
 
-      <article class="project project-pergus" id="pergus" data-project="pergus" data-search="pergus ai coding development environment multi-agent council model routing software engineering">
+      <article class="project project-pergus project-lensed" id="pergus" data-project="pergus" data-search="pergus ai coding development environment multi-agent council model routing software engineering">
         <div class="project-copy">
           <span class="project-number">03</span>
           <h3>pergus</h3>
@@ -112,10 +143,21 @@
             <a class="btn btn-primary" href="https://github.com/fl33d/pergus" target="_blank" rel="noreferrer">read source <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <button class="project-visual" id="open-pergus-image" type="button" data-viewer="2" data-url="https://github.com/fl33d/pergus" aria-label="view pergus screenshot">
-          <img src="/previews/gallery/pergus-overview-wide.webp" alt="pergus development environment showing its workspace" width="1440" height="900" loading="lazy" decoding="async">
+        <div class="project-visual project-lensed" id="open-pergus-image" role="button" tabindex="0" data-viewer="2" data-url="https://github.com/fl33d/pergus" aria-label="view pergus screenshot">
+          <div class="lens-stack">
+            <div class="lens lens-before">
+              <img src="/previews/gallery/pergus-overview-wide.webp" alt="pergus development environment — before" width="1440" height="900" loading="eager" decoding="async">
+            </div>
+            <div class="lens lens-after">
+              <img src="/previews/gallery/pergus-overview-wide.webp" alt="pergus development environment — after" width="1440" height="900" loading="eager" decoding="async">
+            </div>
+          </div>
+          <div class="lens-controls">
+            <button class="lens-btn lens-btn-active" id="pergus-lens-before" type="button" aria-pressed="true" aria-label="show before state">before</button>
+            <button class="lens-btn" id="pergus-lens-after" type="button" aria-pressed="false" aria-label="show after state">after</button>
+          </div>
           <span class="visual-corner" aria-hidden="true">↗</span>
-        </button>
+        </div>
       </article>
     </section>
 
@@ -155,11 +197,18 @@
         </button>
       </div>
       <section class="idea-board" id="idea-board" aria-labelledby="idea-rail-title">
+        <div class="board-filters" id="board-filters">
+          <button class="filter-chip filter-chip-active" id="filter-all" type="button" aria-pressed="true" data-filter="all">all</button>
+          <button class="filter-chip" id="filter-ai" type="button" aria-pressed="false" data-filter="ai">ai coding</button>
+          <button class="filter-chip" id="filter-workflow" type="button" aria-pressed="false" data-filter="workflow">workflow</button>
+          <button class="filter-chip" id="filter-design" type="button" aria-pressed="false" data-filter="design">design</button>
+        </div>
         <p class="idea-hint" id="board-hint">double-click anywhere to leave a thought · drag notes · ⌘\ to toggle</p>
         <div class="board-surface" id="board-surface">
           <canvas class="board-ink" id="board-ink" aria-hidden="true"></canvas>
           <div class="board-world" id="board-world"></div>
         </div>
+        <div class="board-connections" id="board-connections" aria-hidden="true"></div>
         <nav class="board-dock" aria-label="idea board tools">
           <button class="board-tool board-add" id="board-add" type="button" aria-label="add a note" title="add a note">
             <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>

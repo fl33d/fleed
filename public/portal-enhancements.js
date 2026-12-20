@@ -106,6 +106,98 @@
     }
   });
 
+  /* ==========================================================================
+     Hero transform panel — drag to reveal before/after (instant payoff).
+     Keyboard: ArrowLeft/Right adjust, Home/End jump, Enter/space announce.
+     ========================================================================== */
+  (() => {
+    const panel = $("#hero-transform");
+    const handle = $("#hero-handle");
+    const before = panel.querySelector(".transform-before");
+    const after = panel.querySelector(".transform-after");
+    let pct = 50;
+    function setPct(value) {
+      pct = Math.max(0, Math.min(100, value));
+      handle.style.left = pct + "%";
+      handle.setAttribute("aria-valuenow", String(pct));
+      before.style.clipPath = "inset(0 " + String(100 - pct) + "% 0 0)";
+      after.style.clipPath = "inset(0 " + String(pct) + "% 0 0)";
+    }
+    let dragging = false;
+    handle.addEventListener("pointerdown", (event) => {
+      dragging = true;
+      panel.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    window.addEventListener("pointermove", (event) => {
+      if (!dragging) return;
+      const rect = panel.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      setPct((x / rect.width) * 100);
+    });
+    window.addEventListener("pointerup", () => { dragging = false; });
+    window.addEventListener("pointercancel", () => { dragging = false; });
+    panel.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") { event.preventDefault(); setPct(pct - 5); }
+      if (event.key === "ArrowRight") { event.preventDefault(); setPct(pct + 5); }
+      if (event.key === "Home") { event.preventDefault(); setPct(0); }
+      if (event.key === "End") { event.preventDefault(); setPct(100); }
+    });
+    setPct(50);
+  })();
+
+  /* ==========================================================================
+     Project lens toggles — before/after views on each project visual.
+     Click or keyboard (Enter/Space) to switch lens.
+     ========================================================================== */
+  (() => {
+    const lensGroups = document.querySelectorAll(".project-lensed");
+    lensGroups.forEach((group) => {
+      const beforeBtn = group.querySelector('.lens-btn-active');
+      const afterBtn = group.querySelector('.lens-btn:not(.lens-btn-active)');
+      const beforeLens = group.querySelector(".lens-before");
+      const afterLens = group.querySelector(".lens-after");
+      function setLens(active) {
+        if (active === "before") {
+          beforeLens.style.clipPath = "inset(0 50% 0 0)";
+          afterLens.style.clipPath = "inset(0 0 0 50%)";
+          beforeBtn.classList.add("lens-btn-active");
+          afterBtn.classList.remove("lens-btn-active");
+          beforeBtn.setAttribute("aria-pressed", "true");
+          afterBtn.setAttribute("aria-pressed", "false");
+        } else {
+          beforeLens.style.clipPath = "inset(0 0 0 50%)";
+          afterLens.style.clipPath = "inset(0 50% 0 0)";
+          beforeBtn.classList.remove("lens-btn-active");
+          afterBtn.classList.add("lens-btn-active");
+          beforeBtn.setAttribute("aria-pressed", "false");
+          afterBtn.setAttribute("aria-pressed", "true");
+        }
+      }
+      beforeBtn.addEventListener("click", (event) => { event.stopPropagation(); setLens("before"); });
+      afterBtn.addEventListener("click", (event) => { event.stopPropagation(); setLens("after"); });
+      [beforeBtn, afterBtn].forEach((btn) => {
+        btn.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            const target = event.currentTarget === beforeBtn ? "before" : "after";
+            setLens(target);
+          }
+        });
+      });
+    });
+  })();
+
+  /* Keyboard support for project visuals (Enter/Space opens viewer). */
+  $$(".project-visual[role=button]").forEach((visual) => {
+    visual.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        visual.click();
+      }
+    });
+  });
+
   // Product navigation links update their active underline as sections enter view.
   const navLinks = $$(".main-nav a[href^='#']");
   const sections = ["projects", "technologies"].map((id) => $("#" + id));
@@ -143,11 +235,24 @@
   const boardDraw = $("#board-draw");
   const boardErase = $("#board-erase");
   const boardClose = $("#board-close");
+  const boardFilters = $("#board-filters");
+  const boardConnections = $("#board-connections");
   const boardStorageKey = "fleed-idea-board-v2";
   const tones = ["butter", "blue", "rose", "mint"];
+  const seedIdeas = [
+    { text: "Build a Claude Code agent that reviews pull requests before merge", tone: "butter", x: 40, y: 90 },
+    { text: "MCP server that connects your local files to any AI assistant", tone: "blue", x: 150, y: 110 },
+    { text: "Turn a transcript into an instant before/after demo reel", tone: "rose", x: 60, y: 200 },
+    { text: "Multi-model council: plan with one model, build with another, review with a third", tone: "mint", x: 170, y: 180 },
+    { text: "Zero-spend AI stack: free models, local tools, no credit card", tone: "butter", x: 30, y: 290 },
+    { text: "Instant remix: take any project preview and reskin it in one click", tone: "blue", x: 140, y: 270 },
+    { text: "Before/after slider shows real transformation, not polished marketing", tone: "rose", x: 200, y: 330 },
+    { text: "Idea board with tactile connections — drag to relate, remix to apply", tone: "mint", x: 80, y: 380 },
+  ];
   let boardLoaded = false;
   let notes = [];
   let strokes = [];
+  let connections = [];
   let zoom = 1;
   let panX = 0;
   let panY = 0;
@@ -206,6 +311,33 @@
     }
   }
 
+  function drawConnection(fromId, toId) {
+    const from = notes.find((n) => n.id === fromId);
+    const to = notes.find((n) => n.id === toId);
+    if (!from || !to || fromId === toId) return;
+    if (connections.some((c) => (c.from === fromId && c.to === toId) || (c.from === toId && c.to === fromId))) return;
+    connections.push({ from: fromId, to: toId });
+    renderConnections();
+    saveBoard();
+  }
+
+  function renderConnections() {
+    if (!boardConnections) return;
+    boardConnections.innerHTML = "";
+    connections.forEach((conn) => {
+      const from = notes.find((n) => n.id === conn.from);
+      const to = notes.find((n) => n.id === conn.to);
+      if (!from || !to) return;
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("class", "connection-line");
+      line.setAttribute("x1", String(from.x + 108));
+      line.setAttribute("y1", String(from.y + 75));
+      line.setAttribute("x2", String(to.x + 108));
+      line.setAttribute("y2", String(to.y + 75));
+      boardConnections.appendChild(line);
+    });
+  }
+
   function saveBoard() {
     try {
       const data = {
@@ -216,7 +348,8 @@
           tone: note.tone,
           text: note.body.textContent || ""
         })),
-        strokes: strokes
+        strokes: strokes,
+        connections: connections
       };
       localStorage.setItem(boardStorageKey, JSON.stringify(data));
     } catch (error) {
@@ -257,7 +390,12 @@
     remove.type = "button";
     remove.setAttribute("aria-label", "delete note");
     remove.textContent = "×";
-    top.append(grip, remove);
+    const remix = document.createElement("button");
+    remix.className = "note-remix";
+    remix.type = "button";
+    remix.setAttribute("aria-label", "remix this idea");
+    remix.textContent = "↻";
+    top.append(grip, remix, remove);
 
     const body = document.createElement("div");
     body.className = "note-body";
@@ -281,6 +419,14 @@
       note.remove();
       saveBoard();
       updateBoardHint();
+    });
+    remix.addEventListener("click", () => {
+      const text = body.textContent || "";
+      const offset = notes.length % 6;
+      const rect = boardSurface.getBoundingClientRect();
+      const point = worldPoint(rect.width / 2 + offset * 40, rect.height / 2 + offset * 30);
+      addNote(point.x - 108, point.y - 78, "remix: " + text, tone);
+      drawConnection(id, notes[notes.length - 1].id);
     });
     grip.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
@@ -317,11 +463,25 @@
           .filter((stroke) => stroke.points.length > 1)
           .slice(0, 100);
       }
+      if (Array.isArray(saved.connections)) {
+        connections = saved.connections.filter((c) => c && c.from && c.to);
+      }
     } catch (error) {
       console.warn("fleed board data could not be read.", error);
     }
     updateBoardHint();
     applyBoardView();
+    // Pre-seed transcript-derived ideas when board is empty
+    if (notes.length === 0 && strokes.length === 0) {
+      seedIdeas.forEach((seed) => {
+        addNote(seed.x, seed.y, seed.text, seed.tone);
+      });
+      // Connect related ideas
+      drawConnection(notes[0].id, notes[3].id);
+      drawConnection(notes[1].id, notes[4].id);
+      drawConnection(notes[2].id, notes[5].id);
+      drawConnection(notes[6].id, notes[7].id);
+    }
     saveBoard();
   }
 
@@ -402,6 +562,27 @@
     drawInk();
     saveBoard();
     updateBoardHint();
+  });
+
+  // Board filters — tactile theme filtering
+  const filterChips = $$(".filter-chip");
+  filterChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      filterChips.forEach((c) => {
+        c.classList.toggle("filter-chip-active", c === chip);
+        c.setAttribute("aria-pressed", String(c === chip));
+      });
+      const filter = chip.dataset.filter;
+      notes.forEach((note) => {
+        const tone = note.tone;
+        const match = filter === "all" ||
+          (filter === "ai" && ["butter", "blue"].includes(tone)) ||
+          (filter === "workflow" && ["rose", "mint"].includes(tone)) ||
+          (filter === "design" && ["mint", "blue"].includes(tone));
+        note.node.style.display = match ? "" : "none";
+      });
+      renderConnections();
+    });
   });
 
   boardSurface.addEventListener("pointerdown", (event) => {
