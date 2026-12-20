@@ -36,6 +36,8 @@
   function setOpen(open) {
     nav.classList.toggle("open", open);
     dot.setAttribute("aria-expanded", String(open));
+    navItemsWrap.inert = !open;
+    navItemsWrap.setAttribute("aria-hidden", String(!open));
     if (!open) resetWave();
   }
 
@@ -72,13 +74,36 @@
     }
   }
 
-  nav.addEventListener("mouseenter", () => { if (!pinned) setOpen(true); });
-  nav.addEventListener("mouseleave", () => {
-    if (!pinned) setOpen(false);
+  // Mouse/pen hover opens the dock; touch uses an explicit tap so :hover
+  // cannot leave the pill stuck open on mobile.
+  nav.addEventListener("pointerenter", (ev) => {
+    if (ev.pointerType !== "mouse" && ev.pointerType !== "pen") return;
+    nav.classList.add("hover-open");
+    if (!pinned) setOpen(true);
+  });
+  nav.addEventListener("pointerleave", () => {
+    nav.classList.remove("hover-open");
+    if (!pinned && !nav.contains(document.activeElement)) setOpen(false);
     else resetWave();
+  });
+  nav.addEventListener("focusin", () => setOpen(true));
+  nav.addEventListener("focusout", (ev) => {
+    if (ev.relatedTarget && nav.contains(ev.relatedTarget)) return;
+    requestAnimationFrame(() => {
+      if (!pinned && !nav.classList.contains("hover-open") && !nav.contains(document.activeElement)) {
+        setOpen(false);
+      }
+    });
+  });
+  document.addEventListener("pointerdown", (ev) => {
+    if (pinned && !nav.contains(ev.target)) {
+      pinned = false;
+      setOpen(false);
+    }
   });
   navItemsWrap.addEventListener("pointermove", (ev) => updateWave(ev.clientY));
   navItemsWrap.addEventListener("pointerleave", resetWave);
+  setOpen(false);
 
   navButtons.forEach((btn) => {
     btn.addEventListener("focus", () => {
@@ -218,7 +243,7 @@
         note.classList.add("connect-source");
         return;
       }
-      if (ev.target.closest("[contenteditable=true]") && document.activeElement === ev.target) return;
+      if (ev.target.closest("[contenteditable=true]")) return;
       active = true;
       note.classList.add("dragging");
       note.style.zIndex = String(++topZ);
@@ -273,7 +298,7 @@
   document.addEventListener("dblclick", (ev) => {
     if (ev.target.closest("main,nav,.idea-note,.tone-popover,.draw-overlay")) return;
     const x = Math.max(16, Math.min(window.innerWidth - 178, ev.clientX - 80));
-    const y = Math.max(16, ev.clientY - 20);
+    const y = Math.max(16, window.scrollY + ev.clientY - 20);
     const rec = createNote("new idea", null, x, y);
     save();
     focusAndSelect(rec);
@@ -356,9 +381,28 @@
   }
 
   function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    // Preserve existing ink and render at device resolution. Resizing a canvas
+    // resets its bitmap and context, so copy the old bitmap before resizing.
+    const previous = document.createElement("canvas");
+    const previousWidth = canvas.width;
+    const previousHeight = canvas.height;
+    if (previousWidth && previousHeight) {
+      previous.width = previousWidth;
+      previous.height = previousHeight;
+      previous.getContext("2d").drawImage(canvas, 0, 0);
+    }
+
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(window.innerWidth * ratio);
+    canvas.height = Math.round(window.innerHeight * ratio);
+    canvas.style.width = window.innerWidth + "px";
+    canvas.style.height = window.innerHeight + "px";
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     applyStrokeStyle();
+
+    if (previousWidth && previousHeight) {
+      ctx.drawImage(previous, 0, 0, previousWidth, previousHeight, 0, 0, window.innerWidth, window.innerHeight);
+    }
     renderConnections();
   }
   window.addEventListener("resize", resizeCanvas);
@@ -377,7 +421,9 @@
 
   items.draw.addEventListener("click", () => setDrawActive(!overlay.classList.contains("active")));
   document.getElementById("draw-done").addEventListener("click", () => setDrawActive(false));
-  document.getElementById("draw-clear").addEventListener("click", () => ctx.clearRect(0, 0, canvas.width, canvas.height));
+  document.getElementById("draw-clear").addEventListener("click", () => {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  });
 
   const colorBtns = Array.from(overlay.querySelectorAll(".draw-color"));
   colorBtns.forEach((btn) => {
@@ -415,7 +461,12 @@
     );
     if (ev.metaKey || ev.ctrlKey) {
       if (ev.key === "k" && !typing) { ev.preventDefault(); addRandomNote(); }
-      if (ev.key === "\\") { ev.preventDefault(); pinned = !pinned; setOpen(pinned); }
+      if (ev.key === "\\") {
+        ev.preventDefault();
+        pinned = !pinned;
+        if (pinned) setOpen(true);
+        else if (!nav.classList.contains("hover-open") && !nav.contains(document.activeElement)) setOpen(false);
+      }
       if (ev.key === "c" && !typing) {
         ev.preventDefault();
         connectMode = !connectMode;
@@ -433,6 +484,12 @@
       connectSource = null;
       setCustomiseOpen(false);
       document.querySelectorAll(".idea-note").forEach((n) => n.classList.remove("connect-source"));
+
+      // Escape always dismisses the tools pill, including its pinned state.
+      if (nav.contains(document.activeElement)) document.activeElement.blur();
+      pinned = false;
+      nav.classList.remove("hover-open");
+      setOpen(false);
     }
   });
 
