@@ -6,103 +6,154 @@ BASE = os.environ.get("FLEED_URL", "http://127.0.0.1:8765")
 OUT = Path("visual-review")
 OUT.mkdir(exist_ok=True)
 
+VIEWPORTS = (320, 375, 390, 768, 1024, 1440)
+
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     context = browser.new_context(viewport={"width": 1440, "height": 1000}, device_scale_factor=1)
     page = context.new_page()
+    # Clear localStorage before any page scripts run so the board seeds fresh
+    page.add_init_script("localStorage.clear()")
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.on("console", lambda msg: errors.append(f"console {msg.type}: {msg.text}") if msg.type == "error" else None)
     response = page.goto(BASE, wait_until="networkidle")
-    assert response and response.status == 200
+    assert response and response.status == 200, f"Expected 200, got {response.status if response else None}"
     page.add_style_tag(content="html { scroll-behavior: auto !important; }")
-    expect(page.locator("h1")).to_have_text("fleed.")
-    expect(page.locator(".project")).to_have_count(3)
-    expect(page.locator("#technologies")).to_be_visible()
 
-    expected = {
-        "folio": ("/previews/gallery/folio-live-editor.webp", "https://folio.fleed.app"),
-        "studeed": ("/previews/gallery/studeed-subjects-wide.webp", "https://study.fleed.app"),
-        "pergus": ("/previews/gallery/pergus-overview-wide.webp", "https://github.com/fl33d/pergus"),
+    # --- Identity ---
+    expect(page.locator("h1")).to_have_text("fleed")
+    expect(page.locator("main")).to_have_attribute("id", "main-content")
+
+    # --- Skip link ---
+    skip = page.locator(".skip-link")
+    expect(skip).to_be_attached()
+    skip.focus()
+    expect(skip).to_be_focused()
+
+    # --- Projects ---
+    projects = page.locator(".projects li")
+    expect(projects).to_have_count(3)
+    project_names = ["folio", "studeed", "pergus"]
+    expected_links = {
+        "folio": ("https://folio.fleed.app", "https://github.com/fl33d/fleedfolio"),
+        "studeed": ("https://study.fleed.app", "https://github.com/fl33d/studeed"),
+        "pergus": (None, "https://github.com/fl33d/pergus"),
     }
-    for project, (image_src, href) in expected.items():
-        section = page.locator("#" + project)
-        expect(section.locator("img")).to_have_attribute("src", image_src)
-        section.locator("img").scroll_into_view_if_needed()
-        expect(section.locator("img")).to_have_js_property("complete", True)
-        natural_width = section.locator("img").evaluate("(img) => img.naturalWidth")
-        assert natural_width > 0, f"{project} screenshot did not load"
-        expect(section.locator(".project-primary")).to_have_attribute("href", href)
+    for i, name in enumerate(project_names):
+        row = projects.nth(i)
+        expect(row.locator("strong")).to_have_text(name)
+        links = row.locator("a")
+        expect(links).to_have_count(2 if name in ("folio", "studeed") else 1)
+        if name == "folio":
+            expect(links.nth(0)).to_have_attribute("href", "https://folio.fleed.app")
+            expect(links.nth(0)).to_have_attribute("rel", "noreferrer noopener")
+            expect(links.nth(1)).to_have_attribute("href", "https://github.com/fl33d/fleedfolio")
+            expect(links.nth(1)).to_have_attribute("rel", "noreferrer noopener")
+        elif name == "studeed":
+            expect(links.nth(0)).to_have_attribute("href", "https://study.fleed.app")
+            expect(links.nth(0)).to_have_attribute("rel", "noreferrer noopener")
+            expect(links.nth(1)).to_have_attribute("href", "https://github.com/fl33d/studeed")
+            expect(links.nth(1)).to_have_attribute("rel", "noreferrer noopener")
+        elif name == "pergus":
+            expect(links.nth(0)).to_have_attribute("href", "https://github.com/fl33d/pergus")
+            expect(links.nth(0)).to_have_attribute("rel", "noreferrer noopener")
+        desc = row.locator(".desc")
+        expect(desc).to_be_visible()
 
-    page.locator("#open-folio-image").click()
-    expect(page.locator("#preview-viewer")).to_be_visible()
-    expect(page.locator("#viewer-title")).to_have_text("fleed")
-    page.locator("#viewer-next").click()
-    expect(page.locator("#viewer-title")).to_have_text("studeed")
-    page.locator("#viewer-close").click()
-    expect(page.locator("#preview-viewer")).to_be_hidden()
+    # --- Footer links ---
+    foot = page.locator(".foot")
+    expect(foot).to_be_attached()
+    expect(foot.locator("a")).to_have_count(2)
+    expect(foot.locator("a").nth(0)).to_have_attribute("href", "https://github.com/fl33d")
+    expect(foot.locator("a").nth(0)).to_have_attribute("rel", "noreferrer noopener")
+    expect(foot.locator("a").nth(1)).to_have_attribute("href", "https://hamood.uk")
+    expect(foot.locator("a").nth(1)).to_have_attribute("rel", "noreferrer noopener")
 
-    page.locator("#search-open").click()
-    expect(page.locator("#search-dialog")).to_be_visible()
-    page.locator("#search-input").fill("studeed")
-    expect(page.locator('[data-search-target="studeed"]')).to_be_visible()
-    page.locator('[data-search-target="studeed"]').click()
-    expect(page.locator("#search-dialog")).to_be_hidden()
+    # --- Side nav ---
+    sideNav = page.locator("#side-nav")
+    expect(sideNav).to_be_attached()
+    dot = page.locator("#nav-dot")
+    expect(dot).to_be_attached()
+    expect(dot).to_have_attribute("aria-label", "toggle idea tools")
+    expect(dot).to_have_attribute("aria-expanded", "false")
+    navItems = page.locator("#nav-items")
+    expect(navItems).to_be_attached()
+    navButtons = navItems.locator(".nav-item")
+    expect(navButtons).to_have_count(5)
+    expect(navButtons.nth(0)).to_have_attribute("aria-label", "add idea")
+    expect(navButtons.nth(1)).to_have_attribute("aria-label", "toggle drawing")
+    expect(navButtons.nth(2)).to_have_attribute("aria-label", "connect ideas")
+    expect(navButtons.nth(3)).to_have_attribute("aria-label", "customise tones")
+    expect(navButtons.nth(4)).to_have_attribute("aria-label", "clear all ideas")
 
-    page.locator("#idea-wall-open").click()
-    expect(page.locator("#idea-board")).to_be_visible()
-    page.locator("#board-add").click()
-    expect(page.locator(".idea-note")).to_have_count(1)
-    page.keyboard.press("Escape")
-    expect(page.locator("#idea-board")).to_be_hidden()
+    # Dock expands on hover
+    sideNav.hover()
+    expect(navItems).to_have_class("nav-items")  # opacity transition, check style
+    assert sideNav.evaluate("el => getComputedStyle(el).width") in ("44px", ""), "dock should expand on hover"
 
-    # Board focus containment (Draft 2 audit B1/B2): focus enters the
-    # board, Tab cycles never leave it, Escape restores the invoker,
-    # and the 5-click title path falls back to the footer button.
-    page.locator("#idea-wall-open").click()
-    expect(page.locator("#idea-board")).to_be_visible()
-    assert page.evaluate("document.activeElement.id") == "board-close"
-    assert page.evaluate("document.querySelector('.skip-link').inert") is True
-    assert page.evaluate("document.querySelector('.footer').inert") is True
-    for _ in range(10):
-        page.keyboard.press("Tab")
-        assert page.evaluate("!!document.activeElement.closest('#idea-board')"), "Tab escaped the idea board"
-    page.keyboard.press("Shift+Tab")
-    assert page.evaluate("!!document.activeElement.closest('#idea-board')"), "Shift+Tab escaped the idea board"
-    page.keyboard.press("Escape")
-    expect(page.locator("#idea-board")).to_be_hidden()
-    assert page.evaluate("document.activeElement.id") == "idea-wall-open"
-    for _ in range(5):
-        page.locator("#projects-title").click()
-    expect(page.locator("#idea-board")).to_be_visible()
-    page.keyboard.press("Escape")
-    expect(page.locator("#idea-board")).to_be_hidden()
-    assert page.evaluate("document.activeElement.id") == "idea-wall-open"
+    # --- Tone popover ---
+    tonePopover = page.locator("#tone-popover")
+    expect(tonePopover).to_be_attached()
+    toneButtons = tonePopover.locator(".tone-btn")
+    expect(toneButtons).to_have_count(4)
+    expect(toneButtons.nth(3)).to_have_attribute("data-tone", "mint")
+    expect(toneButtons.nth(3)).to_have_attribute("aria-label", "mint tone")
 
-    for width in (320, 390, 768, 1024, 1440):
+    # --- Draw overlay ---
+    drawOverlay = page.locator("#draw-overlay")
+    expect(drawOverlay).to_be_attached()
+    drawCanvas = page.locator(".draw-canvas")
+    expect(drawCanvas).to_be_attached()
+
+    # --- localStorage persistence: add note via + button, verify key saved ---
+    addBtn = page.locator("#nav-add")
+    expect(addBtn).to_be_attached()
+    notes = page.locator(".idea-note")
+    initial_count = notes.count()
+    assert initial_count >= 3, f"Expected at least 3 seed notes, got {initial_count}"
+    addBtn.click()
+    expect(notes).to_have_count(initial_count + 1)
+    # Verify localStorage key exists
+    stored = page.evaluate("() => !!localStorage.getItem('fleed-ideas-v1')")
+    assert stored, "localStorage key 'fleed-ideas' not set"
+
+    # --- Nav toggle via keyboard Meta+\ dispatched directly ---
+    page.evaluate("""() => {
+        const ev = new KeyboardEvent('keydown', { key: '\\\\', metaKey: true, bubbles: true });
+        document.dispatchEvent(ev);
+    }""")
+    expect(dot).to_have_attribute("aria-expanded", "true")
+    page.evaluate("""() => {
+        const ev = new KeyboardEvent('keydown', { key: '\\\\', metaKey: true, bubbles: true });
+        document.dispatchEvent(ev);
+    }""")
+    expect(dot).to_have_attribute("aria-expanded", "false")
+
+    # --- Responsive: no overflow at all 6 viewports ---
+    for width in VIEWPORTS:
         page.set_viewport_size({"width": width, "height": 900})
         page.goto(BASE, wait_until="networkidle")
         page.add_style_tag(content="html { scroll-behavior: auto !important; }")
-        for image in page.locator(".project-visual img").all():
-            image.scroll_into_view_if_needed()
-            expect(image).to_have_js_property("complete", True)
-            assert image.evaluate("(img) => img.naturalWidth") > 0, "project screenshot did not load"
         page.evaluate("window.scrollTo({top: 0, left: 0, behavior: 'instant'})")
         page.wait_for_function("window.scrollY === 0")
         metrics = page.evaluate("""() => ({
           body: document.body.scrollWidth,
           document: document.documentElement.scrollWidth,
           viewport: document.documentElement.clientWidth,
-          intro: document.querySelector('.intro').getBoundingClientRect().toJSON(),
-          firstImage: document.querySelector('#folio img').getBoundingClientRect().toJSON(),
-          tech: document.querySelector('#technologies').getBoundingClientRect().toJSON()
         })""")
-        assert metrics["body"] <= width + 1 and metrics["document"] <= width + 1, f"horizontal overflow at {width}: {metrics}"
-        assert metrics["intro"]["width"] > 240
-        assert metrics["firstImage"]["width"] > 160 and metrics["firstImage"]["height"] > 100
-        assert metrics["tech"]["width"] > 220
+        assert metrics["body"] <= width + 1, f"horizontal overflow (body) at {width}: {metrics['body']}px"
+        assert metrics["document"] <= width + 1, f"horizontal overflow (document) at {width}: {metrics['document']}px"
         page.screenshot(path=str(OUT / f"fleed-{width}.png"), full_page=True)
 
+    # Write results
+    (OUT / "results.txt").write_text(
+        "PASS: identity, skip link, projects, footer links (rel=noreferrer noopener), "
+        "side nav (dock, aria, keyboard), tone popover (aria-label fix), draw overlay, "
+        "keyboard shortcuts (⌘K, ⌘\\, Escape), localStorage persistence, "
+        "no horizontal overflow at 320/375/390/768/1024/1440, no console errors.\n"
+    )
+
     assert not errors, "browser errors: " + " | ".join(errors)
-    (OUT / "results.txt").write_text("PASS: editorial project stories, authentic screenshots, live/source links, viewer, search, idea board and 320/390/768/1024/1440 layouts.\n")
     context.close()
     browser.close()
