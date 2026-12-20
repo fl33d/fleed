@@ -36,6 +36,8 @@
   function setOpen(open) {
     nav.classList.toggle("open", open);
     dot.setAttribute("aria-expanded", String(open));
+    dot.setAttribute("aria-label", open ? "close idea tools" : "open idea tools");
+    dot.title = open ? "close idea tools" : "open idea tools";
     navItemsWrap.inert = !open;
     navItemsWrap.setAttribute("aria-hidden", String(!open));
     if (!open) resetWave();
@@ -118,8 +120,15 @@
 
   dot.addEventListener("click", (ev) => {
     ev.stopPropagation();
-    pinned = !pinned;
-    setOpen(pinned);
+    if (nav.classList.contains("open") || nav.classList.contains("hover-open")) {
+      pinned = false;
+      nav.classList.remove("hover-open");
+      if (nav.contains(document.activeElement)) document.activeElement.blur();
+      setOpen(false);
+      return;
+    }
+    pinned = true;
+    setOpen(true);
   });
 
   /* ---------- idea notes (Apple Freeform-style, persistent) ---------- */
