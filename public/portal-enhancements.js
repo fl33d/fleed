@@ -2,6 +2,14 @@
   "use strict";
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+  /* Reduced-motion: disable smooth scroll and reveal animation globally. */
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduced.matches) document.documentElement.classList.add('t3-reduced-motion');
+  reduced.addEventListener('change', (event) => {
+    document.documentElement.classList.toggle('t3-reduced-motion', event.matches);
+  });
+
   const projects = [
     { id: "folio", name: "fleed", image: "/previews/gallery/folio-live-editor.webp", href: "https://folio.fleed.app", action: "open fleed" },
     { id: "studeed", name: "studeed", image: "/previews/gallery/studeed-subjects-wide.webp", href: "https://study.fleed.app", action: "open studeed" },
@@ -64,7 +72,7 @@
       button.addEventListener("click", () => {
         const target = $("#" + button.dataset.searchTarget);
         searchDialog.close();
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.scrollIntoView({ behavior: document.documentElement.classList.contains('t3-reduced-motion') ? 'auto' : 'smooth', block: "start" });
       });
     });
   }
