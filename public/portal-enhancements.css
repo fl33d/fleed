@@ -108,7 +108,7 @@ body::after{
   padding:0;
   border-radius:7px;
   background:rgba(28,28,30,.94);
-  border:1px solid rgba(255,255,255,.16);
+  border:.5px solid rgba(9,9,11,.22);
   box-shadow:0 2px 8px rgba(9,9,11,.16);
   display:flex;
   align-items:center;

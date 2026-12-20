@@ -41,6 +41,10 @@
     connectSource = null;
     items.connect.classList.toggle("active", enabled);
     items.connect.setAttribute("aria-pressed", String(enabled));
+    // Only one tool active at a time
+    if (enabled) {
+      setDrawActive(false);
+    }
     document.querySelectorAll(".idea-note.connect-source").forEach((note) => {
       note.classList.remove("connect-source");
     });
