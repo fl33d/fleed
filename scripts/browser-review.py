@@ -10,7 +10,7 @@ VIEWPORTS = (320, 375, 390, 768, 1024, 1440)
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
-    context = browser.new_context(viewport={"width": 1440, "height": 1000}, device_scale_factor=1)
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
     page = context.new_page()
     # Clear localStorage before any page scripts run so the board seeds fresh
     page.add_init_script("localStorage.clear()")
@@ -155,5 +155,6 @@ with sync_playwright() as p:
     )
 
     assert not errors, "browser errors: " + " | ".join(errors)
+
     context.close()
     browser.close()

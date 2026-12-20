@@ -195,48 +195,51 @@ body::after{
   transition-delay:45ms;
 }
 
-/* Serpantinum sliding GlassLens */
-.nav-lens{
-  position:absolute;
-  top:0;
-  left:0;
-  width:30px;
-  height:30px;
-  border-radius:9px;
-  background:rgba(255,255,255,.15);
-  border:.5px solid rgba(255,255,255,.22);
-  box-shadow:inset 0 .5px 0 rgba(255,255,255,.25);
-  opacity:0;
-  pointer-events:none;
-  transition:transform .24s var(--spring),opacity .16s ease;
-}
-.nav-lens.visible{opacity:1;}
-
+/* Consistent hover and selected states for every dock button */
 .nav-item{
   position:relative;
   z-index:1;
   width:30px;
   height:30px;
   padding:0;
-  border:0;
+  border:.5px solid transparent;
   border-radius:9px;
   background:transparent;
   color:rgba(255,255,255,.86);
   display:grid;
   place-items:center;
   cursor:pointer;
-  transform:translateX(var(--wave-x,0px)) scale(var(--wave-scale,1));
-  transition:transform .24s var(--spring),color .15s ease;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  user-select:none;
+  transition:
+    transform .18s var(--spring),
+    background-color .18s ease,
+    border-color .18s ease,
+    box-shadow .18s ease,
+    color .15s ease;
 }
 .nav-item svg{width:15px;height:15px;display:block;}
-.nav-item:hover,
-.nav-item.active{color:#fff;}
+
+@media (hover:hover) and (pointer:fine){
+  .nav-item:hover{
+    color:#fff;
+    background:rgba(255,255,255,.15);
+    border-color:rgba(255,255,255,.28);
+    box-shadow:inset 0 .5px 0 rgba(255,255,255,.24);
+  }
+}
+
+.nav-item:focus-visible,
 .nav-item.active{
-  background:rgba(255,255,255,.18);
-  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28);
+  color:#fff;
+  background:rgba(255,255,255,.15);
+  border-color:rgba(255,255,255,.28);
+  box-shadow:inset 0 .5px 0 rgba(255,255,255,.24);
 }
 .nav-item:active{
-  transform:translateX(var(--wave-x,0px)) scale(.90);
+  transform:scale(.93);
+  transition-duration:.1s;
 }
 
 /* ---------- tone popover (Apple frosted sheet) ---------- */
