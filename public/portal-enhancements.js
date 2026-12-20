@@ -31,6 +31,7 @@
 
   let pinned = false;
   let dotPointerDown = false;
+  let toolsPointerInside = false;
   let connectMode = false;
   let connectSource = null;
 
@@ -87,17 +88,39 @@
     }
   }
 
+  // Treat the tone picker as part of the dock, even though it is positioned
+  // beside it. This prevents the dock collapsing while the picker is used.
+  function focusWithinTools() {
+    return nav.contains(document.activeElement) || tonePopover.contains(document.activeElement);
+  }
+  function closeToolsIfOutside() {
+    if (pinned || toolsPointerInside || focusWithinTools()) return;
+    nav.classList.remove("hover-open");
+    setOpen(false);
+  }
+
   // Mouse/pen hover opens the dock; touch uses an explicit tap so :hover
   // cannot leave the pill stuck open on mobile.
   nav.addEventListener("pointerenter", (ev) => {
     if (ev.pointerType !== "mouse" && ev.pointerType !== "pen") return;
+    toolsPointerInside = true;
     nav.classList.add("hover-open");
     if (!pinned) setOpen(true);
   });
-  nav.addEventListener("pointerleave", () => {
-    nav.classList.remove("hover-open");
-    if (!pinned && !nav.contains(document.activeElement)) setOpen(false);
+  nav.addEventListener("pointerleave", (ev) => {
+    if (ev.relatedTarget && tonePopover.contains(ev.relatedTarget)) return;
+    toolsPointerInside = false;
+    if (!pinned && !focusWithinTools()) closeToolsIfOutside();
     else resetWave();
+  });
+  tonePopover.addEventListener("pointerenter", (ev) => {
+    if (ev.pointerType !== "mouse" && ev.pointerType !== "pen") return;
+    toolsPointerInside = true;
+  });
+  tonePopover.addEventListener("pointerleave", (ev) => {
+    if (ev.relatedTarget && nav.contains(ev.relatedTarget)) return;
+    toolsPointerInside = false;
+    closeToolsIfOutside();
   });
   nav.addEventListener("focusin", (ev) => {
     // Do not move the touch target while a tap on the collapsed dot is in flight.
@@ -105,17 +128,20 @@
     setOpen(true);
   });
   nav.addEventListener("focusout", (ev) => {
-    if (ev.relatedTarget && nav.contains(ev.relatedTarget)) return;
-    requestAnimationFrame(() => {
-      if (!pinned && !nav.classList.contains("hover-open") && !nav.contains(document.activeElement)) {
-        setOpen(false);
-      }
-    });
+    if (ev.relatedTarget && (nav.contains(ev.relatedTarget) || tonePopover.contains(ev.relatedTarget))) return;
+    requestAnimationFrame(closeToolsIfOutside);
+  });
+  tonePopover.addEventListener("focusin", () => setOpen(true));
+  tonePopover.addEventListener("focusout", (ev) => {
+    if (ev.relatedTarget && (nav.contains(ev.relatedTarget) || tonePopover.contains(ev.relatedTarget))) return;
+    requestAnimationFrame(closeToolsIfOutside);
   });
   function dismissPinnedDock(ev) {
-    if (pinned && !nav.contains(ev.target)) {
+    if (pinned && !nav.contains(ev.target) && !tonePopover.contains(ev.target)) {
       pinned = false;
-      if (nav.contains(document.activeElement)) document.activeElement.blur();
+      if (nav.contains(document.activeElement) || tonePopover.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
       setOpen(false);
     }
   }
@@ -141,6 +167,7 @@
     if (nav.classList.contains("open") || nav.classList.contains("hover-open")) {
       pinned = false;
       nav.classList.remove("hover-open");
+      toolsPointerInside = false;
       if (nav.contains(document.activeElement)) document.activeElement.blur();
       setOpen(false);
       return;
@@ -542,6 +569,7 @@
       if (nav.contains(document.activeElement)) document.activeElement.blur();
       pinned = false;
       nav.classList.remove("hover-open");
+      toolsPointerInside = false;
       setOpen(false);
     }
   });
