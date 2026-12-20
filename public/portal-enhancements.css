@@ -488,6 +488,67 @@ body::after{
 }
 
 
+/* Mobile interaction + a distinct fleed idea-tool dock */
+@media (max-width:768px){
+  .side-nav{
+    bottom:calc(24px + env(safe-area-inset-bottom));
+    transition:
+      width .38s var(--spring),
+      height .38s var(--spring),
+      padding .38s var(--spring),
+      border-radius .38s var(--spring),
+      background .24s ease,
+      border-color .24s ease,
+      box-shadow .38s var(--spring);
+  }
+  .side-nav.open{
+    width:204px;
+    height:50px;
+    padding:6px 8px;
+    border-radius:17px;
+    background:rgba(239,236,228,.97);
+    border:1px solid rgba(255,255,255,.92);
+    box-shadow:0 12px 34px rgba(27,27,31,.16),0 2px 7px rgba(27,27,31,.08),inset 0 1px 0 rgba(255,255,255,.95);
+    backdrop-filter:blur(24px) saturate(150%);
+    -webkit-backdrop-filter:blur(24px) saturate(150%);
+  }
+  .side-nav.open .nav-items{
+    align-items:center;
+    gap:4px;
+  }
+  .side-nav.open .nav-item{
+    flex:0 0 32px;
+    width:32px;
+    height:32px;
+    border:0;
+    border-radius:10px;
+    color:#34343a;
+    background:transparent;
+    box-shadow:none;
+  }
+  .side-nav.open .nav-item:first-child{
+    color:#f5f3ed;
+    background:#34343a;
+    border-radius:11px;
+    box-shadow:0 2px 5px rgba(27,27,31,.16),inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  .side-nav.open .nav-item.active:not(:first-child){
+    color:#24242a;
+    background:rgba(52,52,58,.12);
+    box-shadow:inset 0 0 0 1px rgba(52,52,58,.10);
+  }
+  .side-nav.open .nav-item svg{width:16px;height:16px;}
+  .tone-popover{
+    bottom:calc(82px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Drawing owns the full gesture while active; page scrolling remains normal otherwise. */
+.draw-overlay.active,
+.draw-overlay.active .draw-canvas{
+  touch-action:none;
+}
+
 /* On touch screens, gestures starting on an idea belong to the idea,
    not the page scroll. The rest of the canvas keeps normal scrolling. */
 @media (hover:none) and (pointer:coarse){
