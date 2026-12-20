@@ -34,8 +34,8 @@
     dot.setAttribute("aria-expanded", String(open));
   }
 
-  nav.addEventListener("mouseenter", () => { if (!pinned) setOpen(true); });
-  nav.addEventListener("mouseleave", () => {
+  dot.addEventListener("mouseenter", () => { if (!pinned) setOpen(true); });
+  dot.addEventListener("mouseleave", () => {
     if (!pinned) setOpen(false);
   });
 

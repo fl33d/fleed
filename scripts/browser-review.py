@@ -92,6 +92,16 @@ with sync_playwright() as p:
     expect(navItems).to_have_class("nav-items")  # opacity transition, check style
     assert sideNav.evaluate("el => getComputedStyle(el).width") in ("44px", ""), "dock should expand on hover"
 
+    # Dock is bottom-centered (bottom near viewport bottom)
+    dockRect = sideNav.evaluate("el => ({bottom: el.getBoundingClientRect().bottom, left: el.getBoundingClientRect().left, width: el.getBoundingClientRect().width})")
+    vp = page.evaluate("() => ({h: window.innerHeight, w: window.innerWidth})")
+    assert dockRect["bottom"] >= vp["h"] - 30, f"dock should be at bottom, dock bottom={dockRect['bottom']} vp height={vp['h']}"
+    assert abs(dockRect["left"] + dockRect["width"] / 2 - vp["w"] / 2) < 5, f"dock should be centered, got left={dockRect['left']} width={dockRect['width']} vp width={vp['w']}"
+
+    # Larger hitbox: nav-dot is wider than the visual pill
+    dotRect = dot.evaluate("el => ({w: el.getBoundingClientRect().width, h: el.getBoundingClientRect().height})")
+    assert dotRect["w"] >= 60, f"dot hitbox should be >=60px wide, got {dotRect['w']}"
+
     # --- Tone popover ---
     tonePopover = page.locator("#tone-popover")
     expect(tonePopover).to_be_attached()
