@@ -13,7 +13,7 @@
   const projects = [
     { id: "folio", name: "fleed", image: "/previews/gallery/folio-live-editor.webp", href: "https://folio.fleed.app", action: "open fleed" },
     { id: "studeed", name: "studeed", image: "/previews/gallery/studeed-subjects-wide.webp", href: "https://study.fleed.app", action: "open studeed" },
-    { id: "pergus", name: "pergus", image: "/previews/gallery/pergus-overview-wide.webp", href: "https://github.com/fl33d/pergus", action: "view source" }
+    { id: "pergus", name: "pergus", image: "/previews/gallery/pergus-overview-wide.webp", href: "https://github.com/fl33d/pergus", action: "read source" }
   ];
 
   // The screenshot viewer presents the real captures without fabricated app chrome.
@@ -117,8 +117,6 @@
       });
     }, { rootMargin: "-35% 0px -55% 0px" });
     sections.forEach((section) => observer.observe(section));
-    // Above the first section neither band intersects, which would
-    // leave the last pill stale; clear it when scrolled back to top.
     const clearNavAtTop = () => {
       const first = sections[0];
       if (first && window.scrollY + window.innerHeight * 0.35 < first.offsetTop) {
@@ -129,16 +127,23 @@
     clearNavAtTop();
   }
 
-/* Click projects five times to reveal the hidden infinite idea board. */
-  /* The board is intentionally hidden: click the projects title five times. */
+  /* ==========================================================================
+     Idea board — integrated rail on the main page, not a hidden dialog.
+     Toggle: footer button, rail toggle, ⌘\\ shortcut.
+     ========================================================================== */
+  const rail = $("#idea-rail");
+  const railToggle = $("#idea-rail-toggle");
   const board = $("#idea-board");
   const boardSurface = $("#board-surface");
   const boardWorld = $("#board-world");
   const inkCanvas = $("#board-ink");
   const inkContext = inkCanvas.getContext("2d");
   const boardHint = $("#board-hint");
+  const boardAdd = $("#board-add");
   const boardDraw = $("#board-draw");
-  const boardStorageKey = "fleed-idea-board-v1";
+  const boardErase = $("#board-erase");
+  const boardClose = $("#board-close");
+  const boardStorageKey = "fleed-idea-board-v2";
   const tones = ["butter", "blue", "rose", "mint"];
   let boardLoaded = false;
   let notes = [];
@@ -151,6 +156,7 @@
   let panStart = null;
   let noteDrag = null;
   let boardReturnFocus = null;
+  let railOpen = false;
 
   function worldPoint(clientX, clientY) {
     return { x: (clientX - panX) / zoom, y: (clientY - panY) / zoom };
@@ -158,7 +164,7 @@
 
   function applyBoardView() {
     boardWorld.style.transform = "translate3d(" + panX + "px," + panY + "px,0) scale(" + zoom + ")";
-    boardSurface.style.setProperty("--grid-size", (24 * zoom) + "px");
+    boardSurface.style.setProperty("--grid-size", (20 * zoom) + "px");
     boardSurface.style.setProperty("--pan-x", panX + "px");
     boardSurface.style.setProperty("--pan-y", panY + "px");
     boardSurface.style.setProperty("--zoom", zoom);
@@ -319,60 +325,79 @@
     saveBoard();
   }
 
-  function setBackgroundInert(inert) {
-    // Every body child except the board itself (skip-link included):
-    // a fixed selector list missed the skip-link, which floats above
-    // the board (z-100 vs z-80) and kept a Tab stop alive behind it.
-    [...document.body.children].forEach((el) => { if (el !== board) el.inert = inert; });
-  }
-
   function openBoard() {
-    if (!board.hidden) return;
-    // Title-click and shortcut opens leave focus on BODY; fall back to
-    // the footer board button so close always restores somewhere real.
+    if (railOpen) return;
     const ae = document.activeElement;
-    boardReturnFocus = (ae instanceof HTMLElement && ae !== document.body)
-      ? ae
-      : ($("#idea-wall-open") || null);
-    setBackgroundInert(true);
+    boardReturnFocus = (ae instanceof HTMLElement && ae !== document.body) ? ae : null;
+    railOpen = true;
+    rail.classList.add("open");
+    railToggle.setAttribute("aria-pressed", "true");
     loadBoard();
-    board.hidden = false;
-    document.body.style.overflow = "hidden";
     resizeInkCanvas();
-    const closeBtn = $("#board-close");
-    if (closeBtn) closeBtn.focus();
+    // Defer focus so the browser's default click focus on the invoker
+    // doesn't override it after the click handler returns.
+    setTimeout(() => boardClose.focus(), 0);
   }
 
   function closeBoard() {
-    board.hidden = true;
-    document.body.style.overflow = "";
+    railOpen = false;
+    rail.classList.remove("open");
+    railToggle.setAttribute("aria-pressed", "false");
     drawing = false;
     activeStroke = null;
     panStart = null;
     noteDrag = null;
-    setBackgroundInert(false);
-    const restoreTo = (boardReturnFocus && boardReturnFocus !== document.body && boardReturnFocus.isConnected)
-      ? boardReturnFocus
-      : $("#idea-wall-open");
-    if (restoreTo) restoreTo.focus();
     boardReturnFocus = null;
   }
-  $("#idea-wall-open").addEventListener("click", openBoard);
 
-  function addCenteredNote() {
+  // Toggle via rail toggle button
+  railToggle.addEventListener("click", () => {
+    if (railOpen) closeBoard(); else openBoard();
+  });
+
+  // Toggle via footer button
+  $("#idea-wall-open").addEventListener("click", (event) => {
+    event.preventDefault();
+    if (railOpen) closeBoard(); else openBoard();
+  });
+
+  // Close via board close button
+  boardClose.addEventListener("click", closeBoard);
+
+  // Escape closes the board
+  document.addEventListener("keydown", (event) => {
+    if (railOpen && event.key === "Escape") {
+      event.preventDefault();
+      closeBoard();
+    }
+  });
+
+  // ⌘\ toggles the board
+  document.addEventListener("keydown", (event) => {
+    const target = event.target;
+    const typing = target instanceof Element && (
+      target.matches("input,textarea,select,[contenteditable=true]") ||
+      target.closest("[contenteditable=true]")
+    );
+    if (!typing && event.metaKey && event.key === "\\") {
+      event.preventDefault();
+      if (railOpen) closeBoard(); else openBoard();
+    }
+  });
+
+  // Board tools
+  boardAdd.addEventListener("click", () => {
     const offset = notes.length % 6;
-    const point = worldPoint(window.innerWidth / 2, window.innerHeight / 2);
-    addNote(point.x - 112 + offset * 25, point.y - 86 + offset * 19);
-  }
-
-  $("#board-add").addEventListener("click", addCenteredNote);
-  $("#board-close").addEventListener("click", closeBoard);
+    const rect = boardSurface.getBoundingClientRect();
+    const point = worldPoint(rect.width / 2, rect.height / 2);
+    addNote(point.x - 108 + offset * 25, point.y - 78 + offset * 19);
+  });
   boardDraw.addEventListener("click", () => {
     drawing = !drawing;
     boardDraw.setAttribute("aria-pressed", String(drawing));
     boardSurface.classList.toggle("is-drawing", drawing);
   });
-  $("#board-erase").addEventListener("click", () => {
+  boardErase.addEventListener("click", () => {
     strokes = [];
     drawInk();
     saveBoard();
@@ -440,7 +465,7 @@
   boardSurface.addEventListener("dblclick", (event) => {
     if (event.target.closest(".idea-note") || drawing) return;
     const point = worldPoint(event.clientX, event.clientY);
-    addNote(point.x - 112, point.y - 86);
+    addNote(point.x - 108, point.y - 78);
   });
   boardSurface.addEventListener("wheel", (event) => {
     event.preventDefault();
@@ -455,110 +480,56 @@
   }, { passive: false });
 
   window.addEventListener("resize", () => {
-    if (!board.hidden) resizeInkCanvas();
+    if (railOpen) resizeInkCanvas();
   });
 
-  const title = $("#projects-title");
-  let secretClicks = 0;
-  let secretTimer = null;
-  title.addEventListener("click", () => {
-    secretClicks += 1;
-    window.clearTimeout(secretTimer);
-    if (secretClicks >= 5) {
-      secretClicks = 0;
-      openBoard();
+  /* ==========================================================================
+     Scroll reveal: one-shot, interruptible-safe, reduced-motion aware.
+     ========================================================================== */
+  (() => {
+    const els = [...document.querySelectorAll('.project, .technology-row, .section-head')];
+    if (!els.length) return;
+    els.forEach(el => el.classList.add('reveal-init'));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !('IntersectionObserver' in window)) {
+      els.forEach(el => el.classList.add('is-inview'));
       return;
     }
-    secretTimer = window.setTimeout(() => { secretClicks = 0; }, 2400);
-  });
-
-  document.addEventListener("keydown", (event) => {
-    const target = event.target;
-    const typing = target instanceof Element && (
-      target.matches("input,textarea,select,[contenteditable=true]") ||
-      target.closest("[contenteditable=true]")
-    );
-    if (!board.hidden && event.key === "Tab") {
-      // Wrap Tab at the board edges so focus can never leave, even in
-      // a browser without inert support.
-      const focusables = [...board.querySelectorAll("button,[href],input,select,textarea,[tabindex],.note-body")]
-        .filter((el) => !el.disabled
-          && (el.classList.contains("note-body") || el.tabIndex >= 0)
-          && (el.offsetParent !== null || el === document.activeElement));
-      if (focusables.length) {
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (!focusables.includes(document.activeElement)) {
-          event.preventDefault();
-          first.focus();
-        } else if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-inview');
+          io.unobserve(entry.target);
         }
-      }
-      return;
-    }
-    if (event.altKey && event.shiftKey && event.key.toLowerCase() === "b" && !typing) {
-      event.preventDefault();
-      if (board.hidden) openBoard();
-      else closeBoard();
-      return;
-    }
-    if (!board.hidden && event.key === "Escape") {
-      event.preventDefault();
-      closeBoard();
-    }
-  });
-})();
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    els.forEach(el => io.observe(el));
+  })();
 
-
-/* Scroll reveal: one-shot, interruptible-safe, reduced-motion aware. */
-(() => {
-  const els = [...document.querySelectorAll('.project, .technology-row, .section-heading')];
-  if (!els.length) return;
-  els.forEach(el => el.classList.add('reveal-init'));
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced || !('IntersectionObserver' in window)) {
-    els.forEach(el => el.classList.add('is-inview'));
-    return;
-  }
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-inview');
-        io.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-  els.forEach(el => io.observe(el));
-})();
-
-/* Draft 2: subtle pointer tilt on project windows (fine pointers only). */
-(() => {
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const fine = window.matchMedia("(pointer: fine)").matches;
-  if (reduce || !fine) return;
-  document.querySelectorAll(".project-visual").forEach((card) => {
-    let raf = null;
-    card.addEventListener("pointermove", (event) => {
-      if (raf) return;
-      raf = window.requestAnimationFrame(() => {
+  /* Draft 2: subtle pointer tilt on project windows (fine pointers only). */
+  (() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fine = window.matchMedia("(pointer: fine)").matches;
+    if (reduce || !fine) return;
+    document.querySelectorAll(".project-visual").forEach((card) => {
+      let raf = null;
+      card.addEventListener("pointermove", (event) => {
+        if (raf) return;
+        raf = window.requestAnimationFrame(() => {
+          raf = null;
+          const rect = card.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width - 0.5;
+          const y = (event.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform =
+            "perspective(1100px) translateY(-4px) rotateX(" + (-y * 2.2).toFixed(2) +
+            "deg) rotateY(" + (x * 2.6).toFixed(2) + "deg)";
+        });
+      });
+      card.addEventListener("pointerleave", () => {
+        if (raf) window.cancelAnimationFrame(raf);
         raf = null;
-        const rect = card.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width - 0.5;
-        const y = (event.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform =
-          "perspective(1100px) translateY(-4px) rotateX(" + (-y * 2.2).toFixed(2) +
-          "deg) rotateY(" + (x * 2.6).toFixed(2) + "deg)";
+        card.style.transform = "";
       });
     });
-    card.addEventListener("pointerleave", () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      raf = null;
-      card.style.transform = "";
-    });
-  });
+  })();
 })();
