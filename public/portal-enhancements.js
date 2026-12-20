@@ -30,6 +30,7 @@
   }
 
   let pinned = false;
+  let dotPointerDown = false;
   let connectMode = false;
   let connectSource = null;
 
@@ -88,7 +89,11 @@
     if (!pinned && !nav.contains(document.activeElement)) setOpen(false);
     else resetWave();
   });
-  nav.addEventListener("focusin", () => setOpen(true));
+  nav.addEventListener("focusin", (ev) => {
+    // Do not move the touch target while a tap on the collapsed dot is in flight.
+    if (ev.target === dot && dotPointerDown) return;
+    setOpen(true);
+  });
   nav.addEventListener("focusout", (ev) => {
     if (ev.relatedTarget && nav.contains(ev.relatedTarget)) return;
     requestAnimationFrame(() => {
@@ -118,7 +123,10 @@
     });
   });
 
+  dot.addEventListener("pointerdown", () => { dotPointerDown = true; });
+  dot.addEventListener("pointercancel", () => { dotPointerDown = false; });
   dot.addEventListener("click", (ev) => {
+    dotPointerDown = false;
     ev.stopPropagation();
     if (nav.classList.contains("open") || nav.classList.contains("hover-open")) {
       pinned = false;
