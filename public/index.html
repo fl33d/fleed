@@ -11,15 +11,27 @@
 <body>
   <main>
     <h1>fleed</h1>
-    <p>software for creating, learning and building. zero-spend.</p>
+    <p class="lead">software for creating, learning and building. zero-spend.</p>
 
-    <ul>
-      <li><strong>fleed</strong> — build your portfolio page by page. <a href="https://folio.fleed.app">open fleed</a> · <a href="https://github.com/fl33d/fleedfolio">source</a></li>
-      <li><strong>studeed</strong> — practise higher-tier maths. <a href="https://study.fleed.app">open studeed</a> · <a href="https://github.com/fl33d/studeed">source</a></li>
-      <li><strong>pergus</strong> — ai coding assistant with a multi-agent council. <a href="https://github.com/fl33d/pergus">read source</a></li>
+    <ul class="projects">
+      <li>
+        <strong>fleed</strong>
+        <span class="desc">build your portfolio page by page.</span>
+        <span class="links"><a href="https://folio.fleed.app">open fleed</a> <span class="sep" aria-hidden="true">·</span> <a href="https://github.com/fl33d/fleedfolio">source</a></span>
+      </li>
+      <li>
+        <strong>studeed</strong>
+        <span class="desc">practise higher-tier maths.</span>
+        <span class="links"><a href="https://study.fleed.app">open studeed</a> <span class="sep" aria-hidden="true">·</span> <a href="https://github.com/fl33d/studeed">source</a></span>
+      </li>
+      <li>
+        <strong>pergus</strong>
+        <span class="desc">ai coding assistant with a multi-agent council.</span>
+        <span class="links"><a href="https://github.com/fl33d/pergus">read source</a></span>
+      </li>
     </ul>
 
-    <p><a href="https://github.com/fl33d">github ↗</a></p>
+    <p class="foot"><a href="https://github.com/fl33d">github ↗</a></p>
   </main>
 
   <div class="connections-layer" id="connections-layer" aria-hidden="true"></div>
@@ -29,37 +41,41 @@
     <div class="nav-items" id="nav-items">
       <div class="nav-lens" id="nav-lens" aria-hidden="true"></div>
       <button class="nav-item" id="nav-add" type="button" aria-label="add idea" title="add idea (⌘K)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
       </button>
       <button class="nav-item" id="nav-draw" type="button" aria-label="toggle drawing" aria-pressed="false" title="draw">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L19.8 7.7a2.1 2.1 0 0 0-3-3L4 16.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="m15.5 6.5 3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.5 16.5-.7 3.7 3.7-.7L19.4 7.6a2 2 0 0 0-2.8-2.8L4.5 16.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="m15 6.5 2.5 2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>
       </button>
       <button class="nav-item" id="nav-connect" type="button" aria-label="connect ideas" aria-pressed="false" title="connect (⌘C)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="17.5" r="2.5" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="17.5" cy="6.5" r="2.5" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M8.5 15.5 15.5 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="17.5" r="2.3" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="17.5" cy="6.5" r="2.3" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M8.5 15.5C11 13 13 11 15.5 8.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>
       </button>
       <button class="nav-item" id="nav-customise" type="button" aria-label="customise tones" aria-expanded="false" title="tones">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 5a7 7 0 0 0 0 14Z" fill="currentColor"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.8" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M12 5.2a6.8 6.8 0 0 0 0 13.6Z" fill="currentColor"/></svg>
       </button>
       <button class="nav-item" id="nav-delete" type="button" aria-label="clear all ideas" title="clear">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
       </button>
     </div>
   </nav>
 
   <div class="tone-popover" id="tone-popover" aria-label="pick a tone">
-    <button class="tone-btn" data-tone="butter" type="button" aria-label="butter tone"></button>
-    <button class="tone-btn" data-tone="blue" type="button" aria-label="blue tone"></button>
-    <button class="tone-btn" data-tone="rose" type="button" aria-label="rose tone"></button>
+    <button class="tone-btn" data-tone="butter" type="button" aria-label="cream tone"></button>
+    <button class="tone-btn" data-tone="blue" type="button" aria-label="ice tone"></button>
+    <button class="tone-btn" data-tone="rose" type="button" aria-label="blush tone"></button>
     <button class="tone-btn" data-tone="mint" type="button" aria-label="stone tone"></button>
   </div>
 
   <div class="draw-overlay" id="draw-overlay">
     <canvas class="draw-canvas"></canvas>
-    <div class="draw-hint">drawing · esc to exit</div>
-    <div class="draw-colors" aria-label="drawing colors">
-      <button class="draw-color" data-color="#4c4f8f" type="button" aria-label="deep accent"></button>
-      <button class="draw-color" data-color="#a7abc2" type="button" aria-label="lavender grey"></button>
-      <button class="draw-color" data-color="#09090b" type="button" aria-label="ink"></button>
+    <div class="draw-bar">
+      <div class="draw-colors" aria-label="drawing colors">
+        <button class="draw-color active" data-color="#4c4f8f" type="button" aria-label="deep accent"></button>
+        <button class="draw-color" data-color="#a7abc2" type="button" aria-label="lavender grey"></button>
+        <button class="draw-color" data-color="#09090b" type="button" aria-label="ink"></button>
+      </div>
+      <span class="draw-sep" aria-hidden="true"></span>
+      <button class="draw-action" id="draw-clear" type="button">clear</button>
+      <button class="draw-action" id="draw-done" type="button">done</button>
     </div>
   </div>
 
