@@ -55,7 +55,7 @@
       <button class="nav-item" id="nav-connect" type="button" aria-label="connect ideas" aria-pressed="false" title="connect (⌘C)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="17.5" r="2.3" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="17.5" cy="6.5" r="2.3" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M8.5 15.5C11 13 13 11 15.5 8.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>
       </button>
-      <button class="nav-item" id="nav-customise" type="button" aria-label="customise tones" aria-expanded="false" title="tones">
+      <button class="nav-item" id="nav-customise" type="button" aria-label="customise tones" aria-controls="tone-popover" aria-expanded="false" title="tones">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.8" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M12 5.2a6.8 6.8 0 0 0 0 13.6Z" fill="currentColor"/></svg>
       </button>
       <button class="nav-item" id="nav-delete" type="button" aria-label="clear all ideas" title="clear">
@@ -64,7 +64,7 @@
     </div>
   </nav>
 
-  <div class="tone-popover" id="tone-popover" aria-label="pick a tone">
+  <div class="tone-popover" id="tone-popover" role="group" aria-label="pick a tone" aria-hidden="true" inert>
     <button class="tone-btn" data-tone="butter" type="button" aria-label="cream tone"></button>
     <button class="tone-btn" data-tone="blue" type="button" aria-label="ice tone"></button>
     <button class="tone-btn" data-tone="rose" type="button" aria-label="blush tone"></button>
