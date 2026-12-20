@@ -210,6 +210,7 @@
     p.textContent = text;
     p.contentEditable = "true";
     p.setAttribute("role", "textbox");
+    p.setAttribute("aria-label", "Idea note");
     p.setAttribute("aria-multiline", "true");
 
     const del = document.createElement("button");
