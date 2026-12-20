@@ -32,9 +32,9 @@ with sync_playwright() as p:
 
     # The dock opens on hover and every button uses the same hover treatment.
     dock = page.locator("#side-nav")
-    await dock.hover()
+    dock.hover()
     page.wait_for_timeout(450)
-    dimensions = await dock.evaluate(
+    dimensions = dock.evaluate(
         "(el) => ({width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height})"
     )
     assert dimensions["width"] >= 38 and dimensions["height"] >= 170, dimensions
@@ -43,15 +43,15 @@ with sync_playwright() as p:
     previous = None
     for button_id in button_ids:
         button = page.locator(button_id)
-        await button.hover()
+        button.hover()
         page.wait_for_timeout(220)
-        state = await button.evaluate(
+        state = button.evaluate(
             "(el) => ({background: getComputedStyle(el).backgroundColor, border: getComputedStyle(el).borderColor})"
         )
         assert state["background"] == "rgba(255, 255, 255, 0.15)", (button_id, state)
         assert state["border"] == "rgba(255, 255, 255, 0.28)", (button_id, state)
         if previous:
-            previous_state = await page.locator(previous).evaluate(
+            previous_state = page.locator(previous).evaluate(
                 "(el) => getComputedStyle(el).backgroundColor"
             )
             assert previous_state == "rgba(0, 0, 0, 0)", (previous, previous_state)
@@ -59,60 +59,62 @@ with sync_playwright() as p:
 
     # Pressing is brief; a selected tool keeps the same highlight after release.
     draw = page.locator("#nav-draw")
-    await draw.hover()
-    await page.mouse.down()
+    draw.hover()
+    page.mouse.down()
     page.wait_for_timeout(45)
-    pressed_transform = await draw.evaluate("(el) => getComputedStyle(el).transform")
+    pressed_transform = draw.evaluate("(el) => getComputedStyle(el).transform")
     assert pressed_transform not in ("none", "matrix(1, 0, 0, 1, 0, 0)"), pressed_transform
-    await page.mouse.up()
-    await draw.click()
+    page.mouse.up()
+    draw.click()
     expect(draw).to_have_attribute("aria-pressed", "true")
     expect(draw).to_have_class("nav-item active")
     expect(page.locator("#draw-overlay")).to_have_class("draw-overlay active")
 
     # Draw and connect are exclusive; selecting connect turns drawing off.
     connect = page.locator("#nav-connect")
-    await connect.click()
+    connect.click()
     expect(connect).to_have_attribute("aria-pressed", "true")
     expect(connect).to_have_class("nav-item active")
     expect(draw).to_have_attribute("aria-pressed", "false")
-    expect(draw).not_to_have_class("active")
-    expect(page.locator("#draw-overlay")).not_to_have_class("active")
+    assert not draw.evaluate("(el) => el.classList.contains('active')")
+    assert not page.locator("#draw-overlay").evaluate("(el) => el.classList.contains('active')")
 
-    await connect.click()
+    connect.click()
     expect(connect).to_have_attribute("aria-pressed", "false")
-    expect(connect).not_to_have_class("active")
+    assert not connect.evaluate("(el) => el.classList.contains('active')")
 
     # The tones button stays selected only while its popover is open.
     customise = page.locator("#nav-customise")
-    await customise.click()
+    customise.click()
     expect(customise).to_have_attribute("aria-expanded", "true")
     expect(customise).to_have_class("nav-item active")
     expect(page.locator("#tone-popover")).to_have_class("tone-popover open")
-    await page.locator(".tone-btn").first.click()
+    page.locator(".tone-btn").first.click()
     expect(customise).to_have_attribute("aria-expanded", "false")
-    expect(customise).not_to_have_class("active")
+    assert not customise.evaluate("(el) => el.classList.contains('active')")
 
     # Add and clear are momentary actions, not persistent selected states.
+    dock.hover()
+    page.wait_for_timeout(450)
     add = page.locator("#nav-add")
-    await add.click()
+    add.click()
     expect(page.locator(".idea-note")).to_have_count(4)
-    expect(add).not_to_have_class("active")
+    assert not add.evaluate("(el) => el.classList.contains('active')")
     clear = page.locator("#nav-delete")
-    await clear.click()
+    clear.click()
     expect(page.locator(".idea-note")).to_have_count(0)
-    expect(clear).not_to_have_class("active")
+    assert not clear.evaluate("(el) => el.classList.contains('active')")
 
     # Verify narrow and wide layouts stay within the viewport.
     for width in (320, 390, 768, 1024, 1440):
-        await page.set_viewport_size({"width": width, "height": 900})
-        await page.wait_for_timeout(80)
-        metrics = await page.evaluate(
+        page.set_viewport_size({"width": width, "height": 900})
+        page.wait_for_timeout(80)
+        metrics = page.evaluate(
             "() => ({body: document.body.scrollWidth, document: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth})"
         )
         assert metrics["body"] <= width + 1 and metrics["document"] <= width + 1, (width, metrics)
         if width == 1440:
-            await page.screenshot(path=str(OUT / "fleed-dock.png"), full_page=True)
+            page.screenshot(path=str(OUT / "fleed-dock.png"), full_page=True)
 
     assert not errors, "browser errors: " + " | ".join(errors)
     (OUT / "results.txt").write_text(
