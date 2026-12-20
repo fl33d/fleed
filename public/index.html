@@ -2,268 +2,71 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f5f7">
-  <meta name="description" content="the fleed ecosystem — software for creating, learning and building.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="fleed">
-  <meta property="og:description" content="software for creating, learning and building.">
-  <meta property="og:url" content="https://fleed.app/">
-  <meta property="og:site_name" content="fleed">
-  <meta property="og:image" content="https://fleed.app/og-preview.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="fleed projects portal showing fleed, studeed and pergus">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="fleed">
-  <meta name="twitter:description" content="software for creating, learning and building.">
-  <meta name="twitter:image" content="https://fleed.app/og-preview.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>fleed</title>
-  <link rel="canonical" href="https://fleed.app/">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="description" content="the fleed ecosystem — software for creating, learning and building.">
   <link rel="stylesheet" href="/portal-enhancements.css">
-  <script>document.documentElement.classList.add('js');</script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
-  <a class="skip-link" href="#projects">skip to projects</a>
-  <a class="skip-link" href="#idea-board">skip to idea board</a>
+  <main>
+    <h1>fleed</h1>
+    <p>software for creating, learning and building. zero-spend.</p>
 
-  <header class="topbar" id="top">
-    <a class="wordmark" href="#top" aria-label="fleed home">fleed<span>.</span></a>
-    <nav class="main-nav" aria-label="main navigation">
-      <a href="#projects">projects</a>
-      <a href="#technologies">technologies</a>
-      <a href="https://github.com/fl33d" target="_blank" rel="noreferrer">github <span aria-hidden="true">↗</span></a>
-    </nav>
-    <button class="search-trigger" id="search-open" type="button" aria-label="search projects">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-      <span>search</span><kbd>⌘ k</kbd>
-    </button>
-  </header>
+    <ul>
+      <li><strong>fleed</strong> — build your portfolio page by page. <a href="https://folio.fleed.app">open fleed</a> · <a href="https://github.com/fl33d/fleedfolio">source</a></li>
+      <li><strong>studeed</strong> — practise higher-tier maths. <a href="https://study.fleed.app">open studeed</a> · <a href="https://github.com/fl33d/studeed">source</a></li>
+      <li><strong>pergus</strong> — ai coding assistant with a multi-agent council. <a href="https://github.com/fl33d/pergus">read source</a></li>
+    </ul>
 
-  <main class="site-shell" id="site-shell">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <h1 id="hero-title">fleed<span>.</span></h1>
-          <p class="hero-dek">Someone just gave your ai coding assistant a council. plan, build and review software with multiple models, at no cost.</p>
-          <p class="hero-dek hero-dek-2">build, edit and publish a personal portfolio. practise higher-tier maths. shape your work.</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#projects">explore projects <span aria-hidden="true">↗</span></a>
-            <a class="btn btn-quiet" href="#idea-board">open idea board <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-        <div class="hero-preview">
-          <div class="transform-panel" id="hero-transform" aria-label="before and after transformation" role="separator" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" tabindex="0">
-            <div class="transform-track">
-              <div class="transform-handle" id="hero-handle"></div>
-            </div>
-            <div class="transform-before">
-              <img src="/previews/gallery/folio-live-editor.webp" alt="before: flat static template" width="640" height="400" fetchpriority="high" loading="eager">
-              <span class="transform-label transform-before-label">before</span>
-            </div>
-            <div class="transform-after">
-              <img src="/previews/gallery/folio-live-editor.webp" alt="after: live editable portfolio" width="640" height="400" loading="eager">
-              <span class="transform-label transform-after-label">after</span>
-            </div>
-            <span class="transform-hint" aria-hidden="true">drag to see the transformation ↹</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="projects-section" id="projects" aria-labelledby="projects-title">
-      <div class="section-head">
-        <div>
-          <h2 id="projects-title">projects</h2>
-          <p class="section-dek">three products, one ecosystem. real previews, real links.</p>
-        </div>
-      </div>
-
-      <article class="project project-folio" id="folio" data-project="folio" data-search="fleed portfolio website builder editor publish react typescript">
-        <div class="project-copy">
-          <span class="project-number">01</span>
-          <h3>fleed</h3>
-          <p>build your portfolio page by page, right inside the page itself. shape your sections, bring your work together, and publish to your own address.</p>
-          <div class="project-actions">
-            <a class="btn btn-primary" href="https://folio.fleed.app" target="_blank" rel="noreferrer">open fleed <span aria-hidden="true">↗</span></a>
-            <a class="btn btn-quiet" href="https://github.com/fl33d/fleedfolio" target="_blank" rel="noreferrer">source</a>
-          </div>
-        </div>
-        <div class="project-visual project-lensed" id="open-folio-image" role="button" tabindex="0" data-viewer="0" data-url="https://folio.fleed.app" aria-label="view fleed screenshot">
-          <div class="lens-stack">
-            <div class="lens lens-before">
-              <img src="/previews/gallery/folio-live-editor.webp" alt="fleed portfolio editor — before" width="1440" height="900" fetchpriority="high" loading="eager">
-            </div>
-            <div class="lens lens-after">
-              <img src="/previews/gallery/folio-live-editor.webp" alt="fleed portfolio editor — after" width="1440" height="900" loading="eager">
-            </div>
-          </div>
-          <div class="lens-controls">
-            <button class="lens-btn lens-btn-active" id="folio-lens-before" type="button" aria-pressed="true" aria-label="show before state">before</button>
-            <button class="lens-btn" id="folio-lens-after" type="button" aria-pressed="false" aria-label="show after state">after</button>
-          </div>
-          <span class="visual-corner" aria-hidden="true">↗</span>
-        </div>
-      </article>
-
-      <article class="project project-studeed project-reverse project-lensed" id="studeed" data-project="studeed" data-search="studeed learning gcse revision maths practice flashcards">
-        <div class="project-visual project-lensed" id="open-studeed-image" role="button" tabindex="0" data-viewer="1" data-url="https://study.fleed.app" aria-label="view studeed screenshot">
-          <div class="lens-stack">
-            <div class="lens lens-before">
-              <img src="/previews/gallery/studeed-subjects-wide.webp" alt="studeed subject screen — before" width="1440" height="900" loading="eager" decoding="async">
-            </div>
-            <div class="lens lens-after">
-              <img src="/previews/gallery/studeed-subjects-wide.webp" alt="studeed subject screen — after" width="1440" height="900" loading="eager" decoding="async">
-            </div>
-          </div>
-          <div class="lens-controls">
-            <button class="lens-btn lens-btn-active" id="studeed-lens-before" type="button" aria-pressed="true" aria-label="show before state">before</button>
-            <button class="lens-btn" id="studeed-lens-after" type="button" aria-pressed="false" aria-label="show after state">after</button>
-          </div>
-          <span class="visual-corner" aria-hidden="true">↗</span>
-        </div>
-        <div class="project-copy">
-          <span class="project-number">02</span>
-          <h3>studeed</h3>
-          <p>practise higher-tier maths, reveal hints and worked explanations, keep your progress in your browser.</p>
-          <div class="project-actions">
-            <a class="btn btn-primary" href="https://study.fleed.app" target="_blank" rel="noreferrer">open studeed <span aria-hidden="true">↗</span></a>
-            <a class="btn btn-quiet" href="https://github.com/fl33d/studeed" target="_blank" rel="noreferrer">source</a>
-          </div>
-        </div>
-      </article>
-
-      <article class="project project-pergus project-lensed" id="pergus" data-project="pergus" data-search="pergus ai coding development environment multi-agent council model routing software engineering">
-        <div class="project-copy">
-          <span class="project-number">03</span>
-          <h3>pergus</h3>
-          <p>someone just gave your ai coding assistant a council. plan, build and review software with multiple models, at no cost.</p>
-          <div class="project-actions">
-            <a class="btn btn-primary" href="https://github.com/fl33d/pergus" target="_blank" rel="noreferrer">read source <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-        <div class="project-visual project-lensed" id="open-pergus-image" role="button" tabindex="0" data-viewer="2" data-url="https://github.com/fl33d/pergus" aria-label="view pergus screenshot">
-          <div class="lens-stack">
-            <div class="lens lens-before">
-              <img src="/previews/gallery/pergus-overview-wide.webp" alt="pergus development environment — before" width="1440" height="900" loading="eager" decoding="async">
-            </div>
-            <div class="lens lens-after">
-              <img src="/previews/gallery/pergus-overview-wide.webp" alt="pergus development environment — after" width="1440" height="900" loading="eager" decoding="async">
-            </div>
-          </div>
-          <div class="lens-controls">
-            <button class="lens-btn lens-btn-active" id="pergus-lens-before" type="button" aria-pressed="true" aria-label="show before state">before</button>
-            <button class="lens-btn" id="pergus-lens-after" type="button" aria-pressed="false" aria-label="show after state">after</button>
-          </div>
-          <span class="visual-corner" aria-hidden="true">↗</span>
-        </div>
-      </article>
-    </section>
-
-    <section class="technologies-section" id="technologies" aria-labelledby="technologies-title">
-      <div class="section-head section-head-compact">
-        <div>
-          <h2 id="technologies-title">technologies</h2>
-          <p class="section-dek">the stacks behind each product.</p>
-        </div>
-      </div>
-      <div class="technology-list">
-        <article class="technology-row">
-          <h3>fleed</h3>
-          <p>react 19 <span aria-hidden="true">·</span> typescript <span aria-hidden="true">·</span> tanstack start <span aria-hidden="true">·</span> vite <span aria-hidden="true">·</span> cloudflare workers <span aria-hidden="true">·</span> d1</p>
-          <a href="https://github.com/fl33d/fleedfolio" target="_blank" rel="noreferrer" aria-label="fleed source">↗</a>
-        </article>
-        <article class="technology-row">
-          <h3>studeed</h3>
-          <p>typescript <span aria-hidden="true">·</span> html <span aria-hidden="true">·</span> css <span aria-hidden="true">·</span> browser storage <span aria-hidden="true">·</span> cloudflare workers ai</p>
-          <a href="https://github.com/fl33d/studeed" target="_blank" rel="noreferrer" aria-label="studeed source">↗</a>
-        </article>
-        <article class="technology-row">
-          <h3>pergus</h3>
-          <p>react <span aria-hidden="true">·</span> vite <span aria-hidden="true">·</span> python <span aria-hidden="true">·</span> fastapi <span aria-hidden="true">·</span> langgraph <span aria-hidden="true">·</span> postgresql <span aria-hidden="true">·</span> pgvector <span aria-hidden="true">·</span> docker</p>
-          <a href="https://github.com/fl33d/pergus" target="_blank" rel="noreferrer" aria-label="pergus source">↗</a>
-        </article>
-      </div>
-    </section>
+    <p><a href="https://github.com/fl33d">github ↗</a></p>
   </main>
 
-  <aside class="idea-rail" id="idea-rail" aria-label="idea board">
-    <div class="idea-rail-inner">
-      <div class="idea-rail-head">
-        <h2 class="idea-rail-title">idea board</h2>
-        <button class="idea-rail-toggle" id="idea-rail-toggle" type="button" aria-pressed="false" aria-label="collapse idea board">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8l-4 4 4 4"/></svg>
-        </button>
-      </div>
-      <section class="idea-board" id="idea-board" aria-labelledby="idea-rail-title">
-        <div class="board-filters" id="board-filters">
-          <button class="filter-chip filter-chip-active" id="filter-all" type="button" aria-pressed="true" data-filter="all">all</button>
-          <button class="filter-chip" id="filter-ai" type="button" aria-pressed="false" data-filter="ai">ai coding</button>
-          <button class="filter-chip" id="filter-workflow" type="button" aria-pressed="false" data-filter="workflow">workflow</button>
-          <button class="filter-chip" id="filter-design" type="button" aria-pressed="false" data-filter="design">design</button>
-        </div>
-        <p class="idea-hint" id="board-hint">double-click anywhere to leave a thought · drag notes · ⌘\ to toggle</p>
-        <div class="board-surface" id="board-surface">
-          <canvas class="board-ink" id="board-ink" aria-hidden="true"></canvas>
-          <div class="board-world" id="board-world"></div>
-        </div>
-        <div class="board-connections" id="board-connections" aria-hidden="true"></div>
-        <nav class="board-dock" aria-label="idea board tools">
-          <button class="board-tool board-add" id="board-add" type="button" aria-label="add a note" title="add a note">
-            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-          </button>
-          <button class="board-tool" id="board-draw" type="button" aria-label="toggle drawing" aria-pressed="false" title="draw">
-            <svg viewBox="0 0 24 24"><path d="m4 16.5-.8 4.3 4.3-.8L19.8 7.7a2.1 2.1 0 0 0-3-3L4 16.5Z"/><path d="m15.5 6.5 3 3"/></svg>
-          </button>
-          <button class="board-tool" id="board-erase" type="button" aria-label="clear drawings" title="clear drawings">
-            <svg viewBox="0 0 24 24"><path d="m3.8 14.5 8.8-9a2 2 0 0 1 2.9 0l4.7 4.6a2 2 0 0 1 0 2.9l-5.2 5.3H8.1l-4.3-3.8Z"/><path d="m9 18.3 5.8-5.9"/></svg>
-          </button>
-          <span class="board-tool-divider" aria-hidden="true"></span>
-          <button class="board-tool board-exit" id="board-close" type="button" aria-label="close idea board" title="close idea board">
-            <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
-          </button>
-        </nav>
-      </section>
+  <nav class="side-nav" id="side-nav" aria-label="idea tools">
+    <button class="nav-dot" id="nav-dot" type="button" aria-label="open idea tools" aria-expanded="false"></button>
+    <div class="nav-items" id="nav-items">
+      <button class="nav-item" id="nav-add" type="button" aria-label="add idea">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+        <span class="nav-label">add</span>
+      </button>
+      <button class="nav-item" id="nav-delete" type="button" aria-label="delete all ideas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M16 6V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        <span class="nav-label">clear</span>
+      </button>
+      <button class="nav-item" id="nav-draw" type="button" aria-label="toggle drawing" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L19.8 7.7a2.1 2.1 0 0 0-3-3L4 16.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path d="m15.5 6.5 3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        <span class="nav-label">draw</span>
+      </button>
+      <button class="nav-item" id="nav-connect" type="button" aria-label="connect ideas" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        <span class="nav-label">connect</span>
+      </button>
+      <button class="nav-item" id="nav-customise" type="button" aria-label="customise tones">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 14a1.65 1.65 0 0 0-1-1.51 2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0c.58.58 1.59.58 2.17 0l6 6a2 2 0 0 1 2.83 0l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+        <span class="nav-label">tones</span>
+      </button>
     </div>
-  </aside>
+  </nav>
 
-  <footer class="footer">
-    <a class="footer-wordmark" href="#top">fleed<span>.</span></a>
-    <span class="footer-note">made by hamood · zero-spend ecosystem</span>
-    <div class="footer-links">
-      <button id="idea-wall-open" type="button" aria-label="open idea board">idea board</button>
-      <a href="https://github.com/fl33d" target="_blank" rel="noreferrer">github ↗</a>
-    </div>
-  </footer>
+  <div class="tone-popover" id="tone-popover" aria-label="pick a tone">
+    <button class="tone-btn" data-tone="butter" aria-label="butter tone"></button>
+    <button class="tone-btn" data-tone="blue" aria-label="blue tone"></button>
+    <button class="tone-btn" data-tone="rose" aria-label="rose tone"></button>
+    <button class="tone-btn" data-tone="mint" aria-label="mint tone"></button>
+    <button id="tone-close" class="tone-close" aria-label="close">✕</button>
+  </div>
 
-  <dialog class="preview-viewer" id="preview-viewer" aria-label="project screenshot">
-    <div class="viewer-shell">
-      <header class="viewer-top">
-        <span id="viewer-title" aria-live="polite">fleed</span>
-        <button id="viewer-close" type="button" aria-label="close screenshot">×</button>
-      </header>
-      <div class="viewer-stage">
-        <button class="viewer-arrow viewer-prev" id="viewer-prev" type="button" aria-label="previous screenshot">←</button>
-        <img id="viewer-image" src="/previews/gallery/folio-live-editor.webp" alt="" width="1440" height="900">
-        <button class="viewer-arrow viewer-next" id="viewer-next" type="button" aria-label="next screenshot">→</button>
-      </div>
-      <div class="viewer-bottom">
-        <span id="viewer-count">01 / 03</span>
-        <a id="viewer-link" href="https://folio.fleed.app" target="_blank" rel="noreferrer">open fleed ↗</a>
-      </div>
+  <div class="draw-overlay" id="draw-overlay">
+    <div class="connections-layer" id="connections-layer"></div>
+    <canvas class="draw-canvas"></canvas>
+    <div class="draw-hint">drawing · esc to stop</div>
+    <div class="draw-colors" aria-label="drawing colors">
+      <button class="draw-color" data-color="#596cbe"></button>
+      <button class="draw-color" data-color="#a7abc2"></button>
+      <button class="draw-color" data-color="#4c4f8f"></button>
+      <button class="draw-color" data-color="#09090b"></button>
     </div>
-  </dialog>
-
-  <dialog class="search-dialog" id="search-dialog" aria-label="search projects">
-    <div class="search-top">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-      <input id="search-input" type="search" placeholder="find a project…" autocomplete="off" aria-label="find a project">
-      <kbd>esc</kbd>
-    </div>
-    <div class="search-list" id="search-list"></div>
-    <div class="search-foot"><span>↑ ↓ navigate</span><span>enter select</span><span>esc close</span></div>
-  </dialog>
+  </div>
 
   <script src="/portal-enhancements.js" defer></script>
 </body>
