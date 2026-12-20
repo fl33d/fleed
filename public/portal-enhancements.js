@@ -18,6 +18,16 @@
   };
   const tonePopover = document.getElementById("tone-popover");
   const connectionsLayer = document.getElementById("connections-layer");
+  const toastEl = document.getElementById("toast");
+  let toastTimer = null;
+
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+  }
 
   let pinned = false;
   let connectMode = false;
@@ -275,6 +285,7 @@
     connections.push({ from: fromId, to: toId });
     renderConnections();
     save();
+    showToast("connected");
   }
 
   items.add.addEventListener("click", addRandomNote);
@@ -285,6 +296,7 @@
     connections = [];
     renderConnections();
     save();
+    showToast("cleared");
   });
 
   items.connect.addEventListener("click", (ev) => {
@@ -294,6 +306,7 @@
     items.connect.setAttribute("aria-pressed", String(connectMode));
     connectSource = null;
     document.querySelectorAll(".idea-note").forEach((n) => n.classList.remove("connect-source"));
+    if (connectMode) showToast("click two notes to connect");
   });
 
   /* ---------- customise / tones ---------- */

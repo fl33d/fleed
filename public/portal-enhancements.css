@@ -404,3 +404,29 @@ body::after{
     transition-duration:.01ms !important;
   }
 }
+
+/* ---------- quiet micro-toast ---------- */
+.toast{
+  position:fixed;
+  bottom:22px;
+  left:50%;
+  transform:translateX(-50%) translateY(8px) scale(.96);
+  padding:6px 13px;
+  border-radius:999px;
+  background:rgba(28,28,30,.82);
+  backdrop-filter:blur(18px) saturate(180%);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);
+  border:.5px solid rgba(255,255,255,.20);
+  box-shadow:0 8px 24px rgba(9,9,11,.18),inset 0 .5px 0 rgba(255,255,255,.22);
+  color:#fff;
+  font-size:12px;
+  letter-spacing:-.005em;
+  pointer-events:none;
+  opacity:0;
+  z-index:70;
+  transition:opacity .2s ease,transform .28s var(--spring);
+}
+.toast.show{
+  opacity:1;
+  transform:translateX(-50%) translateY(0) scale(1);
+}
