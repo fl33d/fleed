@@ -36,29 +36,44 @@ h1{
   margin:0 0 8px;
   letter-spacing:-.03em;
 }
-.lead{margin:0 0 24px;color:var(--muted);font-size:15px;}
+.lead{margin:0 0 26px;color:var(--muted);font-size:15px;}
 
-.projects{list-style:none;margin:0 0 24px;padding:0;display:flex;flex-direction:column;gap:14px;}
-.projects li{line-height:1.5;}
-.projects strong{font-weight:600;color:var(--ink);letter-spacing:-.01em;}
-.projects .desc{color:var(--muted);margin-left:4px;}
-.projects .links{display:inline-block;margin-left:6px;white-space:nowrap;}
-.projects .sep{color:var(--accent);margin:0 2px;}
+.projects{list-style:none;margin:0 0 26px;padding:0;display:flex;flex-direction:column;gap:6px;}
+.projects li{
+  padding:10px 12px;
+  margin:0 -12px;
+  border-radius:12px;
+  transition:background .22s var(--spring),transform .22s var(--spring);
+}
+.projects li:hover{
+  background:rgba(9,9,11,.035);
+}
+.proj-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+}
+.projects strong{font-weight:600;color:var(--ink);letter-spacing:-.015em;}
+.projects .desc{margin:2px 0 0;color:var(--muted);font-size:14.5px;line-height:1.45;}
+.projects .links{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:14px;}
+.sep{color:var(--accent);margin:0 2px;}
 
 a{
   color:var(--ink);
-  text-decoration:underline;
-  text-decoration-color:rgba(9,9,11,.22);
-  text-underline-offset:3px;
-  transition:color .18s ease,text-decoration-color .18s ease,opacity .18s ease;
+  text-decoration:none;
+  padding:2px 6px;
+  margin:-2px -6px;
+  border-radius:7px;
+  transition:color .18s ease,background .18s ease,transform .18s var(--spring);
 }
-a:hover{color:var(--accent-deep);text-decoration-color:var(--accent-deep);}
-a:active{opacity:.72;}
+a:hover{color:var(--accent-deep);background:rgba(76,79,143,.08);}
+a:active{transform:scale(.97);opacity:.8;}
 a:focus-visible,button:focus-visible,[contenteditable="true"]:focus-visible{
   outline:2px solid var(--accent-deep);
   outline-offset:2px;
 }
-.foot{margin:0;}
+.foot{margin:0;font-size:14.5px;display:flex;align-items:center;gap:6px;}
 
 /* ---------- quiet dot grid + subtle ambient wash ---------- */
 body::before{

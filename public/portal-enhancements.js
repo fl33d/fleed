@@ -86,9 +86,9 @@
   /* ---------- idea notes (Apple Freeform-style, persistent) ---------- */
   const tones = ["butter", "blue", "rose", "mint"];
   const seedIdeas = [
-    "claude code agent for pr reviews",
-    "zero-spend ai stack",
-    "drag to relate ideas"
+    "try a claude code agent on pr reviews",
+    "keep everything running for free",
+    "drag notes around, double-click anywhere to drop one"
   ];
 
   function randomTone() { return tones[Math.floor(Math.random() * tones.length)]; }
