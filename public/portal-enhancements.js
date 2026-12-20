@@ -6,9 +6,6 @@
 
   const nav = document.getElementById("side-nav");
   const dot = document.getElementById("nav-dot");
-  const navItemsWrap = document.getElementById("nav-items");
-  const navLens = document.getElementById("nav-lens");
-  const navButtons = Array.from(navItemsWrap.querySelectorAll(".nav-item"));
   const items = {
     add: document.getElementById("nav-add"),
     draw: document.getElementById("nav-draw"),
@@ -36,55 +33,11 @@
   function setOpen(open) {
     nav.classList.toggle("open", open);
     dot.setAttribute("aria-expanded", String(open));
-    if (!open) resetWave();
-  }
-
-  /* ---------- Serpantinum parabolic wave + sliding GlassLens ---------- */
-  function resetWave() {
-    navLens.classList.remove("visible");
-    navButtons.forEach((btn) => {
-      btn.style.removeProperty("--wave-scale");
-      btn.style.removeProperty("--wave-x");
-    });
-  }
-
-  function updateWave(pointerY) {
-    if (reducedMotion) return;
-    let closest = null;
-    let closestDist = Infinity;
-    navButtons.forEach((btn) => {
-      const r = btn.getBoundingClientRect();
-      const center = r.top + r.height / 2;
-      const dist = Math.abs(pointerY - center);
-      const influence = Math.exp(-(dist * dist) / (2 * 26 * 26));
-      const scale = 1 + 0.24 * influence;
-      const shiftX = -2.2 * influence;
-      btn.style.setProperty("--wave-scale", scale.toFixed(3));
-      btn.style.setProperty("--wave-x", shiftX.toFixed(2) + "px");
-      if (dist < closestDist) {
-        closestDist = dist;
-        closest = btn;
-      }
-    });
-    if (closest) {
-      navLens.style.transform = `translateY(${closest.offsetTop}px)`;
-      navLens.classList.add("visible");
-    }
   }
 
   nav.addEventListener("mouseenter", () => { if (!pinned) setOpen(true); });
   nav.addEventListener("mouseleave", () => {
     if (!pinned) setOpen(false);
-    else resetWave();
-  });
-  navItemsWrap.addEventListener("pointermove", (ev) => updateWave(ev.clientY));
-  navItemsWrap.addEventListener("pointerleave", resetWave);
-
-  navButtons.forEach((btn) => {
-    btn.addEventListener("focus", () => {
-      navLens.style.transform = `translateY(${btn.offsetTop}px)`;
-      navLens.classList.add("visible");
-    });
   });
 
   dot.addEventListener("click", (ev) => {
@@ -314,6 +267,7 @@
   function setCustomiseOpen(open) {
     customiseOpen = open;
     tonePopover.classList.toggle("open", open);
+    items.customise.classList.toggle("active", open);
     items.customise.setAttribute("aria-expanded", String(open));
   }
 
