@@ -155,31 +155,14 @@ body::after{
 
 .side-nav.hover-open .nav-dot,
 .side-nav.open .nav-dot{
-  inset:auto;
-  top:4px;
-  right:8px;
-  width:24px;
-  height:24px;
-  border-radius:50%;
+  inset:0;
+  width:100%;
+  height:32px;
+  border-radius:14px 14px 0 0;
   opacity:1;
   pointer-events:auto;
-  background:rgba(255,255,255,.12);
-  border:.5px solid rgba(255,255,255,.28);
-}
-.side-nav.hover-open .nav-dot::before,
-.side-nav.open .nav-dot::before{
-  content:"×";
-  width:auto;
-  height:auto;
-  border-radius:0;
-  background:none;
-  color:rgba(255,255,255,.92);
-  font:14px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
-}
-.side-nav.hover-open .nav-dot:hover,
-.side-nav.open .nav-dot:hover{
-  background:rgba(255,255,255,.24);
-  transform:scale(1.08);
+  background:transparent;
+  border:0;
 }
 
 .nav-items{
