@@ -34,6 +34,16 @@
   let connectMode = false;
   let connectSource = null;
 
+  function setConnectMode(enabled) {
+    connectMode = enabled;
+    connectSource = null;
+    items.connect.classList.toggle("active", enabled);
+    items.connect.setAttribute("aria-pressed", String(enabled));
+    document.querySelectorAll(".idea-note.connect-source").forEach((note) => {
+      note.classList.remove("connect-source");
+    });
+  }
+
   function setOpen(open) {
     nav.classList.toggle("open", open);
     dot.setAttribute("aria-expanded", String(open));
@@ -153,26 +163,27 @@
     const maxX = Math.max(16, window.innerWidth - 178);
     if (window.innerWidth < 768) {
       const mainEl = document.querySelector("main");
-      const startY = mainEl ? Math.ceil(mainEl.getBoundingClientRect().bottom + 24) : 340;
+      const startY = window.scrollY + (mainEl ? Math.ceil(mainEl.getBoundingClientRect().bottom + 24) : 340);
       const x = Math.min(maxX, 20 + (index % 2) * Math.max(120, Math.floor(window.innerWidth - 202)));
       return { x, y: startY + Math.floor(index / 2) * 76 };
     }
     const baseX = Math.min(maxX - 40, Math.max(540, window.innerWidth * 0.60));
     return {
       x: Math.round(baseX + (index % 2) * 32),
-      y: Math.round(48 + index * 86)
+      y: Math.round(window.scrollY + 48 + index * 86)
     };
   }
 
   function randomPos() {
     const maxX = Math.max(16, window.innerWidth - 178);
     const minX = window.innerWidth < 768 ? 16 : Math.min(520, maxX);
-    const maxY = Math.max(140, window.innerHeight - 120);
-    let best = { x: minX, y: 48 };
+    const minY = window.scrollY + 32;
+    const maxY = window.scrollY + Math.max(140, window.innerHeight - 120);
+    let best = { x: minX, y: minY };
     let bestScore = -1;
     for (let i = 0; i < 16; i++) {
       const cx = Math.floor(minX + Math.random() * Math.max(1, maxX - minX));
-      const cy = Math.floor(32 + Math.random() * Math.max(120, maxY - 32));
+      const cy = Math.floor(minY + Math.random() * Math.max(120, maxY - minY));
       const minDist = notes.reduce((acc, n) => Math.min(acc, Math.hypot(cx - n.x, cy - n.y)), Infinity);
       if (minDist > bestScore) {
         bestScore = minDist;
@@ -233,6 +244,10 @@
     del.addEventListener("click", (ev) => {
       ev.stopPropagation();
       note.remove();
+      if (connectSource && connectSource.id === noteId) {
+        connectSource = null;
+        note.classList.remove("connect-source");
+      }
       notes = notes.filter((n) => n.id !== noteId);
       connections = connections.filter((c) => c.from !== noteId && c.to !== noteId);
       renderConnections();
@@ -253,11 +268,7 @@
         ev.preventDefault();
         if (connectSource && connectSource.id !== record.id) {
           addConnection(connectSource.id, record.id);
-          connectSource = null;
-          connectMode = false;
-          items.connect.classList.remove("active");
-          items.connect.setAttribute("aria-pressed", "false");
-          document.querySelectorAll(".idea-note").forEach((n) => n.classList.remove("connect-source"));
+          setConnectMode(false);
           return;
         }
         connectSource = record;
@@ -338,6 +349,7 @@
   items.add.addEventListener("click", addRandomNote);
 
   items.delete.addEventListener("click", () => {
+    setConnectMode(false);
     document.querySelectorAll(".idea-note").forEach((n) => n.remove());
     notes = [];
     connections = [];
@@ -348,11 +360,7 @@
 
   items.connect.addEventListener("click", (ev) => {
     ev.stopPropagation();
-    connectMode = !connectMode;
-    items.connect.classList.toggle("active", connectMode);
-    items.connect.setAttribute("aria-pressed", String(connectMode));
-    connectSource = null;
-    document.querySelectorAll(".idea-note").forEach((n) => n.classList.remove("connect-source"));
+    setConnectMode(!connectMode);
     if (connectMode) showToast("click two notes to connect");
   });
 
@@ -427,7 +435,28 @@
     }
     renderConnections();
   }
-  window.addEventListener("resize", resizeCanvas);
+  function clampNotePositions() {
+    const maxX = Math.max(16, window.innerWidth - 178);
+    let changed = false;
+    notes.forEach((note) => {
+      const nextX = Math.max(16, Math.min(note.x, maxX));
+      const nextY = Math.max(16, note.y);
+      if (nextX !== note.x || nextY !== note.y) {
+        note.x = nextX;
+        note.y = nextY;
+        note.node.style.left = nextX + "px";
+        note.node.style.top = nextY + "px";
+        changed = true;
+      }
+    });
+    if (changed) save();
+    renderConnections();
+  }
+
+  window.addEventListener("resize", () => {
+    resizeCanvas();
+    clampNotePositions();
+  });
   resizeCanvas();
 
   function setDrawActive(active) {
@@ -435,9 +464,10 @@
     items.draw.setAttribute("aria-pressed", String(active));
     items.draw.classList.toggle("active", active);
     if (active) {
-      connectMode = false;
-      items.connect.classList.remove("active");
-      items.connect.setAttribute("aria-pressed", "false");
+      setConnectMode(false);
+    } else {
+      drawing = false;
+      lastPt = null;
     }
   }
 
@@ -458,7 +488,7 @@
   });
 
   canvas.addEventListener("pointerdown", (ev) => {
-    if (!overlay.classList.contains("active")) return;
+    if (!overlay.classList.contains("active") || ev.button !== 0 || ev.isPrimary === false) return;
     drawing = true;
     lastPt = { x: ev.clientX, y: ev.clientY };
     ctx.beginPath();
@@ -466,7 +496,7 @@
     canvas.setPointerCapture(ev.pointerId);
   });
   window.addEventListener("pointermove", (ev) => {
-    if (!drawing || !lastPt) return;
+    if (!overlay.classList.contains("active") || !drawing || !lastPt) return;
     const midX = (lastPt.x + ev.clientX) / 2;
     const midY = (lastPt.y + ev.clientY) / 2;
     ctx.quadraticCurveTo(lastPt.x, lastPt.y, midX, midY);
@@ -491,21 +521,14 @@
       }
       if (ev.key === "c" && !typing) {
         ev.preventDefault();
-        connectMode = !connectMode;
-        items.connect.classList.toggle("active", connectMode);
-        items.connect.setAttribute("aria-pressed", String(connectMode));
-        connectSource = null;
-        document.querySelectorAll(".idea-note").forEach((n) => n.classList.remove("connect-source"));
+        setConnectMode(!connectMode);
+        if (connectMode) showToast("click two notes to connect");
       }
     }
     if (ev.key === "Escape") {
       setDrawActive(false);
-      connectMode = false;
-      items.connect.classList.remove("active");
-      items.connect.setAttribute("aria-pressed", "false");
-      connectSource = null;
+      setConnectMode(false);
       setCustomiseOpen(false);
-      document.querySelectorAll(".idea-note").forEach((n) => n.classList.remove("connect-source"));
 
       // Escape always dismisses the tools pill, including its pinned state.
       if (nav.contains(document.activeElement)) document.activeElement.blur();
@@ -514,6 +537,16 @@
       setOpen(false);
     }
   });
+
+  let connectionRenderFrame = 0;
+  function scheduleRenderConnections() {
+    if (connectionRenderFrame) return;
+    connectionRenderFrame = requestAnimationFrame(() => {
+      connectionRenderFrame = 0;
+      renderConnections();
+    });
+  }
+  window.addEventListener("scroll", scheduleRenderConnections, { passive: true });
 
   function renderConnections() {
     connectionsLayer.innerHTML = "";
@@ -562,12 +595,33 @@
       if (!raw) throw new Error("none");
       const payload = JSON.parse(raw);
       if (!payload || !Array.isArray(payload.notes)) throw new Error("bad");
+      const loadedIds = new Set();
       payload.notes.forEach((n) => {
         if (!n || typeof n.text !== "string") return;
-        createNote(n.text, n.tone || randomTone(), n.x ?? randomPos().x, n.y ?? randomPos().y, n.id);
+        if (!Number.isFinite(n.x) || !Number.isFinite(n.y)) return;
+        const id = typeof n.id === "string" && n.id.length <= 128 ? n.id : null;
+        if (id && loadedIds.has(id)) return;
+        if (id) loadedIds.add(id);
+        const x = Math.max(16, Math.min(n.x, Math.max(16, window.innerWidth - 178)));
+        const y = Math.max(16, n.y);
+        const tone = tones.includes(n.tone) ? n.tone : randomTone();
+        createNote(n.text, tone, x, y, id || undefined);
       });
-      connections = Array.isArray(payload.connections) ? payload.connections : [];
+
+      const validIds = new Set(notes.map((note) => note.id));
+      const seenConnections = new Set();
+      connections = Array.isArray(payload.connections)
+        ? payload.connections.filter((connection) => {
+            if (!connection || typeof connection.from !== "string" || typeof connection.to !== "string") return false;
+            if (connection.from === connection.to || !validIds.has(connection.from) || !validIds.has(connection.to)) return false;
+            const key = [connection.from, connection.to].sort().join("|");
+            if (seenConnections.has(key)) return false;
+            seenConnections.add(key);
+            return true;
+          })
+        : [];
       renderConnections();
+      save();
     } catch (e) {
       seedIdeas.forEach((text, i) => {
         const pos = defaultSeedPos(i);
