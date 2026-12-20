@@ -231,6 +231,65 @@
     focusAndSelect(rec);
   });
 
+  /* Long-press on canvas to add a note (mobile double-click equivalent) */
+  let pressTimer = null;
+  let pressStart = { x: 0, y: 0 };
+  const PRESS_THRESHOLD_MS = 500;
+  const PRESS_MOVE_THRESHOLD = 8;
+
+  const startPress = (ev) => {
+    if (ev.target.closest("main,nav,.idea-note,.tone-popover,.draw-overlay,button,[contenteditable=true]")) return;
+    pressStart = { x: ev.clientX, y: ev.clientY };
+    pressTimer = setTimeout(() => {
+      pressTimer = null;
+      const x = Math.max(16, Math.min(window.innerWidth - 178, pressStart.x - 80));
+      const y = Math.max(16, pressStart.y - 20);
+      const rec = createNote("new idea", null, x, y);
+      save();
+      focusAndSelect(rec);
+    }, PRESS_THRESHOLD_MS);
+  };
+
+  const endPress = (ev) => {
+    if (pressTimer) {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+    }
+  };
+
+  const cancelPress = (ev) => {
+    if (!pressTimer) return;
+    const dx = Math.abs(ev.clientX - pressStart.x);
+    const dy = Math.abs(ev.clientY - pressStart.y);
+    if (dx > PRESS_MOVE_THRESHOLD || dy > PRESS_MOVE_THRESHOLD) {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+    }
+  };
+
+  document.addEventListener("pointerdown", startPress, { passive: true });
+  document.addEventListener("pointermove", cancelPress, { passive: true });
+  document.addEventListener("pointerup", endPress, { passive: true });
+  document.addEventListener("pointercancel", endPress, { passive: true });
+
+  /* Tap a nav item to close the nav on touch devices */
+  Object.values(items).forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (pinned && window.matchMedia("(pointer: coarse)").matches) {
+        pinned = false;
+        setOpen(false);
+      }
+    });
+  });
+
+  /* Tap outside the nav to close it */
+  document.addEventListener("click", (ev) => {
+    if (!pinned) return;
+    if (ev.target.closest("#side-nav")) return;
+    pinned = false;
+    setOpen(false);
+  });
+
   function addConnection(fromId, toId) {
     if (fromId === toId) return;
     if (connections.some((c) => (c.from === fromId && c.to === toId) || (c.from === toId && c.to === fromId))) return;

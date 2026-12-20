@@ -414,9 +414,49 @@ body::after{
 .draw-action:active{transform:scale(.94);}
 
 @media (max-width:768px){
-  body{padding:28px 20px;}
+  body{padding:28px 16px;}
   .side-nav{right:10px;}
   .tone-popover{right:56px;}
+}
+
+@media (pointer: coarse) {
+  .nav-item {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+  }
+  .nav-item svg { width: 18px; height: 18px; }
+
+  .side-nav {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .side-nav.open {
+    height: 272px;
+    padding: 8px 6px;
+    border-radius: 18px;
+  }
+
+  .idea-note {
+    width: calc(100vw - 40px);
+    max-width: 320px;
+  }
+
+  .tone-popover {
+    right: 70px;
+  }
+
+  .draw-bar {
+    bottom: 16px;
+    padding: 8px 12px;
+    gap: 12px;
+  }
+  .draw-color { width: 20px; height: 20px; }
+  .draw-action { font-size: 13px; padding: 6px 10px; }
 }
 
 @media (prefers-reduced-motion:reduce){
