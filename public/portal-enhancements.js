@@ -32,6 +32,7 @@
   let pinned = false;
   let dotPointerDown = false;
   let toolsPointerInside = false;
+  let inputModality = "pointer";
   let connectMode = false;
   let connectSource = null;
 
@@ -91,8 +92,14 @@
   // Treat the tone picker as part of the dock, even though it is positioned
   // beside it. This prevents the dock collapsing while the picker is used.
   function focusWithinTools() {
-    return nav.contains(document.activeElement) || tonePopover.contains(document.activeElement);
+    return inputModality === "keyboard" &&
+      (nav.contains(document.activeElement) || tonePopover.contains(document.activeElement));
   }
+
+  document.addEventListener("keydown", (ev) => {
+    if (!["Shift", "Control", "Alt", "Meta"].includes(ev.key)) inputModality = "keyboard";
+  }, true);
+  document.addEventListener("pointerdown", () => { inputModality = "pointer"; }, true);
   function closeToolsIfOutside() {
     if (pinned || toolsPointerInside || focusWithinTools()) return;
     nav.classList.remove("hover-open");
@@ -103,6 +110,7 @@
   // cannot leave the pill stuck open on mobile.
   nav.addEventListener("pointerenter", (ev) => {
     if (ev.pointerType !== "mouse" && ev.pointerType !== "pen") return;
+    inputModality = "pointer";
     toolsPointerInside = true;
     nav.classList.add("hover-open");
     if (!pinned) setOpen(true);
@@ -115,6 +123,7 @@
   });
   tonePopover.addEventListener("pointerenter", (ev) => {
     if (ev.pointerType !== "mouse" && ev.pointerType !== "pen") return;
+    inputModality = "pointer";
     toolsPointerInside = true;
   });
   tonePopover.addEventListener("pointerleave", (ev) => {
