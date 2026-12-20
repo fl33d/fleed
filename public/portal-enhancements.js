@@ -2,7 +2,6 @@
   "use strict";
 
   const STORAGE_KEY = "fleed-ideas-v1";
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const nav = document.getElementById("side-nav");
   const dot = document.getElementById("nav-dot");
