@@ -486,3 +486,10 @@ body::after{
   opacity:1;
   transform:translateX(-50%) translateY(0) scale(1);
 }
+
+
+/* On touch screens, gestures starting on an idea belong to the idea,
+   not the page scroll. The rest of the canvas keeps normal scrolling. */
+@media (hover:none) and (pointer:coarse){
+  .idea-note{touch-action:none;}
+}
