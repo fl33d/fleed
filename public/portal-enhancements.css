@@ -238,6 +238,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{
     gap:clamp(24px,6vw,40px);
   }
   .project-visual,.project-copy{grid-column:1;grid-row:auto}
+  .project-reverse .project-visual,.project-reverse .project-copy{grid-column:1;grid-row:auto}
   .project-copy{max-width:none}
   .main-nav{display:none}
   .topbar{grid-template-columns:1fr auto;}
