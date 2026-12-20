@@ -254,6 +254,7 @@
   items.connect.addEventListener("click", (ev) => {
     ev.stopPropagation();
     connectMode = !connectMode;
+    if (connectMode) setDrawActive(false);
     items.connect.classList.toggle("active", connectMode);
     items.connect.setAttribute("aria-pressed", String(connectMode));
     connectSource = null;
