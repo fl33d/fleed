@@ -263,7 +263,7 @@
     let startX = 0, startY = 0, origX = 0, origY = 0;
 
     note.addEventListener("pointerdown", (ev) => {
-      if (ev.target.tagName === "BUTTON") return;
+      if (ev.target.closest("button") || ev.isPrimary === false) return;
       if (connectMode) {
         ev.preventDefault();
         if (connectSource && connectSource.id !== record.id) {
@@ -366,10 +366,17 @@
 
   /* ---------- customise / tones ---------- */
   let customiseOpen = false;
-  function setCustomiseOpen(open) {
+  function setCustomiseOpen(open, restoreFocus = false) {
+    const focusWasInside = tonePopover.contains(document.activeElement);
     customiseOpen = open;
     tonePopover.classList.toggle("open", open);
+    tonePopover.inert = !open;
+    tonePopover.setAttribute("aria-hidden", String(!open));
     items.customise.setAttribute("aria-expanded", String(open));
+    if (!open && focusWasInside) {
+      if (restoreFocus) items.customise.focus();
+      else document.activeElement.blur();
+    }
   }
 
   items.customise.addEventListener("click", (ev) => {
@@ -385,7 +392,7 @@
         n.node.setAttribute("data-tone", tone);
       });
       save();
-      setCustomiseOpen(false);
+      setCustomiseOpen(false, true);
     });
   });
 
@@ -468,6 +475,7 @@
     } else {
       drawing = false;
       lastPt = null;
+      if (overlay.contains(document.activeElement)) items.draw.focus();
     }
   }
 
@@ -528,7 +536,7 @@
     if (ev.key === "Escape") {
       setDrawActive(false);
       setConnectMode(false);
-      setCustomiseOpen(false);
+      setCustomiseOpen(false, true);
 
       // Escape always dismisses the tools pill, including its pinned state.
       if (nav.contains(document.activeElement)) document.activeElement.blur();
